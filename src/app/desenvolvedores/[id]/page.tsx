@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { PageShell } from "@/components/layout/page-shell";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getVisibleProfile } from "@/features/identity/server/queries";
+
+// Not indexed while the public-profile policy is provisional (Q6).
+export const metadata: Metadata = {
+  title: "Perfil de desenvolvedor",
+  robots: { index: false },
+};
+
+export default function DeveloperProfilePage({ params }: PageProps<"/desenvolvedores/[id]">) {
+  return (
+    <Suspense
+      fallback={
+        <PageShell title="Perfil de desenvolvedor" width="wide">
+          <div role="status" aria-busy="true" className="grid gap-3">
+            <span className="sr-only">Carregando…</span>
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+        </PageShell>
+      }
+    >
+      <DeveloperProfile params={params} />
+    </Suspense>
+  );
+}
+
+async function DeveloperProfile({
+  params,
+}: {
+  params: PageProps<"/desenvolvedores/[id]">["params"];
+}) {
+  const { id } = await params;
+  // RLS decides visibility: visitors only receive public developer profiles.
+  const profile = await getVisibleProfile(id);
+  if (!profile || profile.role !== "developer") notFound();
+
+  const since = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(
+    new Date(profile.created_at),
+  );
+
+  return (
+    <PageShell title={profile.display_name} description={`Desenvolvedor(a) na Nova desde ${since}`} width="wide">
+      <section aria-labelledby="sobre" className="grid gap-2">
+        <h2 id="sobre" className="text-lg font-medium">
+          Sobre
+        </h2>
+        {profile.bio ? (
+          <p className="whitespace-pre-line">{profile.bio}</p>
+        ) : (
+          <p className="text-muted-foreground">Este perfil ainda não tem uma bio.</p>
+        )}
+      </section>
+    </PageShell>
+  );
+}

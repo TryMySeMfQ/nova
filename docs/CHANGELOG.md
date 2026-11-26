@@ -1,0 +1,83 @@
+# Changelog
+
+## 2026-11-27 — Staff mínimo, projetos e propostas (Fases 2A e 2B)
+- Migrations `20261127100000_staff_audit.sql` e `20261127110000_projects_proposals.sql` (**ainda não aplicadas ao banco remoto**): staff com 2FA obrigatório verificado no banco, auditoria, projetos com revisão prévia, propostas (só mensagem), RLS e funções para todas as escritas.
+- Telas: `/projetos` (lista com busca e filtro), `/projetos/[id]`, `/minhas-propostas` (desenvolvedor); `/meus-projetos`, `/meus-projetos/novo`, `/meus-projetos/[id]`, `/meus-projetos/[id]/editar` (contratante); `/moderacao`, `/admin/equipe`, `/conta/seguranca` (staff, com 2FA por aplicativo autenticador).
+- Testes de banco sem Docker com PGlite (`tests/db`, 62 testes) e 238 testes no total em `npm run check`.
+- Dependência de dev: `@electric-sql/pglite`. Componente: Badge.
+- ADR 0003 e `docs/specs/projects-proposals.md` (implementada, aguardando aplicação das migrations).
+
+## 2026-11-26 — Decisões D-23 a D-26 e planejamento da Fase 2 (somente documentação)
+- Aprovado: todo projeto é remunerado (D-23); vagas de 1 a 10, padrão 1 (D-24); revisão prévia por moderador (D-25); proposta só mensagem, sem edição (D-26). Q2, Q3 (individual), Q19 e Q20 resolvidas ou resolvidas em parte; novas Q22 a Q27.
+- `docs/roadmap/ROADMAP.md`: nova Fase 2A (staff mínimo) antes da 2B (projetos e propostas), por causa de D-25.
+- `docs/specs/projects-proposals.md`: proposta de especificação, **aguardando aprovação**. Nenhum código nem migration.
+- Correção: `createClient` do servidor chama `connection()` (remove o aviso "Date.now() while prerendering" em desenvolvimento).
+
+## 2026-11-26 — Site público, cadastro, login e perfil (Fase 1, parcial)
+- Site público em português: home (sem números ou depoimentos inventados, com "disponível" e "em breve"), termos e privacidade **provisórios**, 404, erro e carregamento.
+- Cadastro (18+ autodeclarado, papel, termos), login, recuperação e redefinição de senha, rota `/auth/confirm`, perfil editável e perfil público de desenvolvedor.
+- Migration `supabase/migrations/20261126180000_identity_profiles.sql` (**ainda não aplicada ao banco**): `profiles`, `profile_private`, gatilho de cadastro, RLS e privilégios por coluna.
+- `docs/specs/identity.md` (premissas provisórias Q1, Q6, Q11, Q12 e critérios de aceite) e ADR 0002.
+- Testes: 128 unitários, 46 E2E (2 projetos, com axe) e `npm run test:rls` (exige a migration aplicada).
+- Nova variável opcional `NEXT_PUBLIC_SITE_URL`. Dependência de dev: `@axe-core/playwright`.
+
+## 2026-11-26 — Supabase remoto (dev): clientes e proxy (etapa 0.8)
+- Dependências: `@supabase/supabase-js`, `@supabase/ssr`.
+- `src/lib/supabase/` (`client`, `server`, `admin`, `proxy`) e `src/proxy.ts` (renovação de sessão com cabeçalhos anti-cache).
+- Variável `NEXT_PUBLIC_SUPABASE_ANON_KEY` renomeada para `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (schema, testes, `.env.example`).
+- `supabase/` inicializado (`config.jsonc`, `migrations/` e `tests/` vazias). Nenhuma migration; nenhuma tabela.
+- Testes: clientes, proxy (cookies e cabeçalhos), fronteiras de segurança (nenhum Client Component importa módulos de servidor).
+- Conexão verificada somente leitura; chaves nunca impressas.
+- Pendente: Docker Desktop não inicia (Supabase local e testes pgTAP de RLS).
+
+## 2026-11-26 — Design system base (etapa 0.7)
+- shadcn/ui inicializado (Radix); componentes Button, Input, Label, Card e Skeleton.
+- Tokens do Nova em `src/app/globals.css`, tema escuro padrão, com variantes acessíveis aprovadas (D-21).
+- `layout.tsx`: `lang="pt-BR"`, título "Nova".
+- Testes: `design-tokens.test.ts` (contraste WCAG 2.2 AA dos tokens reais) e `ui-components.test.tsx`; `vitest.setup.ts` com cleanup do Testing Library.
+- `DESIGN-SYSTEM.md` com razões medidas; Q16 e Q17 resolvidas (D-21, D-22).
+
+## 2026-11-26 — Validação de variáveis de ambiente (etapa 0.6)
+- `src/lib/env/` (`schema.ts`, `public.ts`, `server.ts`) com Zod; `server.ts` usa `server-only`.
+- Dependências: `zod`, `server-only`.
+- `tests/unit/env.test.ts`: 9 casos (válido, inválido, sem vazamento de valores, regra do prefixo `NEXT_PUBLIC_`).
+- `vitest.config.mts`: alias de `server-only` para um stub de teste.
+- Verificado manualmente que importar `server.ts` em um componente de cliente faz o build falhar.
+
+## 2026-11-26 — CI (etapa 0.5)
+- `.github/workflows/ci.yml`: jobs `quality` (lint, typecheck, testes unitários e build) e `e2e` (Playwright/Chromium) em pull requests e pushes na `main`. Permissão mínima (`contents: read`), cancelamento de execuções antigas e relatório do Playwright anexado em caso de falha.
+- **Ainda não executado:** depende de um repositório no GitHub.
+
+## 2026-11-26 — Base da aplicação e ferramentas de teste (etapas 0.2, 0.3 e 0.4)
+- Repositório Git inicializado (`main`), sem commits.
+- Aplicação Next.js criada em `src/`, mesclada sem sobrescrever os documentos do kit (Q16: esta pasta).
+- Vitest + Testing Library e Playwright configurados, com testes de fumaça.
+- Scripts: `lint`, `typecheck`, `test`, `test:watch`, `e2e`, `check`.
+- `docs/adr/0001-base-stack.md` registra versões e ajustes.
+- `AGENTS.md`: bloco do Next.js sobre ler a documentação da versão instalada.
+- `.gitignore`: entradas do gerador e `.claude/settings.local.json`.
+
+# Changelog da documentação
+
+## 2026-11-26 — Incorporação das decisões de produto aprovadas
+
+### Criado
+- `docs/product/DECISIONS.md`: registro das decisões D-01 a D-20, F-01 a F-10 e G-01 a G-04.
+- `docs/CHANGELOG.md`: este arquivo.
+
+### Alterado
+- `docs/requirements/BUSINESS-RULES.md`: reescrito com as decisões aprovadas. Apêndice com as questões em aberto (Q0 a Q21).
+- `docs/architecture/AUTHORIZATION.md`: matriz reescrita (resolve C6) e inclusão de staff, equipe, chat, comentários, avaliações e denúncias.
+- `docs/architecture/DATABASE.md`: modelo conceitual atualizado (papel único por conta, equipes em propostas, chat, moderação, staff, gamificação), ainda sem schema físico.
+- `docs/architecture/ARCHITECTURE.md`: estrutura com `src/`, novos módulos e fase de cada um.
+- `docs/quality/SECURITY.md`: bloqueio de menores de 18, limitação da idade autodeclarada, 2FA, chat, moderação e staff.
+- `docs/requirements/NON-FUNCTIONAL.md`: WCAG 2.2 AA, site responsivo sem PWA, pt-BR.
+- `docs/design/DESIGN-SYSTEM.md`: WCAG 2.2 AA, novos componentes e registro do contraste das cores a validar.
+- `docs/roadmap/ROADMAP.md`: reorganizado por fases aprovadas (resolve C1 a C4 e C8).
+- `docs/SETUP-WINDOWS.md`: alinhado ao ambiente real (resolve C9).
+- `README.md`: fontes de verdade e estado do pacote.
+- `CLAUDE.md`: seção "Público" e referência ao registro de decisões.
+- `docs/product/PRD.md`: apenas um aviso no topo indicando que o conteúdo da v0.1 está parcialmente superado.
+
+### Pendente
+- Salvar o PRD v1.0 consolidado em `docs/product/PRD.md` (aguardando o texto integral). Quando isso ocorrer, migrar as questões em aberto para o §10 do PRD.

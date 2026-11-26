@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Nova design tokens. Reference: docs/design/DESIGN-SYSTEM.md
+ *
+ * Brand colors (CLAUDE.md): navy #101326, purple #7657F6, blue #3995FF,
+ * green #32C98A, ice #F4F5FA, gray #9298AD.
+ * Derived (not brand colors), all checked for WCAG 2.2 AA in
+ * tests/unit/design-tokens.test.ts:
+ *   - surfaces: navy mixed with ice (card, muted, border)
+ *   - input border: navy mixed with gray (>= 3:1 on background and card)
+ *   - primary-text #8B73FF: lighter purple for TEXT on dark (Q17)
+ *   - destructive: shadcn dark default, not in the brand palette (pending)
+ *
+ * Dark is the main theme. A light theme is future work; when it exists it
+ * goes under :root and the dark values stay under .dark.
+ */
+:root,
+.dark {
+  --background: #101326;
+  --foreground: #f4f5fa;
+  --card: #1e2133;
+  --card-foreground: #f4f5fa;
+  --popover: #1e2133;
+  --popover-foreground: #f4f5fa;
+  --primary: #7657f6;
+  --primary-foreground: #ffffff;
+  --primary-text: #8b73ff;
+  --secondary: #272a3b;
+  --secondary-foreground: #f4f5fa;
+  --muted: #272a3b;
+  --muted-foreground: #9298ad;
+  --accent: #272a3b;
+  --accent-foreground: #f4f5fa;
+  --info: #3995ff;
+  --info-foreground: #101326;
+  --success: #32c98a;
+  --success-foreground: #101326;
+  --destructive: #ff6467;
+  --border: #424555;
+  --input: #6b7085;
+  --ring: #3995ff;
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-primary: var(--primary);
+  --color-info-foreground: var(--info-foreground);
+  --color-info: var(--info);
+  --color-success-foreground: var(--success-foreground);
+  --color-success: var(--success);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}

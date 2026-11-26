@@ -1,0 +1,81 @@
+# Registro de decisões aprovadas
+
+**Finalidade:** histórico das decisões de produto aprovadas, com data e rastreabilidade.
+**O que este arquivo não é:** não é uma especificação. A referência principal dos requisitos de produto é o PRD (`docs/product/PRD.md`). Em caso de divergência entre este registro e o PRD, a divergência deve ser corrigida, nunca resolvida em silêncio.
+
+Questões ainda **não** decididas ficam em `docs/requirements/BUSINESS-RULES.md`, no apêndice "Questões em aberto".
+
+Data de aprovação de todas as decisões abaixo: **2026-11-26**.
+
+## Decisões de produto (D-01 a D-20)
+
+| ID | Decisão | Documentos afetados |
+|---|---|---|
+| D-01 | Idade mínima: 18 anos ou mais. | BUSINESS-RULES, SECURITY, ROADMAP |
+| D-02 | Cada conta tem somente um papel: `developer` ou `client`. | BUSINESS-RULES, AUTHORIZATION, DATABASE, CLAUDE.md |
+| D-03 | Desenvolvedores podem criar equipes, convidar integrantes e enviar propostas em nome delas. | BUSINESS-RULES, AUTHORIZATION, DATABASE |
+| D-04 | Projetos podem aceitar contratação individual ou de equipes, respeitando a modalidade publicada. | BUSINESS-RULES, DATABASE |
+| D-05 | Projetos individuais podem aceitar várias propostas individuais. | BUSINESS-RULES, DATABASE |
+| D-06 | Perfis de desenvolvedores são públicos por padrão, com controles de privacidade. | BUSINESS-RULES, AUTHORIZATION, DATABASE, SECURITY |
+| D-07 | A Nova terá chat privado, chat em grupo e comentários nos projetos. | BUSINESS-RULES, ARCHITECTURE, AUTHORIZATION, DATABASE, SECURITY |
+| D-08 | A Nova não processa pagamentos no lançamento. | BUSINESS-RULES, SECURITY, ROADMAP |
+| D-09 | Haverá avaliações bilaterais, vinculadas a contratações concluídas, incluindo avaliações de equipes e integrantes. | BUSINESS-RULES, AUTHORIZATION, DATABASE |
+| D-10 | A gamificação inclui XP, níveis, medalhas, conquistas, desafios e missões. | BUSINESS-RULES, ARCHITECTURE, DATABASE, ROADMAP |
+| D-11 | Haverá denúncias e moderação desde o lançamento. | BUSINESS-RULES, AUTHORIZATION, DATABASE, SECURITY, ROADMAP |
+| D-12 | A autenticação deve prever e-mail/senha, Google, GitHub, verificação de e-mail e 2FA. | BUSINESS-RULES, SECURITY, ARCHITECTURE |
+| D-13 | A verificação de identidade começa por e-mail e telefone; documentos ficam para etapa posterior. | BUSINESS-RULES, SECURITY |
+| D-14 | A administração terá painel completo, com permissões distintas para administradores e moderadores. | BUSINESS-RULES, AUTHORIZATION, DATABASE, SECURITY |
+| D-15 | A plataforma é gratuita no lançamento. | BUSINESS-RULES, ROADMAP |
+| D-16 | O beta é aberto: cadastro permitido a qualquer pessoa que cumpra os requisitos. | BUSINESS-RULES, SECURITY, ROADMAP |
+| D-17 | O produto é um site responsivo, sem aplicativo nativo ou PWA no lançamento. | NON-FUNCTIONAL, ROADMAP |
+| D-18 | O idioma inicial é português brasileiro. | NON-FUNCTIONAL |
+| D-19 | Acessibilidade WCAG 2.2 AA é meta de desenvolvimento. | NON-FUNCTIONAL, DESIGN-SYSTEM |
+| D-20 | A identidade visual segue a direção profissional, jovem e moderna definida no PRD. | DESIGN-SYSTEM |
+
+## Decisões posteriores (D-21 a D-35)
+
+| ID | Decisão | Data | Documentos afetados |
+|---|---|---|---|
+| D-21 | Variantes acessíveis das cores (resolve Q17): botão roxo com texto `#FFFFFF`; texto Navy sobre botão azul; `#8B73FF` para roxo usado como texto sobre fundo escuro. Demais cores da marca inalteradas. | 2026-11-26 | DESIGN-SYSTEM |
+| D-22 | A aplicação Next.js é criada na própria pasta do projeto (resolve Q16). | 2026-11-26 | SETUP-WINDOWS, ADR 0001 |
+| D-23 | Todo projeto é **remunerado**: não existem projetos voluntários (resolve Q2). A Nova continua sem processar pagamentos (D-08); o acordo financeiro é externo. | 2026-11-26 | BUSINESS-RULES, specs/projects-proposals |
+| D-24 | Projeto individual tem **1 vaga por padrão, ajustável de 1 a 10**; vagas e propostas recebidas são conceitos separados (resolve Q3 para projetos individuais; projetos de equipe seguem em aberto). | 2026-11-26 | BUSINESS-RULES, specs/projects-proposals |
+| D-25 | Um projeto só se torna público depois de **revisão prévia por moderador** (resolve Q19). Consequência: a fundação mínima de staff (moderador, 2FA, fila de revisão) vem **antes** da publicação de projetos. | 2026-11-26 | BUSINESS-RULES, ROADMAP, specs/projects-proposals |
+| D-26 | Proposta (nesta fase) é **somente uma mensagem**, **sem edição** posterior; o proponente pode retirá-la (resolve parte de Q20: sem prazo, valor, contraproposta ou edição). | 2026-11-26 | BUSINESS-RULES, specs/projects-proposals |
+| D-27 | Uma conta por pessoa; o papel é escolhido no cadastro e não pode ser alterado pelo usuário. Telefone não é obrigatório; só e-mail confirmado (resolve Q1 e Q12). | 2026-11-27 | specs/identity |
+| D-28 | Perfil de desenvolvedor público por padrão, com controle público ou privado; perfil de contratante nunca é público; páginas de perfil não indexadas (resolve Q6). | 2026-11-27 | specs/identity |
+| D-29 | Cadastro registra a declaração de 18 anos e o aceite dos termos (data e versão). A idade continua autodeclarada: a pendência jurídica permanece (G-03). Resolve Q11 quanto à abordagem. | 2026-11-27 | specs/identity, SECURITY |
+| D-30 | A remuneração do projeto é uma faixa em R$ (mínimo e máximo), obrigatória e visível; observação de pagamento opcional (resolve Q22). | 2026-11-27 | specs/projects-proposals |
+| D-31 | Rejeição na revisão exige motivo; o projeto volta editável e pode ser reenviado. Editar título, descrição ou remuneração de projeto publicado exige nova revisão (resolve Q23). | 2026-11-27 | specs/projects-proposals |
+| D-32 | Uma proposta ativa por desenvolvedor e projeto; depois de retirar, pode enviar nova (resolve Q24). | 2026-11-27 | specs/projects-proposals |
+| D-33 | O primeiro administrador é criado por SQL fora da aplicação; moderadores são concedidos por administrador; 2FA por aplicativo autenticador (TOTP) (resolve Q25). | 2026-11-27 | specs/projects-proposals |
+| D-34 | Projetos não têm habilidades exigidas por enquanto (resolve Q26). | 2026-11-27 | specs/projects-proposals |
+| D-35 | Listagem pública: busca em português, filtro por remuneração, mais recentes primeiro; nome do contratante só para usuários logados (resolve Q27). | 2026-11-27 | specs/projects-proposals |
+
+## Decisões de faseamento (F-01 a F-10)
+
+| ID | Decisão | Documentos afetados |
+|---|---|---|
+| F-01 | Chat privado 1:1 no beta, com segurança, denúncia e controle de acesso. | ROADMAP, SECURITY, AUTHORIZATION |
+| F-02 | Comentários em projetos no beta. | ROADMAP |
+| F-03 | Chat em grupo após o lançamento. | ROADMAP |
+| F-04 | Moderação e denúncias no beta. | ROADMAP, SECURITY |
+| F-05 | Tarefas e progresso no pós-lançamento posterior. | ROADMAP |
+| F-06 | Avaliações e notificações no pós-lançamento imediato. | ROADMAP |
+| F-07 | Gamificação completa em fase própria. | ROADMAP |
+| F-08 | Login com Google e GitHub após o lançamento. | ROADMAP, SECURITY |
+| F-09 | 2FA obrigatório para staff no lançamento e opcional para usuários posteriormente. | ROADMAP, SECURITY |
+| F-10 | A verificação por telefone não é obrigatória até a Q12 ser resolvida. | BUSINESS-RULES, SECURITY |
+
+## Diretrizes documentais aprovadas (G-01 a G-04)
+
+| ID | Diretriz |
+|---|---|
+| G-01 | O PRD é a referência principal dos requisitos de produto; DECISIONS.md é apenas histórico. |
+| G-02 | A quantidade de vagas de um projeto é tratada separadamente da quantidade de propostas recebidas. |
+| G-03 | A verificação de idade autodeclarada é registrada como **limitação e pendência jurídica**, não como comprovação efetiva de idade. |
+| G-04 | Nenhum requisito aprovado desaparece da documentação só porque sua implementação foi planejada para fase futura. |
+
+## Como alterar este registro
+- Decisões novas entram com novo ID, data e documentos afetados.
+- Decisões revertidas não são apagadas: marque como "substituída por D-xx" e mantenha o histórico.
