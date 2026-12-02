@@ -1,0 +1,30 @@
+# Deploy
+
+**Status:** o deploy público **ainda não foi feito**. Este guia prepara a entrega. Hospedagem e domínio **não estão decididos** (`docs/architecture/ARCHITECTURE.md`); o `CLAUDE.md` exige autorização explícita para deploy e para aplicar migrations em banco remoto.
+
+## Sugestão
+Vercel (Next.js) + o projeto Supabase já existente. Qualquer host com Node.js 24 serve; o app não depende de recurso exclusivo da Vercel.
+
+## Checklist (em ordem)
+1. **Decidir hospedagem e domínio** e quem paga.
+2. **Banco:** aplicar as migrations pendentes no projeto Supabase de **produção ou de demonstração** (`scripts/apply-migrations.ps1` mostra o que será aplicado e pergunta antes). Se o banco for o mesmo de desenvolvimento, confirme que dados de teste podem ficar.
+3. **Supabase Auth:** em *Authentication > URL Configuration*, definir a *Site URL* e as *Redirect URLs* com o domínio final (`/auth/confirm`); configurar o e-mail (SMTP próprio é recomendado, o padrão tem limite baixo); habilitar MFA TOTP.
+4. **Primeiro administrador:** criar a conta e conceder o papel de staff pelo banco (não há caminho público de elevação de privilégio, Q13).
+5. **Variáveis de ambiente na hospedagem** (todas em *Environment Variables*, nenhuma com `NEXT_PUBLIC_` além das públicas):
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL` (**obrigatória em produção**), `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`, `AI_MODEL` (opcional), `AI_CONFIRMATION_SECRET` (gere um novo para produção).
+6. **Provedor de IA:** definir **limite de gasto mensal** e alertas na conta antes de publicar o assistente.
+7. **GitHub:** cadastrar o secret `ANTHROPIC_API_KEY` para o revisor de PRs; proteger a branch `main` exigindo o CI.
+8. **Build:** `npm run check` passando localmente e no CI.
+9. **Publicar** e fazer o **teste de fumaça** abaixo.
+10. **Registrar** a URL no README e no campo *Website* do repositório. O repositório hoje é privado: decida se o deploy será aberto e se o repositório também será.
+
+## Teste de fumaça
+- Home carrega, com cabeçalhos de segurança (`curl -I <url>`: `X-Content-Type-Options`, `X-Frame-Options`, `Strict-Transport-Security`).
+- Cadastro, e-mail de confirmação e login funcionam.
+- Contratante cria projeto, envia para revisão; staff com 2FA aprova; projeto aparece em `/projetos`.
+- Desenvolvedor envia proposta; contratante aceita; contratação aparece.
+- Assistente: roteiro de verificação manual da seção 15 de `docs/specs/ai-assistant.md`.
+- Nenhum segredo aparece no código do navegador (abrir as ferramentas do navegador e procurar pelas chaves).
+
+## Pendências conhecidas antes de abrir ao público
+Termos de uso e privacidade definitivos (revisão jurídica e LGPD), rate limit persistente, CSP com nonce, retenção de logs e definição de um canal de denúncia. Ver o *Gate para o beta aberto* em `docs/roadmap/ROADMAP.md`.

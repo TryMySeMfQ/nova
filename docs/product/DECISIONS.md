@@ -32,7 +32,7 @@ Data de aprovação de todas as decisões abaixo: **2026-11-26**.
 | D-19 | Acessibilidade WCAG 2.2 AA é meta de desenvolvimento. | NON-FUNCTIONAL, DESIGN-SYSTEM |
 | D-20 | A identidade visual segue a direção profissional, jovem e moderna definida no PRD. | DESIGN-SYSTEM |
 
-## Decisões posteriores (D-21 a D-35)
+## Decisões posteriores (D-21 a D-64)
 
 | ID | Decisão | Data | Documentos afetados |
 |---|---|---|---|
@@ -51,6 +51,33 @@ Data de aprovação de todas as decisões abaixo: **2026-11-26**.
 | D-33 | O primeiro administrador é criado por SQL fora da aplicação; moderadores são concedidos por administrador; 2FA por aplicativo autenticador (TOTP) (resolve Q25). | 2026-11-27 | specs/projects-proposals |
 | D-34 | Projetos não têm habilidades exigidas por enquanto (resolve Q26). | 2026-11-27 | specs/projects-proposals |
 | D-35 | Listagem pública: busca em português, filtro por remuneração, mais recentes primeiro; nome do contratante só para usuários logados (resolve Q27). | 2026-11-27 | specs/projects-proposals |
+| D-36 | Contratação registra um instantâneo imutável das condições (projeto e mensagem da proposta) ao aceitar; condições novas ficam fora da Fase 3 (resolve Q4 e Q28). | 2026-12-01 | specs/contracting |
+| D-37 | Conclusão por confirmação de ambas as partes; sem processo de disputa (resolve Q5). | 2026-12-01 | specs/contracting |
+| D-38 | `shortlisted` (pré-selecionada) entra na Fase 3; rejeitar não exige motivo (resolve Q29). | 2026-12-01 | specs/contracting |
+| D-39 | Ao esgotar as vagas, as propostas pendentes e pré-selecionadas passam a `rejected` (resolve Q30). | 2026-12-01 | specs/contracting |
+| D-40 | Qualquer parte cancela contratação ativa, com motivo obrigatório (10+ caracteres), auditado (resolve Q31). | 2026-12-01 | specs/contracting |
+| D-41 | Vaga liberada por cancelamento não reabre projeto já `in_progress` (resolve Q32). Em projeto ainda `published`, a vaga volta a contar. | 2026-12-01 | specs/contracting |
+| D-42 | Projeto com contratação ativa não pode ser editado nem cancelado; pode ser fechado para novas propostas. | 2026-12-01 | specs/contracting |
+| D-43 | Uma proposta aceita ou pré-selecionada continua contando como ativa: o desenvolvedor não pode propor de novo ao mesmo projeto. | 2026-12-01 | specs/contracting |
+| D-44 | Equipe: criada por um desenvolvedor (liderança), com até 10 integrantes; uma pessoa pode estar em várias equipes (resolve Q7). | 2026-12-02 | specs/teams-moderation-chat |
+| D-45 | Convite por e-mail a quem já tem conta de desenvolvedor, válido por 7 dias; a resposta nunca revela se o e-mail tem conta (resolve Q7). | 2026-12-02 | specs/teams-moderation-chat |
+| D-46 | Todo projeto é `individual` ou `team`, escolhido antes de publicar; propostas individuais só em projetos individuais e de equipe só em projetos de equipe (resolve Q3). | 2026-12-02 | specs/teams-moderation-chat |
+| D-47 | Só a liderança envia proposta em nome da equipe; vagas de projeto de equipe seguem D-24 (1 a 10) (resolve Q3). | 2026-12-02 | specs/teams-moderation-chat |
+| D-48 | Aceitar proposta de equipe contrata todos os integrantes naquele momento; mudanças depois não alteram a contratação; a liderança confirma a conclusão e cancela pela equipe (resolve Q7). | 2026-12-02 | specs/teams-moderation-chat |
+| D-49 | Denúncias sobre perfil, projeto, proposta, comentário e mensagem; uma denúncia aberta por denunciante e alvo; no máximo 20 abertas por pessoa; não é possível denunciar a si mesmo (resolve Q13). | 2026-12-02 | specs/teams-moderation-chat |
+| D-50 | Comentários: usuários logados leem e escrevem em projetos publicados, de 1 a 1000 caracteres, no máximo 5 por minuto; o autor apaga o próprio (resolve Q8). | 2026-12-02 | specs/teams-moderation-chat |
+| D-51 | Staff com 2FA encerra denúncia com nota de 10+ caracteres e uma ação (arquivar, resolver, ocultar comentário, retirar projeto do ar, exceto com contratação ativa); tudo auditado (resolve Q13). | 2026-12-02 | specs/teams-moderation-chat |
+| D-52 | Chat 1:1 só existe em torno de uma proposta, entre o contratante e o autor (a liderança, no caso de equipe); mensagens de 1 a 2000 caracteres, no máximo 20 por minuto; encerra quando a proposta deixa de estar ativa (resolve Q8). | 2026-12-02 | specs/teams-moderation-chat |
+| D-53 | Moderador só lê uma conversa por meio de denúncia aberta sobre uma de suas mensagens, e cada leitura é auditada (resolve Q8). | 2026-12-02 | specs/teams-moderation-chat |
+| D-54 | Sem tempo real nem notificações no beta: o conteúdo atualiza ao abrir ou recarregar a página (notificações seguem pós-lançamento, F-06). | 2026-12-02 | specs/teams-moderation-chat |
+| D-57 | Avaliações: só depois de a contratação estar `completed`; o contratante avalia cada desenvolvedor contratado e cada desenvolvedor contratado avalia o contratante; integrantes de uma equipe não avaliam uns aos outros; sem autoavaliação (resolve Q10 e a parte de equipes de Q7). | 2026-12-02 | specs/reviews-notifications |
+| D-58 | Nota de 1 a 5 estrelas e comentário opcional de até 1000 caracteres; uma avaliação por pessoa avaliada em cada contratação; não pode ser editada (resolve Q10). | 2026-12-02 | specs/reviews-notifications |
+| D-59 | Janela de 14 dias após a conclusão. A avaliação fica privada para o autor até a outra parte também avaliar ou a janela terminar, para evitar retaliação; sem resposta pública (resolve Q10). | 2026-12-02 | specs/reviews-notifications |
+| D-60 | Avaliações publicadas aparecem no perfil público do desenvolvedor, com média e quantidade; a pessoa avaliada pode denunciar, e a moderação pode ocultar (resolve Q10). | 2026-12-02 | specs/reviews-notifications |
+| D-61 | Assistente Nova (IA): ajuda contratantes autenticados a transformar uma ideia em rascunho de projeto. A IA só conversa e sugere; o cliente decide e publica. A criação manual continua existindo. | 2026-12-02 | specs/ai-assistant |
+| D-62 | Nenhuma escrita sem confirmação explícita: o salvamento só é executado pelo backend, com um token emitido pelo servidor, vinculado ao usuário, aos dados e de uso único. Salvar cria só um rascunho; publicar segue o fluxo normal e a revisão da moderação (D-25). O modelo só tem tools de leitura. | 2026-12-02 | specs/ai-assistant |
+| D-63 | O assistente usa a sessão do usuário (RLS) e nunca a chave de serviço; é limitado a 5 iterações, 60 000 tokens e 45 s por execução, e a 10 turnos a cada 10 minutos por pessoa. | 2026-12-02 | specs/ai-assistant |
+| D-64 | A Nova passa a ter um catálogo de habilidades (`skills`, curado pela equipe, leitura pública). O provedor de LLM é a Anthropic, com modelo configurável (`AI_MODEL`, padrão `claude-opus-5-5`); a chamada é só no backend. | 2026-12-02 | specs/ai-assistant |
 
 ## Decisões de faseamento (F-01 a F-10)
 

@@ -34,6 +34,8 @@ Colunas:
 | Proposta | Não | Não | Autor: ler e editar a própria (individual ou da equipe, conforme Q7); dono do projeto: ler as do projeto | Membro da equipe proponente: conforme Q7 | Auditado, se denunciada | Auditado |
 | Contratação | Não | Não | Partes: ler | Participantes: ler | Auditado, se denunciada | Auditado |
 | Equipe | Q7 | Ler campos públicos, se houver (Q7) | Líder: gerenciar | Membro: ler | Moderar | Moderar |
+| Assistente de IA (D-61) | Não | Só `client`: conversar e consultar o catálogo; salvar rascunho exige confirmação | Dono: o rascunho é um projeto `draft` comum | n/a | Não | Não |
+| Catálogo de habilidades (D-64) | Ler | Ler | n/a | n/a | Ler | Ler; escrita só por migration/service role |
 | Convite de equipe | Não | Destinatário: ler e responder | Líder: criar e cancelar | Conforme Q7 | Não | Auditado |
 | Comentário em projeto | Q8 | Criar e ler, conforme Q8 | Autor: editar e remover o próprio | n/a | Remover | Remover |
 | Conversa 1:1 | Não | Não | Participante: ler e escrever | Participante | **Não por padrão.** Via denúncia, auditado (Q8) | Idem moderador (Q8) |

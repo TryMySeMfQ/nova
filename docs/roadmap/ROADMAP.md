@@ -32,19 +32,23 @@ Como todo projeto passa por revisão prévia de moderador antes de ficar públic
 - Enviar e retirar proposta (só mensagem, sem edição, D-26); o contratante dono analisa as propostas.
 
 ### Fase 3 — Contratação
+**Implementada (migrations ainda não aplicadas ao remoto).** Especificação: `docs/specs/contracting.md`.
 - Aceitar proposta (transacional, respeitando vagas).
 - Registrar a contratação e seus participantes.
 
 ### Fase 4 — Equipes e propostas de equipe
+**Implementada (migrations ainda não aplicadas ao remoto).** Ver `docs/specs/teams-moderation-chat.md`.
 Só depois de o fluxo individual estar estável.
 - Criar equipe, convidar integrantes, convites com expiração.
 - Projetos de modalidade equipe e propostas em nome da equipe.
 
 ### Fase 5 — Moderação e administração (complemento da Fase 2A)
+**Implementada (migrations ainda não aplicadas ao remoto).** Ver `docs/specs/teams-moderation-chat.md`.
 - Denúncias, fila de moderação de denúncias e painel completo com administrador e moderador (D-14).
 - A fundação de staff, a fila de revisão de projetos e o log de auditoria já existem desde a Fase 2A.
 
 ### Fase 6 — Comunicação
+**Implementada (migrations ainda não aplicadas ao remoto).** Ver `docs/specs/teams-moderation-chat.md`.
 Depende da Fase 5, pois chat e comentários precisam de denúncia e controle de acesso desde o início.
 - Comentários em projetos (F-02).
 - Chat privado 1:1 (F-01).
@@ -54,9 +58,14 @@ Depende da Fase 5, pois chat e comentários precisam de denúncia e controle de 
 - Revisão jurídica e LGPD, incluindo a idade autodeclarada (Q11) e retenção (Q18).
 - Medidas contra abuso e spam definidas (rate limit e verificação).
 
+## Assistente de IA (D-61 a D-64)
+**Implementado; migration do catálogo não aplicada ao remoto; ainda não verificado com um modelo real.** Ver `docs/specs/ai-assistant.md`.
+- Conversa, catálogo de habilidades, rascunho estruturado, confirmação explícita antes de salvar.
+- Pendente: aplicar a migration, configurar as chaves, executar o roteiro de verificação manual (seção 15 da spec) e configurar o limite de gasto no provedor.
+
 ## Pós-lançamento imediato
-- Avaliações bilaterais, incluindo equipes e integrantes (F-06).
-- Notificações (F-06).
+- Avaliações bilaterais (F-06): **implementadas, migrations ainda não aplicadas ao remoto.** Ver `docs/specs/reviews-notifications.md` (D-57 a D-60).
+- Notificações (F-06): tabela e gatilhos no banco, **sem aprovação nem tela**; pendentes de decisão (`docs/specs/reviews-notifications.md`, seção 6).
 
 ## Pós-lançamento posterior
 - Tarefas e progresso (F-05).
@@ -67,7 +76,7 @@ Depende da Fase 5, pois chat e comentários precisam de denúncia e controle de 
 - 2FA opcional para usuários (F-09).
 
 ## Fase própria
-- Gamificação completa: XP, níveis, medalhas, conquistas, desafios e missões (F-07).
+- Gamificação completa: XP, níveis, medalhas, conquistas, desafios e missões (F-07). **Proposta de especificação aguardando aprovação** (Q9): `docs/specs/gamification.md`. Nenhum código até a aprovação.
 
 ## Futuro (sem fase)
 - Verificação de identidade por documentos (D-13).

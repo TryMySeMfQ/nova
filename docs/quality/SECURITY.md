@@ -54,6 +54,16 @@ Referências: `docs/architecture/AUTHORIZATION.md`, `docs/requirements/BUSINESS-
 - Mitigar manipulação de avaliações (contas falsas, conluio): só após contratação concluída, sem autoavaliação, com moderação (D-09).
 - Gamificação: prevenir abuso de XP (Q9).
 
+## Assistente de IA
+Detalhes em `docs/specs/ai-assistant.md`.
+- A chave do provedor e o segredo de confirmação são variáveis de servidor, nunca `NEXT_PUBLIC_`; a chamada ao modelo só acontece no backend.
+- **A defesa contra prompt injection está no backend, não no prompt:** o modelo só tem uma tool de leitura; escrita só por token emitido pelo servidor, vinculado ao usuário e aos dados, de uso único e com validade; sessão do usuário e RLS; nunca a chave de serviço; saída validada por schema e sem link, marcação ou marcador secreto.
+- Todo texto de usuário, histórico e resultado de tool é dado não confiável, dentro de `<untrusted_data>`.
+- Logs estruturados sem texto do usuário, sem chaves e com usuário por hash. Retenção e acesso aos logs são os da hospedagem (definir com Q18).
+- Limites por execução e por pessoa; limite de gasto configurado no provedor antes de abrir ao público.
+- Risco aceito: limite de uso e uso único do token são em memória por instância; mitigado pela checagem de duplicata no banco e pelo limite de gasto.
+- Cabeçalhos de segurança básicos em `next.config.ts`. **Pendente:** CSP com nonce.
+
 ## Pagamentos e fraude
 - Sem pagamentos no lançamento (D-08). Não armazenar dados de cartão.
 - Como acordos financeiros ocorrem fora da plataforma, os termos devem deixar claro que a Nova não é parte e alertar sobre golpes (Q2).

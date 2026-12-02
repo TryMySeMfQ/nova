@@ -1,5 +1,38 @@
 # Changelog
 
+## 2026-12-02 — Assistente Nova (IA), Husky, revisor de PRs e cabeçalhos de segurança
+- **Assistente de IA** (D-61 a D-64, `docs/specs/ai-assistant.md`, ADR 0006): `src/features/ai/` com loop limitado (5 iterações, 60 000 tokens, 45 s), tool `get_skill_catalog` (somente leitura) e `save_project_draft` (só pelo backend, com token de confirmação HMAC vinculado ao usuário e aos dados, de uso único), saída estruturada com Zod, defesa contra prompt injection, tratamento de falhas e log estruturado sem conteúdo do usuário. Rotas `POST /api/ai/project-assistant`, `/confirmation` e `/save`. Tela `/meus-projetos/assistente`, com link em `/meus-projetos/novo`.
+- Migration `20261204100000_skills_catalog.sql` (**ainda não aplicada ao banco remoto**): tabela `skills` com cerca de 45 habilidades iniciais, leitura pública e escrita só pelo service role.
+- Dependências: `@anthropic-ai/sdk` (cliente oficial do provedor) e `husky` (dev).
+- **Husky:** `pre-commit` (lint e typecheck) e `pre-push` (testes); script `prepare`; `.gitattributes` mantém LF nos hooks.
+- **Evals:** `npm run eval` (modelo simulado, sem custo); também rodam em `npm run test` e no CI. 26 evals, 11 testes de apoio e 5 de banco (catálogo): 421 testes no total.
+- **Revisor de PRs:** `.github/workflows/pr-review.yml` (Claude, somente leitura, ignora forks e rascunhos, exige o secret `ANTHROPIC_API_KEY`; sem ele o job é ignorado).
+- **Segurança:** cabeçalhos básicos em `next.config.ts` (nosniff, frame DENY, referrer, permissions, COOP, HSTS) e `poweredByHeader: false`.
+- Variáveis novas: `ANTHROPIC_API_KEY`, `AI_MODEL` (opcional) e `AI_CONFIRMATION_SECRET` (ver `.env.example`).
+- Bugs achados pelos próprios testes e corrigidos antes de entregar: o log apagava a contagem de tokens (nome de campo parecia credencial) e uma lista de mensagens vazia derrubava a validação.
+
+## 2026-12-02 — Avaliações bilaterais na interface e proposta de gamificação
+- Decisões D-57 a D-60 (Q10 resolvida): nota de 1 a 5, janela de 14 dias, publicação simultânea, contratante e desenvolvedores contratados se avaliam, média no perfil público, denúncia e ocultação pela moderação. Regras já estavam no banco (`20261203120000_reviews.sql`); agora estão documentadas em `docs/specs/reviews-notifications.md`.
+- Telas: seção "Avaliações" em `/contratacoes/[id]` (avaliar, ver a sua, ver as recebidas, denunciar) e média com avaliações publicadas em `/desenvolvedores/[id]`. Componentes `ContractReviews` e `DeveloperReviews`.
+- Home: "Avaliações entre as partes" passa de "Em breve" para "Disponível".
+- Testes: `tests/unit/reviews-ui.test.tsx` (9 casos). Sem E2E até as migrations serem aplicadas.
+- **Notificações:** o banco tem tabela e gatilhos (D-55 e D-56 citados na migration), mas não há decisão aprovada nem tela. Os números D-55 e D-56 ficam reservados.
+- `docs/specs/gamification.md`: **proposta, aguardando aprovação** (Q9). Nenhum código nem migration.
+
+## 2026-12-02 — Equipes, denúncias, comentários e chat (Fases 4, 5 e 6)
+- Decisões D-44 a D-54 (Q3, Q7, Q8 e Q13 resolvidas), a partir das recomendações do projeto.
+- Migrations `20261202100000_teams.sql` e `20261202110000_reports_comments_chat.sql` (**ainda não aplicadas ao banco remoto**): equipes, integrantes, convites (7 dias), modalidade de projeto, proposta de equipe, contratação de equipe; denúncias, ações de moderação com auditoria, comentários, conversas e mensagens com limite de envio; leitura de chat pela moderação só via denúncia, auditada.
+- Telas: `/equipes`, `/equipes/[id]`, `/conversas`, `/conversas/[id]`, `/moderacao/denuncias`, `/moderacao/denuncias/[id]`, `/admin/auditoria`; comentários e denúncia em `/projetos/[id]`; modalidade no formulário de projeto; botão "Conversar" e "Denunciar" nas propostas; menu com Equipes e Conversas.
+- Testes: 42 de banco novos (equipes, moderação, comentários e chat), 17 unitários e 1 E2E (com axe, *skipped* até aplicar as migrations); 348 testes unitários e de banco no total.
+- `docs/specs/teams-moderation-chat.md` (implementada), ADR 0005.
+
+## 2026-12-01 — Contratação individual (Fase 3)
+- Decisões D-36 a D-43 (Q4, Q5 e Q28 a Q32 resolvidas): instantâneo imutável das condições, conclusão por confirmação das duas partes, `shortlisted`, vagas esgotadas rejeitam as demais, cancelamento com motivo auditado.
+- Migrations `20261201100000_contracting_enums.sql` e `20261201110000_contracts.sql` (**ainda não aplicadas ao banco remoto**): `contracts`, `contract_participants`, funções `shortlist_proposal`, `reject_proposal`, `accept_proposal`, `confirm_completion`, `cancel_contract`, RLS e ajustes em `update_project`, `cancel_project` e `withdraw_proposal`.
+- Telas: `/contratacoes` e `/contratacoes/[id]` (nova), ações de analisar e aceitar em `/meus-projetos/[id]`, estados novos em `/minhas-propostas` e `/projetos/[id]`; link "Contratações" no menu.
+- Testes: 33 de banco (PGlite), 11 unitários e 1 E2E novo (com axe, *skipped* até aplicar as migrations); 288 testes unitários e de banco no total.
+- `docs/specs/contracting.md` (implementada), ADR 0004.
+
 ## 2026-11-27 — Staff mínimo, projetos e propostas (Fases 2A e 2B)
 - Migrations `20261127100000_staff_audit.sql` e `20261127110000_projects_proposals.sql` (**ainda não aplicadas ao banco remoto**): staff com 2FA obrigatório verificado no banco, auditoria, projetos com revisão prévia, propostas (só mensagem), RLS e funções para todas as escritas.
 - Telas: `/projetos` (lista com busca e filtro), `/projetos/[id]`, `/minhas-propostas` (desenvolvedor); `/meus-projetos`, `/meus-projetos/novo`, `/meus-projetos/[id]`, `/meus-projetos/[id]/editar` (contratante); `/moderacao`, `/admin/equipe`, `/conta/seguranca` (staff, com 2FA por aplicativo autenticador).

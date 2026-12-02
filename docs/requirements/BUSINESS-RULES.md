@@ -84,7 +84,10 @@ Regras herdadas (rascunho 0.1):
 ## Avaliações
 - Avaliações são **bilaterais** e vinculadas a **contratações concluídas**, incluindo avaliações de equipes e de integrantes (D-09). Fase: pós-lançamento imediato (F-06).
 - Não é permitida autoavaliação.
-- Escala, janela, momento de publicação, quem avalia quem em equipes, resposta pública e moderação: Q10 e Q7.
+- Só depois da conclusão: o contratante avalia cada desenvolvedor contratado e estes avaliam o contratante; integrantes de equipe não se avaliam entre si (D-57).
+- Nota de 1 a 5 e comentário opcional (até 1000 caracteres), sem edição (D-58).
+- Janela de 14 dias; a avaliação só aparece para a outra parte quando ela também avaliar ou a janela terminar; sem resposta pública (D-59).
+- Média e avaliações publicadas aparecem no perfil público do desenvolvedor; a pessoa avaliada pode denunciar e a moderação pode ocultar (D-60).
 
 ## Gamificação
 - Inclui XP, níveis, medalhas, conquistas, desafios e missões (D-10), em fase própria (F-07).
@@ -117,17 +120,17 @@ Nada abaixo está decidido. As recomendações **não são decisões**. Estas qu
 | Q0 | Texto integral do PRD v1.0 para salvar no repositório | Fornecer o texto; não será inventado nem completado | PRD |
 | Q1 | **Resolvida (D-27)** | Uma pessoa pode ter duas contas (uma de cada papel)? Pode trocar de papel? | Uma conta por pessoa no lançamento, sem troca | Identidade |
 | Q2 | ~~Projetos voluntários, remunerados ou ambos~~ **Resolvida (D-23):** todo projeto é remunerado | n/a | n/a |
-| Q3 | Vagas de projetos de **equipe** (**individual resolvido, D-24**) | Definir junto com a Fase 4 | Equipes |
-| Q4 | Conteúdo das condições de contratação e como mudam | Registro imutável do que foi aceito; alteração por nova versão aceita pelas partes | Contratos |
-| Q5 | Evidência para marcar projeto como concluído | Confirmação das partes; divergência vai para denúncia e moderação | Contratos, avaliações |
+| Q3 | **Resolvida (D-46 e D-47)** — Vagas de projetos de **equipe** (**individual resolvido, D-24**) | Definir junto com a Fase 4 | Equipes |
+| Q4 | **Resolvida (D-36)** — Conteúdo das condições de contratação e como mudam | Registro imutável do que foi aceito; alteração por nova versão aceita pelas partes | Contratos |
+| Q5 | **Resolvida (D-37)** — Evidência para marcar projeto como concluído | Confirmação das partes; divergência vai para denúncia e moderação | Contratos, avaliações |
 | Q6 | **Resolvida (D-28)** | Controles de privacidade do perfil e visibilidade de perfis `client` | Lista mínima de campos sempre públicos; demais opcionais | Perfis |
-| Q7 | Equipes: tamanho, papéis, quem propõe, expiração de convite, várias equipes, quem avalia quem | Definir na especificação do módulo | Equipes |
-| Q8 | Chat/comentários: quem inicia conversa, visibilidade, acesso de moderadores, retenção, anexos | Chat só com vínculo (proposta ou contratação); moderador acessa só via denúncia, com auditoria | Mensagens |
+| Q7 | **Resolvida (D-44, D-45 e D-48)** — Equipes: tamanho, papéis, quem propõe, expiração de convite, várias equipes, quem avalia quem | Definir na especificação do módulo | Equipes |
+| Q8 | **Resolvida (D-50, D-52 e D-53)** — Chat/comentários: quem inicia conversa, visibilidade, acesso de moderadores, retenção, anexos | Chat só com vínculo (proposta ou contratação); moderador acessa só via denúncia, com auditoria | Mensagens |
 | Q9 | Gamificação: regras de XP, níveis, medalhas, desafios, antiabuso, visibilidade; ranking público por XP | Especificar na fase própria; ranking por XP permanece fora do escopo até decisão | Gamificação |
-| Q10 | Avaliações: escala, janela, publicação, resposta pública | Publicação simultânea ao fim da janela, para evitar retaliação | Avaliações |
+| Q10 | **Resolvida (D-57 a D-60)** — Avaliações: escala, janela, publicação, resposta pública | Publicação simultânea ao fim da janela, para evitar retaliação | Avaliações |
 | Q11 | **Abordagem aprovada (D-29); a pendência jurídica da idade autodeclarada permanece** | Como tratar a idade autodeclarada (limitação e pendência jurídica) | Declaração registrada no cadastro, termos e parecer jurídico | Cadastro |
 | Q12 | **Resolvida (D-27)** | Telefone obrigatório? Provedor de SMS e custo? Ações que exigem e-mail verificado | Manter opcional até decisão; SMS é custo recorrente | Identidade |
-| Q13 | Matriz de permissões de administrador e moderador; criação do primeiro admin | Definir na especificação do admin | Admin |
+| Q13 | **Resolvida (D-49 e D-51)** — Matriz de permissões de administrador e moderador; criação do primeiro admin | Definir na especificação do admin | Admin |
 | Q14 | Tarefas e progresso: escopo detalhado | Especificar quando a fase chegar | Tarefas |
 | Q15 | Processo de disputas | Fora do lançamento; apenas denúncia | Moderação |
 | Q16 | ~~Onde criar a aplicação~~ **Resolvida (D-22):** na própria pasta do projeto | n/a | n/a |
@@ -142,5 +145,12 @@ Nada abaixo está decidido. As recomendações **não são decisões**. Estas qu
 | Q25 | **Resolvida (D-33)** | Staff mínimo: como criar o primeiro administrador e os moderadores; método de 2FA e recuperação | Primeiro administrador criado por SQL pelo responsável técnico; moderadores concedidos por administrador; 2FA por aplicativo autenticador (TOTP) | Moderação |
 | Q26 | **Resolvida (D-34)** | Habilidades exigidas no projeto: o catálogo de habilidades ainda não existe | Adiar `project_skills`; usar só a descrição nesta fase e criar o catálogo depois | Projetos |
 | Q27 | **Resolvida (D-35)** | Listagem pública de projetos: filtros, ordenação, busca textual e se o nome do contratante é visível | Filtro por faixa de remuneração, ordem por mais recentes, busca em português; nome do contratante só para usuários logados | Busca |
+| Q28 | **Resolvida (D-36)** — Alterar condições de uma contratação já aceita | Adiar; cancelar e recontratar | Contratos (Fase 3) |
+| Q29 | **Resolvida (D-38)** — `shortlisted` entra na Fase 3? Rejeição exige motivo? | `shortlisted` opcional; rejeição sem motivo | Contratos (Fase 3) |
+| Q30 | **Resolvida (D-39)** — Destino das propostas pendentes quando as vagas esgotam | Passam a `rejected` automaticamente | Contratos (Fase 3) |
+| Q31 | **Resolvida (D-40)** — Quem cancela contratação ativa e com qual consequência | Qualquer parte, com motivo obrigatório, auditado | Contratos (Fase 3) |
+| Q32 | **Resolvida (D-41)** — Vaga liberada por cancelamento reabre o projeto? | Não nesta fase | Contratos (Fase 3) |
+
+Q4, Q5 e Q28 a Q32 foram aprovadas em 2026-12-01 (D-36 a D-41); ver `docs/specs/contracting.md`.
 
 Pendências técnicas (não de produto), em `docs/architecture/ARCHITECTURE.md`: e-mail transacional, SMS, hospedagem, observabilidade, armazenamento de rate limit e cache.
