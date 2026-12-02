@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/layout/form-skeleton";
 import { PageShell } from "@/components/layout/page-shell";
@@ -24,5 +25,16 @@ export default function NewProjectPage() {
 
 async function NewProjectForm() {
   await requireClient("/meus-projetos/novo");
-  return <ProjectForm action={createProjectAction} submitLabel="Criar rascunho" cancelHref="/meus-projetos" />;
+  return (
+    <div className="grid gap-6">
+      <p className="text-sm text-muted-foreground">
+        Sem ideia pronta?{" "}
+        <Link href="/meus-projetos/assistente" className="underline underline-offset-4">
+          Converse com o Assistente Nova
+        </Link>{" "}
+        e receba um rascunho para revisar.
+      </p>
+      <ProjectForm action={createProjectAction} submitLabel="Criar rascunho" cancelHref="/meus-projetos" />
+    </div>
+  );
 }

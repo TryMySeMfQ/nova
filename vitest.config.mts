@@ -19,6 +19,7 @@ export default defineConfig({
       "src/**/*.test.{ts,tsx}",
       "tests/unit/**/*.test.{ts,tsx}",
       "tests/db/**/*.db.test.ts",
+      "tests/evals/**/*.eval.test.ts",
     ],
     testTimeout: 30_000,
     css: false,
