@@ -8,6 +8,14 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getViewer } from "@/features/identity/server/viewer";
+import { BodyForm } from "@/components/form/body-form";
+import { postCommentAction, deleteCommentAction } from "@/features/comments/actions";
+import { listComments } from "@/features/comments/server/queries";
+import { createReportAction } from "@/features/reports/actions";
+import { ReportButton } from "@/features/reports/components/report-forms";
+import { sendTeamProposalAction } from "@/features/teams/actions";
+import { TeamProposalForm } from "@/features/teams/components/team-forms";
+import { listMyTeams } from "@/features/teams/server/queries";
 import { sendProposalAction, withdrawProposalAction } from "@/features/projects/actions";
 import { ProjectStatusBadge, ProposalStatusBadge } from "@/features/projects/components/status-badge";
 import { ProposalForm } from "@/features/projects/components/proposal-form";
@@ -42,8 +50,10 @@ async function ProjectDetail({ params }: { params: PageProps<"/projetos/[id]">["
   if (!project) notFound();
 
   const isOwner = viewer?.id === project.owner_id;
-  // Only published projects are public. Owners also see their own at any status.
-  if (project.status !== "published" && !isOwner) notFound();
+  // Only published projects are public. Owners see their own at any status. A developer
+  // with a proposal on it also sees it afterwards (RLS only returns those rows).
+  const afterPublishing = ["in_progress", "completed", "closed", "cancelled"].includes(project.status);
+  if (project.status !== "published" && !isOwner && !(viewer?.role === "developer" && afterPublishing)) notFound();
 
   return (
     <PageShell title={project.title} width="wide">
@@ -92,7 +102,23 @@ async function ProjectDetail({ params }: { params: PageProps<"/projetos/[id]">["
         A Nova não processa pagamentos. O acordo financeiro é feito diretamente entre contratante e desenvolvedor.
       </p>
 
-      <ProposalArea projectId={project.id} status={project.status} isOwner={isOwner} viewer={viewer} />
+      <ProposalArea
+        projectId={project.id}
+        status={project.status}
+        modality={project.modality}
+        isOwner={isOwner}
+        viewer={viewer}
+      />
+
+      {viewer && !isOwner ? (
+        <ReportButton action={createReportAction.bind(null, "project", project.id)} label="Denunciar este projeto" />
+      ) : null}
+
+      {["published", "in_progress", "completed"].includes(project.status) ? (
+        <Suspense fallback={null}>
+          <Comments projectId={project.id} canPost={project.status === "published"} viewer={viewer} />
+        </Suspense>
+      ) : null}
     </PageShell>
   );
 }
@@ -100,11 +126,13 @@ async function ProjectDetail({ params }: { params: PageProps<"/projetos/[id]">["
 async function ProposalArea({
   projectId,
   status,
+  modality,
   isOwner,
   viewer,
 }: {
   projectId: string;
   status: string;
+  modality: "individual" | "team";
   isOwner: boolean;
   viewer: Awaited<ReturnType<typeof getViewer>>;
 }) {
@@ -143,11 +171,11 @@ async function ProposalArea({
     );
   }
 
-  if (status !== "published") return null;
-
   const mine = await getMyProposalFor(projectId, viewer.id);
+  if (status !== "published" && !mine) return null;
+  const myTeams = modality === "team" && status === "published" ? (await listMyTeams()).filter((t) => t.leader_id === viewer.id) : [];
 
-  if (mine?.status === "pending") {
+  if (mine && ["pending", "shortlisted", "accepted", "rejected"].includes(mine.status)) {
     return (
       <section aria-labelledby="minha-proposta" className="grid gap-3 rounded-xl border border-border p-5">
         <div className="flex flex-wrap items-center gap-3">
@@ -157,6 +185,15 @@ async function ProposalArea({
           <ProposalStatusBadge status={mine.status} />
         </div>
         <p className="whitespace-pre-line text-muted-foreground">{mine.message}</p>
+        {mine.status === "accepted" ? (
+          <Button asChild className="justify-self-start">
+            <Link href="/contratacoes">Ver minhas contratações</Link>
+          </Button>
+        ) : null}
+        {mine.status === "rejected" ? (
+          <p className="text-sm text-muted-foreground">O contratante não selecionou esta proposta.</p>
+        ) : null}
+        {mine.status === "pending" || mine.status === "shortlisted" ? (
         <div className="max-w-xs">
           <ConfirmActionForm
             action={withdrawProposalAction.bind(null, mine.id)}
@@ -165,6 +202,7 @@ async function ProposalArea({
             confirmMessage="Retirar esta proposta? Você poderá enviar uma nova depois."
           />
         </div>
+        ) : null}
       </section>
     );
   }
@@ -179,7 +217,97 @@ async function ProposalArea({
           <AlertDescription>Você retirou uma proposta anterior. Pode enviar uma nova.</AlertDescription>
         </Alert>
       ) : null}
-      <ProposalForm action={sendProposalAction.bind(null, projectId)} />
+      {modality === "team" ? (
+        myTeams.length === 0 ? (
+          <p className="text-muted-foreground">
+            Este projeto é para equipes. Só a liderança de uma equipe pode propor.{" "}
+            <Link href="/equipes" className="text-primary-text underline underline-offset-4">
+              Crie ou gerencie suas equipes
+            </Link>
+            .
+          </p>
+        ) : (
+          <TeamProposalForm action={sendTeamProposalAction.bind(null, projectId)} teams={myTeams} />
+        )
+      ) : (
+        <ProposalForm action={sendProposalAction.bind(null, projectId)} />
+      )}
+    </section>
+  );
+}
+
+async function Comments({
+  projectId,
+  canPost,
+  viewer,
+}: {
+  projectId: string;
+  canPost: boolean;
+  viewer: Awaited<ReturnType<typeof getViewer>>;
+}) {
+  if (!viewer) {
+    return (
+      <section aria-labelledby="comentarios" className="grid gap-2 rounded-xl border border-border p-5">
+        <h2 id="comentarios" className="text-lg font-medium">
+          Comentários
+        </h2>
+        <p className="text-muted-foreground">
+          <Link href={`/entrar?next=${encodeURIComponent(`/projetos/${projectId}`)}`} className="text-primary-text underline underline-offset-4">
+            Entre
+          </Link>{" "}
+          para ler e escrever comentários.
+        </p>
+      </section>
+    );
+  }
+  const comments = await listComments(projectId);
+  const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short" });
+  return (
+    <section aria-labelledby="comentarios" className="grid gap-4">
+      <h2 id="comentarios" className="text-lg font-medium">
+        Comentários ({comments.length})
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        Comentários são públicos para quem está logado. Para tratar de proposta, valores ou dados pessoais, use a conversa
+        privada. Nunca compartilhe senhas ou dados de cartão.
+      </p>
+      {comments.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-border p-6 text-center text-muted-foreground">
+          Nenhum comentário ainda.
+        </p>
+      ) : (
+        <ul className="grid gap-3">
+          {comments.map((comment) => (
+            <li key={comment.id} className="grid gap-2 rounded-xl border border-border p-4">
+              <p className="text-sm text-muted-foreground">
+                {comment.author?.display_name ?? "Participante"} · {dateFormat.format(new Date(comment.created_at))}
+              </p>
+              <p className="whitespace-pre-line">{comment.body}</p>
+              {comment.author_id === viewer.id ? (
+                <div className="max-w-xs">
+                  <ConfirmActionForm
+                    action={deleteCommentAction.bind(null, comment.id)}
+                    label="Apagar"
+                    pendingLabel="Apagando…"
+                    confirmMessage="Apagar este comentário?"
+                  />
+                </div>
+              ) : (
+                <ReportButton action={createReportAction.bind(null, "comment", comment.id)} label="Denunciar comentário" id={`report-${comment.id}`} />
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {canPost ? (
+        <BodyForm
+          action={postCommentAction.bind(null, projectId)}
+          label="Escreva um comentário"
+          submitLabel="Comentar"
+          pendingLabel="Enviando…"
+          maxLength={1000}
+        />
+      ) : null}
     </section>
   );
 }

@@ -24,6 +24,7 @@ function projectFields(formData: FormData) {
     max: text(formData, "max"),
     paymentNote: text(formData, "paymentNote"),
     slots: text(formData, "slots"),
+    modality: text(formData, "modality"),
   };
 }
 
@@ -53,6 +54,10 @@ export async function createProjectAction(_prev: ActionState, formData: FormData
     p_slots: parsed.data.slots,
   });
   if (error || !data) return { status: "error", message: messageForDbError(error), values: raw };
+  if (parsed.data.modality === "team") {
+    const modality = await supabase.rpc("set_project_modality", { p_id: data, p_modality: "team" });
+    if (modality.error) return { status: "error", message: messageForDbError(modality.error), values: raw };
+  }
 
   refresh();
   redirect(`/meus-projetos/${data}`);
@@ -83,6 +88,10 @@ export async function updateProjectAction(
     p_slots: parsed.data.slots,
   });
   if (error) return { status: "error", message: messageForDbError(error), values: raw };
+  if (parsed.data.modality) {
+    const modality = await supabase.rpc("set_project_modality", { p_id: projectId, p_modality: parsed.data.modality });
+    if (modality.error) return { status: "error", message: messageForDbError(modality.error), values: raw };
+  }
 
   refresh();
   redirect(`/meus-projetos/${projectId}`);

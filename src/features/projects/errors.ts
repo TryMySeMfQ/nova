@@ -9,7 +9,34 @@ export function messageForDbError(error: { message?: string; code?: string } | n
   if (text.includes("forbidden") || error?.code === "42501") {
     return "Você não tem permissão para esta ação.";
   }
-  if (text.includes("project_not_found") || text.includes("proposal_not_found") || text.includes("user_not_found")) {
+  if (text.includes("team_full")) return "A equipe já tem o número máximo de integrantes (10).";
+  if (text.includes("cannot_remove_leader")) return "A liderança da equipe não pode ser removida.";
+  if (text.includes("wrong_modality")) {
+    return "Este projeto aceita outro tipo de proposta (individual ou de equipe).";
+  }
+  if (text.includes("rate_limited") || error?.code === "54000") {
+    return "Você fez muitas ações em pouco tempo. Aguarde um instante e tente de novo.";
+  }
+  if (text.includes("already_reported")) return "Você já tem uma denúncia aberta sobre este item.";
+  if (text.includes("conversation_closed")) return "Esta conversa está encerrada porque a proposta não está mais ativa.";
+  if (text.includes("project_not_open")) return "Este projeto não está recebendo propostas ou comentários.";
+  if (text.includes("reason_required")) return "Explique o motivo com pelo menos 10 caracteres.";
+  if (text.includes("no_slots_left")) return "Todas as vagas deste projeto já foram preenchidas.";
+  if (text.includes("project_has_contract")) {
+    return "Este projeto tem uma contratação ativa. Cancele a contratação antes de editar ou cancelar o projeto.";
+  }
+  if (
+    text.includes("project_not_found") ||
+    text.includes("proposal_not_found") ||
+    text.includes("contract_not_found") ||
+    text.includes("team_not_found") ||
+    text.includes("invitation_not_found") ||
+    text.includes("conversation_not_found") ||
+    text.includes("comment_not_found") ||
+    text.includes("report_not_found") ||
+    text.includes("target_not_found") ||
+    text.includes("user_not_found")
+  ) {
     return "Não encontramos o item solicitado.";
   }
   if (text.includes("invalid_state")) return "Esta ação não está disponível no estado atual.";
@@ -17,6 +44,11 @@ export function messageForDbError(error: { message?: string; code?: string } | n
   if (text.includes("already_proposed")) return "Você já tem uma proposta ativa neste projeto.";
   if (text.includes("cannot_review_own_project")) return "Você não pode revisar o seu próprio projeto.";
   if (text.includes("cannot_revoke_self")) return "Você não pode remover o seu próprio acesso.";
+  if (text.includes("contract_not_completed")) return "A contratação precisa estar concluída para ser avaliada.";
+  if (text.includes("review_window_closed")) return "O prazo de 14 dias para avaliar esta contratação terminou.";
+  if (text.includes("already_reviewed")) return "Você já avaliou esta pessoa nesta contratação.";
+  if (text.includes("invalid_reviewee")) return "Você não pode avaliar esta pessoa nesta contratação.";
+  if (text.includes("invalid_rating")) return "Escolha uma nota de 1 a 5.";
   if (error?.code === "23514") return "Algum dado está fora dos limites permitidos.";
   return GENERIC;
 }

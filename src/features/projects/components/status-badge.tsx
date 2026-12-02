@@ -13,6 +13,8 @@ const PROJECT_TONE: Record<ProjectStatus, string> = {
   rejected: "border-destructive text-destructive",
   closed: "border-input text-muted-foreground",
   cancelled: "border-input text-muted-foreground",
+  in_progress: "border-info text-info",
+  completed: "border-success text-success",
 };
 
 /** Status is always shown as text, never by color alone. */
@@ -24,9 +26,17 @@ export function ProjectStatusBadge({ status }: { status: ProjectStatus }) {
   );
 }
 
+const PROPOSAL_TONE: Record<ProposalStatus, string> = {
+  pending: "border-info text-info",
+  shortlisted: "border-info text-info",
+  accepted: "border-success text-success",
+  rejected: "border-input text-muted-foreground",
+  withdrawn: "border-input text-muted-foreground",
+};
+
 export function ProposalStatusBadge({ status }: { status: ProposalStatus }) {
   return (
-    <Badge variant="outline" className={status === "pending" ? "border-info text-info" : "border-input text-muted-foreground"}>
+    <Badge variant="outline" className={PROPOSAL_TONE[status]}>
       {PROPOSAL_STATUS_LABEL[status]}
     </Badge>
   );

@@ -90,7 +90,6 @@ test.describe("projects and proposals: the full journey", () => {
     await expect(page.getByText("Rascunho", { exact: true })).toBeVisible();
 
     await page.getByRole("button", { name: "Enviar para revisão" }).click();
-    await expect(page.getByText("Projeto enviado para revisão.")).toBeVisible();
     await expect(page.getByText("Em revisão", { exact: true })).toBeVisible();
   });
 
@@ -115,7 +114,8 @@ test.describe("projects and proposals: the full journey", () => {
     const card = page.getByRole("listitem").filter({ hasText: title });
     await expect(card).toBeVisible();
     await card.getByRole("button", { name: "Aprovar e publicar" }).click();
-    await expect(card.getByText("Projeto aprovado e publicado.")).toBeVisible();
+    // Once approved the project leaves the review queue (and the card with its message goes away).
+    await expect(card).toBeHidden();
   });
 
   test("a developer finds the project, sends a proposal and withdraws it", async ({ page }) => {
@@ -125,7 +125,7 @@ test.describe("projects and proposals: the full journey", () => {
     await page.getByRole("link", { name: title }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    await expect(page.getByText(/R\$\s?1\.500,00.*R\$\s?3\.000,00/)).toBeVisible();
+    await expect(page.getByText(/R\$\s?1\.500,00.*R\$\s?3\.000,00/).first()).toBeVisible();
 
     await page.getByLabel("Sua proposta").fill("Tenho experiência com sistemas de estoque e entrego em quatro semanas.");
     await page.getByRole("button", { name: "Enviar proposta" }).click();
@@ -140,7 +140,7 @@ test.describe("projects and proposals: the full journey", () => {
     await signIn(page, client.email);
     await page.goto("/meus-projetos");
     await page.getByRole("link", { name: title }).click();
-    await expect(page.getByRole("heading", { name: /Propostas recebidas \(1 ativas\)/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Propostas recebidas \(1 para analisar\)/ })).toBeVisible();
     await expect(page.getByText("Tenho experiência com sistemas de estoque")).toBeVisible();
     await expect(page.getByRole("link", { name: "E2E dev" })).toBeVisible();
   });

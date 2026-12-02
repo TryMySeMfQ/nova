@@ -47,6 +47,17 @@ export async function AuthNav() {
           <Link href="/meus-projetos">Meus projetos</Link>
         </Button>
       )}
+      {viewer.role === "developer" ? (
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/equipes">Equipes</Link>
+        </Button>
+      ) : null}
+      <Button asChild variant="ghost" size="sm">
+        <Link href="/contratacoes">Contratações</Link>
+      </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link href="/conversas">Conversas</Link>
+      </Button>
       {viewer.staffRole ? (
         <Button asChild variant="ghost" size="sm">
           <Link href="/moderacao">Moderação</Link>

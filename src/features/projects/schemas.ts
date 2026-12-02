@@ -40,6 +40,7 @@ export const projectSchema = z
       .trim()
       .max(300, "A observação deve ter no máximo 300 caracteres.")
       .transform((value) => (value === "" ? null : value)),
+    modality: z.enum(["individual", "team"]).optional(),
     slots: z.coerce
       .number({ error: "Informe o número de vagas." })
       .int("Use um número inteiro.")

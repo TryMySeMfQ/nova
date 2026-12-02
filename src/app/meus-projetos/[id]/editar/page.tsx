@@ -45,6 +45,7 @@ async function EditProject({ params }: { params: PageProps<"/meus-projetos/[id]/
         action={updateProjectAction.bind(null, id)}
         submitLabel={project.status === "published" ? "Salvar e reenviar para revisão" : "Salvar"}
         cancelHref={`/meus-projetos/${id}`}
+        canChooseModality={project.status !== "published"}
         initial={{
           title: project.title,
           description: project.description,
@@ -52,6 +53,7 @@ async function EditProject({ params }: { params: PageProps<"/meus-projetos/[id]/
           max: centsToInput(project.remuneration_max_cents),
           paymentNote: project.payment_note ?? "",
           slots: String(project.slots),
+          modality: project.modality,
         }}
       />
     </div>

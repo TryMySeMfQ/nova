@@ -16,18 +16,21 @@ export type ProjectFormValues = {
   max: string;
   paymentNote: string;
   slots: string;
+  modality: "individual" | "team";
 };
 
-const EMPTY: ProjectFormValues = { title: "", description: "", min: "", max: "", paymentNote: "", slots: "1" };
+const EMPTY: ProjectFormValues = { title: "", description: "", min: "", max: "", paymentNote: "", slots: "1", modality: "individual" };
 
 type ProjectFormProps = {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   initial?: ProjectFormValues;
   submitLabel: string;
   cancelHref: string;
+  /** Modality can only change before the project is published. */
+  canChooseModality?: boolean;
 };
 
-export function ProjectForm({ action, initial = EMPTY, submitLabel, cancelHref }: ProjectFormProps) {
+export function ProjectForm({ action, initial = EMPTY, submitLabel, cancelHref, canChooseModality = true }: ProjectFormProps) {
   const [state, formAction, pending] = useActionState(action, idleState);
   const errors = state.fieldErrors ?? {};
   const values = { ...initial, ...state.values };
@@ -67,6 +70,32 @@ export function ProjectForm({ action, initial = EMPTY, submitLabel, cancelHref }
           </p>
         ) : null}
       </div>
+
+      {canChooseModality ? (
+        <fieldset className="grid gap-2">
+          <legend className="text-sm font-medium">Quem pode propor</legend>
+          {(
+            [
+              ["individual", "Pessoa desenvolvedora", "Recebe propostas de desenvolvedores individuais."],
+              ["team", "Equipe", "Recebe propostas de equipes de desenvolvedores, enviadas pela liderança."],
+            ] as const
+          ).map(([value, label, hint]) => (
+            <label key={value} className="flex items-start gap-3 rounded-lg border border-border p-3">
+              <input
+                type="radio"
+                name="modality"
+                value={value}
+                defaultChecked={(values.modality ?? "individual") === value}
+                className="mt-1 size-4 accent-primary"
+              />
+              <span className="grid gap-0.5">
+                <span className="font-medium">{label}</span>
+                <span className="text-sm text-muted-foreground">{hint}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
 
       <fieldset className="grid gap-4">
         <legend className="text-sm font-medium">Remuneração (R$)</legend>

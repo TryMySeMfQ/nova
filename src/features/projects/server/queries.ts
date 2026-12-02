@@ -14,6 +14,7 @@ export type ProjectRow = {
   remuneration_max_cents: number;
   payment_note: string | null;
   slots: number;
+  modality: "individual" | "team";
   status: ProjectStatus;
   submitted_at: string | null;
   published_at: string | null;
@@ -21,7 +22,7 @@ export type ProjectRow = {
 };
 
 const COLUMNS =
-  "id, owner_id, title, description, remuneration_min_cents, remuneration_max_cents, payment_note, slots, status, submitted_at, published_at, created_at";
+  "id, owner_id, title, description, remuneration_min_cents, remuneration_max_cents, payment_note, slots, modality, status, submitted_at, published_at, created_at";
 
 export type ListFilters = { q?: string; minCents?: number; page: number };
 
@@ -78,6 +79,7 @@ export type ProposalWithDeveloper = {
   status: ProposalStatus;
   created_at: string;
   developer: { id: string; display_name: string; bio: string | null } | null;
+  team: { name: string } | null;
 };
 
 export async function getOwnProjectDetail(id: string, ownerId: string) {
@@ -99,7 +101,7 @@ export async function getOwnProjectDetail(id: string, ownerId: string) {
       .order("created_at", { ascending: false }),
     supabase
       .from("proposals")
-      .select("id, message, status, created_at, developer:profiles!developer_id(id, display_name, bio)")
+      .select("id, message, status, created_at, developer:profiles!developer_id(id, display_name, bio), team:teams!team_id(name)")
       .eq("project_id", id)
       .order("created_at", { ascending: false }),
   ]);
@@ -123,6 +125,7 @@ export type MyProposal = {
     remuneration_min_cents: number;
     remuneration_max_cents: number;
   } | null;
+  team: { name: string } | null;
 };
 
 export async function listMyProposals(developerId: string): Promise<MyProposal[]> {
@@ -130,7 +133,7 @@ export async function listMyProposals(developerId: string): Promise<MyProposal[]
   const { data } = await supabase
     .from("proposals")
     .select(
-      "id, message, status, created_at, project:projects!project_id(id, title, status, remuneration_min_cents, remuneration_max_cents)",
+      "id, message, status, created_at, project:projects!project_id(id, title, status, remuneration_min_cents, remuneration_max_cents), team:teams!team_id(name)",
     )
     .eq("developer_id", developerId)
     .order("created_at", { ascending: false });

@@ -4,6 +4,11 @@ import { Suspense } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getVisibleProfile } from "@/features/identity/server/queries";
+import { getViewer } from "@/features/identity/server/viewer";
+import { createReportAction } from "@/features/reports/actions";
+import { ReportButton } from "@/features/reports/components/report-forms";
+import { DeveloperReviews } from "@/features/reviews/components/developer-reviews";
+import { getDeveloperRating, listDeveloperReviews } from "@/features/reviews/server/queries";
 
 // Not indexed while the public-profile policy is provisional (Q6).
 export const metadata: Metadata = {
@@ -36,8 +41,9 @@ async function DeveloperProfile({
 }) {
   const { id } = await params;
   // RLS decides visibility: visitors only receive public developer profiles.
-  const profile = await getVisibleProfile(id);
+  const [profile, viewer] = await Promise.all([getVisibleProfile(id), getViewer()]);
   if (!profile || profile.role !== "developer") notFound();
+  const [rating, reviews] = await Promise.all([getDeveloperRating(profile.id), listDeveloperReviews(profile.id)]);
 
   const since = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(
     new Date(profile.created_at),
@@ -55,6 +61,10 @@ async function DeveloperProfile({
           <p className="text-muted-foreground">Este perfil ainda não tem uma bio.</p>
         )}
       </section>
+      <DeveloperReviews rating={rating} reviews={reviews} />
+      {viewer && viewer.id !== profile.id ? (
+        <ReportButton action={createReportAction.bind(null, "profile", profile.id)} label="Denunciar este perfil" />
+      ) : null}
     </PageShell>
   );
 }

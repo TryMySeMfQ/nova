@@ -7,12 +7,18 @@ import { FormSkeleton } from "@/components/layout/form-skeleton";
 import { PageShell } from "@/components/layout/page-shell";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { acceptProposalAction, rejectProposalAction, shortlistProposalAction } from "@/features/contracts/actions";
+import { startConversationAction } from "@/features/chat/actions";
+import { conversationIdsByProposal } from "@/features/chat/server/queries";
+import { contractIdsByProposal } from "@/features/contracts/server/queries";
+import { createReportAction } from "@/features/reports/actions";
+import { ReportButton } from "@/features/reports/components/report-forms";
 import { requireClient } from "@/features/identity/server/viewer";
 import { cancelProjectAction, closeProjectAction, submitProjectAction } from "@/features/projects/actions";
 import { ProjectStatusBadge, ProposalStatusBadge } from "@/features/projects/components/status-badge";
 import { formatRange } from "@/features/projects/money";
 import { getOwnProjectDetail } from "@/features/projects/server/queries";
-import { EDITABLE, SUBMITTABLE } from "@/features/projects/status";
+import { EDITABLE, REVIEWABLE_PROPOSAL, SUBMITTABLE } from "@/features/projects/status";
 
 export const metadata: Metadata = { title: "Projeto", robots: { index: false } };
 
@@ -36,6 +42,10 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
 
   const { project, reviews, proposals } = detail;
   const lastReview = reviews[0];
+  const contractIds = await contractIdsByProposal(proposals.filter((p) => p.status === "accepted").map((p) => p.id));
+  const conversationIds = await conversationIdsByProposal(proposals.map((p) => p.id));
+  const hiredCount = proposals.filter((p) => p.status === "accepted").length;
+  const canReview = project.status === "published";
 
   return (
     <div className="grid gap-8">
@@ -53,6 +63,17 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
             <AlertDescription>{lastReview.note}</AlertDescription>
           </Alert>
         ) : null}
+        {project.status === "in_progress" ? (
+          <Alert role="status">
+            <AlertDescription>
+              Todas as vagas foram preenchidas. Acompanhe e confirme a conclusão em{" "}
+              <Link href="/contratacoes" className="underline underline-offset-4">
+                Contratações
+              </Link>
+              .
+            </AlertDescription>
+          </Alert>
+        ) : null}
         {project.status === "in_review" ? (
           <Alert role="status">
             <AlertDescription>Seu projeto está aguardando a revisão da moderação. Volte a esta página para ver a decisão.</AlertDescription>
@@ -65,8 +86,11 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
             <dd className="font-medium">{formatRange(project.remuneration_min_cents, project.remuneration_max_cents)}</dd>
           </div>
           <div className="grid gap-1">
-            <dt className="text-sm text-muted-foreground">Vagas</dt>
-            <dd className="font-medium">{project.slots}</dd>
+            <dt className="text-sm text-muted-foreground">Vagas ({project.modality === "team" ? "projeto de equipe" : "projeto individual"})</dt>
+            <dd className="font-medium">
+              {project.slots}
+              {hiredCount > 0 ? ` (${hiredCount} contratada${hiredCount > 1 ? "s" : ""})` : ""}
+            </dd>
           </div>
           {project.payment_note ? (
             <div className="grid gap-1">
@@ -104,12 +128,12 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
               />
             </>
           ) : null}
-          {project.status !== "cancelled" ? (
+          {project.status !== "cancelled" && project.status !== "completed" ? (
             <ConfirmActionForm
               action={cancelProjectAction.bind(null, project.id)}
               label="Cancelar projeto"
               pendingLabel="Cancelando…"
-              confirmMessage="Cancelar este projeto? As propostas pendentes serão retiradas e a ação não pode ser desfeita."
+              confirmMessage="Cancelar este projeto? As propostas pendentes e pré-selecionadas serão retiradas e a ação não pode ser desfeita."
             />
           ) : null}
         </div>
@@ -117,7 +141,7 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
 
       <section className="grid gap-4" aria-labelledby="propostas">
         <h2 id="propostas" className="text-xl font-semibold">
-          Propostas recebidas ({proposals.filter((p) => p.status === "pending").length} ativas)
+          Propostas recebidas ({proposals.filter((p) => REVIEWABLE_PROPOSAL.includes(p.status)).length} para analisar)
         </h2>
         {proposals.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border p-6 text-center text-muted-foreground">
@@ -131,6 +155,7 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
               <li key={proposal.id} className="grid gap-2 rounded-xl border border-border p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="font-medium">
+                    {proposal.team ? <span>Equipe {proposal.team.name} · liderança: </span> : null}
                     {proposal.developer ? (
                       <Link href={`/desenvolvedores/${proposal.developer.id}`} className="underline-offset-4 hover:underline">
                         {proposal.developer.display_name}
@@ -143,12 +168,55 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
                 </div>
                 <p className="text-sm text-muted-foreground">Enviada em {dateFormat.format(new Date(proposal.created_at))}</p>
                 <p className="whitespace-pre-line">{proposal.message}</p>
+                {canReview && REVIEWABLE_PROPOSAL.includes(proposal.status) ? (
+                  <div className="flex flex-wrap items-start gap-3">
+                    <ConfirmActionForm
+                      action={acceptProposalAction.bind(null, proposal.id)}
+                      label="Aceitar e contratar"
+                      pendingLabel="Contratando…"
+                      variant="default"
+                      confirmMessage="Aceitar esta proposta e registrar a contratação? Se for a última vaga, as demais propostas serão marcadas como não selecionadas."
+                    />
+                    {proposal.status === "pending" ? (
+                      <ConfirmActionForm
+                        action={shortlistProposalAction.bind(null, proposal.id)}
+                        label="Pré-selecionar"
+                        pendingLabel="Salvando…"
+                      />
+                    ) : null}
+                    <ConfirmActionForm
+                      action={rejectProposalAction.bind(null, proposal.id)}
+                      label="Não selecionar"
+                      pendingLabel="Salvando…"
+                      confirmMessage="Marcar esta proposta como não selecionada?"
+                    />
+                  </div>
+                ) : null}
+                {proposal.status !== "withdrawn" && proposal.status !== "rejected" ? (
+                  conversationIds.get(proposal.id) ? (
+                    <Button asChild variant="outline" size="sm" className="justify-self-start">
+                      <Link href={`/conversas/${conversationIds.get(proposal.id)}`}>Abrir conversa</Link>
+                    </Button>
+                  ) : (
+                    <form action={startConversationAction.bind(null, proposal.id)}>
+                      <Button type="submit" variant="outline" size="sm">
+                        Conversar
+                      </Button>
+                    </form>
+                  )
+                ) : null}
+                <ReportButton action={createReportAction.bind(null, "proposal", proposal.id)} label="Denunciar proposta" id={`report-${proposal.id}`} />
+                {contractIds.get(proposal.id) ? (
+                  <Button asChild variant="outline" size="sm" className="justify-self-start">
+                    <Link href={`/contratacoes/${contractIds.get(proposal.id)}`}>Ver contratação</Link>
+                  </Button>
+                ) : null}
               </li>
             ))}
           </ul>
         )}
         <p className="text-sm text-muted-foreground">
-          Aceitar propostas e registrar a contratação ainda não está disponível. Será a próxima etapa.
+          A Nova não processa pagamentos. O acordo financeiro é feito diretamente entre você e o desenvolvedor.
         </p>
       </section>
     </div>

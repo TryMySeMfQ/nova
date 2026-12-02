@@ -33,13 +33,21 @@ async function Queue() {
 
   return (
     <div className="grid gap-6">
-      {viewer.staffRole === "administrator" ? (
-        <p className="text-sm text-muted-foreground">
-          <Link href="/admin/equipe" className="text-primary-text underline underline-offset-4">
-            Gerenciar a equipe de staff
-          </Link>
-        </p>
-      ) : null}
+      <p className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+        <Link href="/moderacao/denuncias" className="text-primary-text underline underline-offset-4">
+          Denúncias
+        </Link>
+        {viewer.staffRole === "administrator" ? (
+          <>
+            <Link href="/admin/equipe" className="text-primary-text underline underline-offset-4">
+              Gerenciar a equipe de staff
+            </Link>
+            <Link href="/admin/auditoria" className="text-primary-text underline underline-offset-4">
+              Auditoria
+            </Link>
+          </>
+        ) : null}
+      </p>
 
       {queue.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center">

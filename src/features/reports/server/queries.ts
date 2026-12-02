@@ -1,0 +1,103 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import { uuidSchema } from "@/features/projects/schemas";
+import type { ReportReason, ReportTarget } from "../schemas";
+
+export type ReportRow = {
+  id: string;
+  target_type: ReportTarget;
+  target_id: string;
+  reason: ReportReason;
+  details: string | null;
+  status: "open" | "resolved" | "dismissed";
+  created_at: string;
+  reporter: { display_name: string } | null;
+};
+
+const COLUMNS =
+  "id, target_type, target_id, reason, details, status, created_at, reporter:profiles!reporter_id(display_name)";
+
+/** Open reports, oldest first. Only staff with a 2FA session get rows (RLS). */
+export async function listOpenReports(): Promise<ReportRow[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("reports")
+    .select(COLUMNS)
+    .eq("status", "open")
+    .order("created_at", { ascending: true });
+  return (data ?? []) as unknown as ReportRow[];
+}
+
+export async function getReport(id: string): Promise<ReportRow | null> {
+  if (!uuidSchema.safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("reports").select(COLUMNS).eq("id", id).maybeSingle();
+  return (data as unknown as ReportRow | null) ?? null;
+}
+
+export type ReportedMessage = { id: string; sender_id: string; body: string; created_at: string };
+
+/**
+ * Reads the conversation of a reported message. The database allows this only for staff
+ * with a 2FA session, only while the report is open, and writes an audit entry each time.
+ */
+export async function readReportedConversation(reportId: string): Promise<ReportedMessage[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("staff_read_reported_conversation", { p_report_id: reportId });
+  return (data ?? []) as ReportedMessage[];
+}
+
+/** The text of a reported comment, for the reviewer. */
+export async function getReportedComment(id: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("project_comments")
+    .select("id, body, project_id, created_at, author:profiles!author_id(display_name)")
+    .eq("id", id)
+    .maybeSingle();
+  return (data as unknown as {
+    id: string;
+    body: string;
+    project_id: string;
+    created_at: string;
+    author: { display_name: string } | null;
+  } | null) ?? null;
+}
+
+/** The text of a reported review, for the reviewer (staff can read all reviews through RLS). */
+export async function getReportedReview(id: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("reviews")
+    .select("id, rating, comment, created_at, hidden_at")
+    .eq("id", id)
+    .maybeSingle();
+  return (data as unknown as {
+    id: string;
+    rating: number;
+    comment: string | null;
+    created_at: string;
+    hidden_at: string | null;
+  } | null) ?? null;
+}
+
+export type AuditRow = {
+  id: number;
+  actor_id: string | null;
+  action: string;
+  target_type: string;
+  target_id: string | null;
+  details: Record<string, unknown>;
+  created_at: string;
+};
+
+/** Latest audit entries. Only administrators with a 2FA session get rows (RLS). */
+export async function listAudit(limit = 100): Promise<AuditRow[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("audit_log")
+    .select("id, actor_id, action, target_type, target_id, details, created_at")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  return (data ?? []) as AuditRow[];
+}

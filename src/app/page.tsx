@@ -5,14 +5,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 const AVAILABLE = [
   "Criar conta com verificação de e-mail",
   "Perfil com controle de privacidade",
+  "Publicar projetos (com revisão da moderação) e receber propostas",
+  "Contratação individual e de equipes, com registro das condições",
+  "Equipes e convites",
+  "Chat privado e comentários nos projetos",
+  "Denúncias e moderação",
+  "Avaliações entre contratante e desenvolvedor",
 ];
 
 const COMING_SOON = [
-  "Publicar projetos e receber propostas",
-  "Contratação individual e de equipes",
-  "Equipes e convites",
-  "Chat privado e comentários nos projetos",
-  "Avaliações entre as partes",
   "Conquistas, desafios e missões",
 ];
 
