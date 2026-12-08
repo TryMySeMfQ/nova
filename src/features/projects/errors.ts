@@ -35,6 +35,9 @@ export function messageForDbError(error: { message?: string; code?: string } | n
     text.includes("comment_not_found") ||
     text.includes("report_not_found") ||
     text.includes("target_not_found") ||
+    text.includes("event_not_found") ||
+    text.includes("challenge_not_found") ||
+    text.includes("badge_not_found") ||
     text.includes("user_not_found")
   ) {
     return "Não encontramos o item solicitado.";
@@ -49,6 +52,9 @@ export function messageForDbError(error: { message?: string; code?: string } | n
   if (text.includes("already_reviewed")) return "Você já avaliou esta pessoa nesta contratação.";
   if (text.includes("invalid_reviewee")) return "Você não pode avaliar esta pessoa nesta contratação.";
   if (text.includes("invalid_rating")) return "Escolha uma nota de 1 a 5.";
+  if (text.includes("challenge_starts_in_the_past")) return "O início do desafio não pode estar no passado.";
+  if (text.includes("challenge_already_ended")) return "Este desafio já terminou.";
+  if (text.includes("already_reversed")) return "Este evento de XP já foi estornado.";
   if (error?.code === "23514") return "Algum dado está fora dos limites permitidos.";
   return GENERIC;
 }

@@ -44,7 +44,7 @@ Colunas:
 | Denúncia | Não | Criar | Autor: ler a própria | n/a | Ler e tratar (escopo Q13) | Ler e tratar |
 | Painel de staff | Não | Não | n/a | n/a | Escopo Q13 | Escopo Q13 |
 | Log de auditoria | Não | Não | Não | Não | Escopo Q13 | Ler |
-| Gamificação (fase própria) | Q9 | Q9 | Ler o próprio progresso | n/a | Q13 | Q13 |
+| Gamificação: XP, nível e medalhas | Não | Não | Ler o próprio progresso; escolher quais medalhas mostrar | Não (só `developer` acumula, D-67) | Não | Ler tudo, estornar XP, congelar conta e gerenciar desafios (administrador com 2FA) |
 
 A matriz é preliminar. Definir permissões exatas **por operação** (SELECT, INSERT, UPDATE, DELETE) antes de escrever policies RLS. As células marcadas com Q dependem de questões em aberto em `BUSINESS-RULES.md`.
 

@@ -4,7 +4,7 @@
 
 A Nova é uma plataforma brasileira que conecta jovens talentos de tecnologia a projetos, profissionais, equipes e oportunidades reais. Contratantes publicam projetos remunerados; desenvolvedores e equipes enviam propostas; as partes se contratam, conversam, se avaliam e contam com moderação.
 
-> **Estado:** beta em desenvolvimento. O código das fases 0 a 6, as avaliações e o Assistente de IA está pronto e testado automaticamente. **Ainda não há deploy público**, e as migrations das fases 2 a 6 estão no repositório mas **não foram aplicadas ao banco remoto**. Ver [Estado do projeto](#estado-do-projeto).
+> **Estado:** beta em desenvolvimento. O código das fases 0 a 6, as avaliações, a gamificação e o Assistente de IA está pronto e testado automaticamente. As 13 migrations estão aplicadas ao projeto de desenvolvimento. **Ainda não há deploy público**. Ver [Estado do projeto](#estado-do-projeto).
 
 ## Funcionalidades
 | Área | O que existe |
@@ -17,10 +17,10 @@ A Nova é uma plataforma brasileira que conecta jovens talentos de tecnologia a 
 | Reputação | Avaliações bilaterais de contratações concluídas, média no perfil público |
 | **Assistente Nova (IA)** | Conversa com o contratante, consulta o catálogo de habilidades e monta um rascunho de projeto; **salvar exige confirmação explícita** e nunca publica |
 
-Fora do escopo por enquanto: pagamentos (a Nova não processa pagamentos), gamificação (há uma [proposta de especificação](docs/specs/gamification.md)) e notificações.
+Fora do escopo por enquanto: pagamentos (a Nova não processa pagamentos), notificações. A gamificação (XP, níveis, medalhas, missões e desafios) está implementada: [especificação](docs/specs/gamification.md).
 
 ## Stack
-Next.js (App Router, Cache Components), React, TypeScript, Tailwind CSS e shadcn/ui, Supabase (Auth, PostgreSQL, RLS), Zod, Vitest e Playwright. IA: SDK oficial da Anthropic, só no backend.
+Next.js (App Router, Cache Components), React, TypeScript, Tailwind CSS e shadcn/ui, Supabase (Auth, PostgreSQL, RLS), Zod, Vitest e Playwright. IA: Anthropic, Gemini ou Groq (com troca automática entre provedores), só no backend.
 
 ## Como rodar
 **Pré-requisitos:** Node.js 24 (o CI usa 24), Git e uma conta Supabase. No Windows, veja [`docs/SETUP-WINDOWS.md`](docs/SETUP-WINDOWS.md).
@@ -41,8 +41,10 @@ Todas ficam em `.env.local` (ignorado pelo Git). **Nunca** use o prefixo `NEXT_P
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | sim | Chave pública (publishable) do Supabase |
 | `NEXT_PUBLIC_SITE_URL` | só em produção | URL pública do site, usada nos links dos e-mails |
 | `SUPABASE_SERVICE_ROLE_KEY` | sim (servidor) | Chave de serviço; só em código de servidor |
-| `ANTHROPIC_API_KEY` | para o assistente | Chave do provedor de LLM. Sem ela só o assistente fica indisponível |
-| `AI_MODEL` | não | Modelo do assistente (padrão `claude-opus-5-5`) |
+| `AI_PROVIDERS` | não | Provedores em ordem de preferência (`anthropic`, `gemini`, `groq`); se um falhar ou acabar a cota, usa o próximo. Padrão `gemini,groq` (gratuitos) |
+| `ANTHROPIC_API_KEY` / `AI_MODEL` | se listado | Chave e modelo da Anthropic (modelo padrão `claude-opus-5-5`) |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | se listado | Chave e modelo do Gemini |
+| `GROQ_API_KEY` / `GROQ_MODEL` | se listado | Chave e modelo do Groq |
 | `AI_CONFIRMATION_SECRET` | para o assistente | Segredo (32+ caracteres) que assina as confirmações de salvamento |
 
 ### Banco de dados
@@ -91,11 +93,11 @@ scripts/            utilitários (aplicar migrations)
 | Item | Situação |
 |---|---|
 | Código das fases 0 a 6, avaliações e assistente | Pronto; testes automáticos passando |
-| Migrations das fases 2 a 6, avaliações, notificações e catálogo | No repositório; **não aplicadas** ao banco remoto |
+| Migrations (13 de 13) | Aplicadas ao projeto de desenvolvimento em 2026-12-07; testes de RLS remotos passando |
 | Assistente com modelo real | **Não verificado** (evals usam modelo simulado); roteiro na spec |
 | Deploy público | **Não feito** ([`docs/DEPLOY.md`](docs/DEPLOY.md)) |
 | Notificações | Banco pronto, sem tela nem decisão aprovada |
-| Gamificação | Proposta de especificação aguardando aprovação |
+| Gamificação | Implementada e aprovada (D-65 a D-70); migration aplicada ao `nova-dev`; telas `/progresso` e `/admin/gamificacao` |
 | Gate do beta | Termos e privacidade provisórios; revisão jurídica e LGPD pendentes |
 
 ## Documentação

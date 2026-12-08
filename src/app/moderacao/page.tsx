@@ -45,6 +45,9 @@ async function Queue() {
             <Link href="/admin/auditoria" className="text-primary-text underline underline-offset-4">
               Auditoria
             </Link>
+            <Link href="/admin/gamificacao" className="text-primary-text underline underline-offset-4">
+              Gamificação
+            </Link>
           </>
         ) : null}
       </p>

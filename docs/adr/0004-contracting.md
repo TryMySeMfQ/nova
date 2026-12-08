@@ -1,6 +1,6 @@
 # ADR 0004: contratação individual (Fase 3)
 
-**Status:** aceito (decisões D-36 a D-43) e **migrations ainda não aplicadas ao projeto remoto**  
+**Status:** aceito (decisões D-36 a D-43) e **migrations aplicadas ao projeto remoto** (2026-12-07)  
 **Data:** 2026-12-01  
 Referências: `docs/specs/contracting.md`, `docs/product/DECISIONS.md`, ADR 0003.
 

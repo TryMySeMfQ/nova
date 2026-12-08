@@ -1,6 +1,6 @@
 # ADR 0005: equipes, denúncias, comentários e chat (Fases 4, 5 e 6)
 
-**Status:** aceito (decisões D-44 a D-54) e **migrations ainda não aplicadas ao projeto remoto**  
+**Status:** aceito (decisões D-44 a D-54) e **migrations aplicadas ao projeto remoto** (2026-12-07)  
 **Data:** 2026-12-02  
 Referências: `docs/specs/teams-moderation-chat.md`, ADR 0003 e 0004.
 

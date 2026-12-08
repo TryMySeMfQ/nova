@@ -1,6 +1,6 @@
 # ADR 0003: staff mínimo, projetos e propostas (Fases 2A e 2B)
 
-**Status:** aceito (decisões D-30 a D-35) e **migrations ainda não aplicadas ao projeto remoto**  
+**Status:** aceito (decisões D-30 a D-35) e **migrations aplicadas ao projeto remoto** (2026-12-07)  
 **Data:** 2026-11-27  
 Referências: `docs/specs/projects-proposals.md`, `docs/product/DECISIONS.md` (D-23 a D-26).
 

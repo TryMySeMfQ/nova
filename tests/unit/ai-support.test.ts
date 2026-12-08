@@ -109,7 +109,7 @@ describe("request and draft schemas", () => {
 describe("AI environment", () => {
   it("requires the key, defaults the model and never uses a public prefix", () => {
     expect(aiEnvSchema.safeParse({}).success).toBe(false);
-    expect(aiEnvSchema.parse({ ANTHROPIC_API_KEY: "k" }).AI_MODEL).toBe("claude-opus-5-5");
+    expect(aiEnvSchema.parse({ AI_PROVIDERS: "anthropic", ANTHROPIC_API_KEY: "k" }).AI_MODEL).toBe("claude-opus-5-5");
     for (const key of [...Object.keys(aiEnvSchema.shape), ...Object.keys(aiConfirmationEnvSchema.shape)]) {
       expect(key.startsWith("NEXT_PUBLIC_")).toBe(false);
     }

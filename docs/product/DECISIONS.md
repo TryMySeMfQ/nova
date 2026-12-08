@@ -32,7 +32,7 @@ Data de aprovação de todas as decisões abaixo: **2026-11-26**.
 | D-19 | Acessibilidade WCAG 2.2 AA é meta de desenvolvimento. | NON-FUNCTIONAL, DESIGN-SYSTEM |
 | D-20 | A identidade visual segue a direção profissional, jovem e moderna definida no PRD. | DESIGN-SYSTEM |
 
-## Decisões posteriores (D-21 a D-64)
+## Decisões posteriores (D-21 a D-72)
 
 | ID | Decisão | Data | Documentos afetados |
 |---|---|---|---|
@@ -78,6 +78,14 @@ Data de aprovação de todas as decisões abaixo: **2026-11-26**.
 | D-62 | Nenhuma escrita sem confirmação explícita: o salvamento só é executado pelo backend, com um token emitido pelo servidor, vinculado ao usuário, aos dados e de uso único. Salvar cria só um rascunho; publicar segue o fluxo normal e a revisão da moderação (D-25). O modelo só tem tools de leitura. | 2026-12-02 | specs/ai-assistant |
 | D-63 | O assistente usa a sessão do usuário (RLS) e nunca a chave de serviço; é limitado a 5 iterações, 60 000 tokens e 45 s por execução, e a 10 turnos a cada 10 minutos por pessoa. | 2026-12-02 | specs/ai-assistant |
 | D-64 | A Nova passa a ter um catálogo de habilidades (`skills`, curado pela equipe, leitura pública). O provedor de LLM é a Anthropic, com modelo configurável (`AI_MODEL`, padrão `claude-opus-5-5`); a chamada é só no backend. | 2026-12-02 | specs/ai-assistant |
+| D-65 | Gamificação (resolve Q9): XP só por fatos verificados no banco (perfil completo, primeira proposta, proposta aceita, contratação concluída, avaliação 4 ou 5 recebida e publicada, entrada em equipe), com os valores e limites de `specs/gamification.md` seção 12.1; a avaliação que pontua é a **recebida**. | 2026-12-07 | specs/gamification, ADR 0007 |
+| D-66 | Seis níveis privados (Iniciante 0, Explorador 100, Construtor 250, Colaborador 500, Especialista 1000, Referência 2000), calculados do XP total. XP e nível não aparecem no perfil público; não há ranking por XP. | 2026-12-07 | specs/gamification, ADR 0007 |
+| D-67 | Dez medalhas iniciais por regra automática, sem depender de volume de cliques, mensagens ou propostas. A pessoa escolhe quais medalhas mostrar no perfil público (padrão: nenhuma). Só `developer` acumula XP e medalhas nesta fase. | 2026-12-07 | specs/gamification, ADR 0007 |
+| D-68 | Missões sem prazo guiam os primeiros passos e concedem só a medalha correspondente (sem XP extra). Desafios com prazo entram no primeiro lançamento: criados e encerrados só por administrador (2FA), com condição de tipo fixo, meta numérica, XP bônus de no máximo 100 e uma recompensa por pessoa por desafio. | 2026-12-07 | specs/gamification, ADR 0007 |
+| D-69 | Antiabuso: nenhum papel da API escreve em tabelas de gamificação; eventos têm chave única e são derivados de fatos por funções internas; fato que deixa de valer (avaliação oculta, contratação não concluída) estorna o XP; administrador pode estornar um evento ou congelar uma conta, sempre com motivo e auditoria. | 2026-12-07 | specs/gamification, ADR 0007 |
+| D-70 | "Perfil completo" = bio com 20 ou mais caracteres **e** perfil público ativado, porque o perfil ainda não tem habilidades por pessoa (a seção 12 previa 3 habilidades; ajuste forçado por fato do esquema). Quando existirem habilidades no perfil, a regra pode ser ampliada por nova decisão. | 2026-12-07 | specs/gamification, ADR 0007 |
+| D-71 | O assistente de IA aceita mais de um provedor, em ordem de preferência (`AI_PROVIDERS`, padrão `anthropic`; hoje Anthropic e Google Gemini). Se um falhar por cota, limite, credencial, modelo inexistente ou indisponibilidade, o próximo responde à mesma requisição; o provedor que falhou descansa por 30 s a 5 min. Erros do nosso próprio pedido e o prazo estourado não são repetidos. Gemini via `fetch`, sem nova dependência; sem modelo padrão (configurado em `GEMINI_MODEL`). | 2026-12-07 | specs/ai-assistant, ADR 0006 |
+| D-72 | O Groq passa a ser um provedor do assistente (`groq` em `AI_PROVIDERS`), por um adaptador para o formato OpenAI de chat com tools (reutilizável por outros provedores compatíveis). Sem modelo padrão (`GROQ_MODEL`, que precisa aceitar tools). A Anthropic continua suportada, mas deixa de ser necessária: a configuração recomendada sem custo é `gemini,groq`. | 2026-12-07 | specs/ai-assistant, ADR 0006 |
 
 ## Decisões de faseamento (F-01 a F-10)
 

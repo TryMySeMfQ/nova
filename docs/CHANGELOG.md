@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-07 — Groq como provedor de reserva do assistente
+- Decisão D-72. Novo `providers/openai-compatible.ts` (formato OpenAI de chat com tools) com o Groq como instância; `GROQ_API_KEY` e `GROQ_MODEL` (sem padrão); `AI_PROVIDERS` aceita `groq`. A Anthropic deixa de ser necessária (continua suportada).
+- Testes: 16 novos em `tests/unit/ai-groq.test.ts`, inclusive troca Gemini → Groq e Groq → Gemini no meio de uma execução com ferramenta.
+- Pendente: chave e modelo do Groq e verificação ao vivo do fallback.
+
+## 2026-12-07 — Assistente de IA com mais de um provedor (Gemini + Anthropic)
+- Decisão D-71. `AI_PROVIDERS` define a ordem (padrão `anthropic`, sem mudança para quem já usa só a Anthropic); se um provedor falha por cota, limite, credencial, modelo inexistente ou indisponibilidade, o próximo responde à mesma requisição e o que falhou descansa de 30 s a 5 min.
+- Novo `src/features/ai/providers/` (`gemini.ts`, `fallback.ts`, `errors.ts`, `index.ts`); `src/lib/env/ai.ts` ganha `AI_PROVIDERS`, `GEMINI_API_KEY` e `GEMINI_MODEL` (sem modelo padrão). Sem dependência nova.
+- Testes: 32 novos em `tests/unit/ai-providers.test.ts`, incluindo uma execução completa do agente com ferramenta pelo adaptador Gemini (`fetch` simulado) e o fallback entre provedores.
+- Verificado ao vivo com o Gemini real (`gemini-flash-lite-latest`): catálogo, saída estruturada, recusa de publicar, injeção de prompt e a jornada completa no navegador (rascunho, edição com nova confirmação, salvar como rascunho). O fallback para a Anthropic só foi testado com provedores simulados (sem chave da Anthropic ainda). Ver ADR 0006, adendo.
+
+## 2026-12-07 — Gamificação (F-07)
+- Decisões D-65 a D-70 (Q9 resolvida), a partir de `docs/specs/gamification.md` seção 12, aprovada na conversa. Ajuste forçado (D-70): "perfil completo" = bio com 20 ou mais caracteres e perfil público, porque o perfil ainda não tem habilidades por pessoa.
+- Migration `20261207100000_gamification.sql` (aplicada ao `nova-dev`): `badges` (10 iniciais), `xp_events`, `user_badges`, `challenges`, `gamification_freezes`; XP derivado de fatos por `gamification_sync`, chamado por gatilhos em propostas, contratos, avaliações, equipes e perfil e por `my_progress`; estorno automático quando o fato deixa de valer; funções de administrador (`create_challenge`, `end_challenge`, `reverse_xp_event`, `freeze_gamification`, `unfreeze_gamification`) com 2FA e auditoria; RLS sem escrita pela API.
+- Telas: `/progresso` (desenvolvedor: nível, XP, missões, desafios, medalhas e escolha do que mostrar), medalhas escolhidas no perfil público (`/desenvolvedores/[id]`, sem XP nem nível) e `/admin/gamificacao` (desafios, estorno de XP, congelar conta). Link "Progresso" no menu do desenvolvedor.
+- Testes: 23 de banco (`tests/db/gamification.db.test.ts`), 21 unitários (`tests/unit/gamification-ui.test.tsx`), 9 remotos de RLS (`tests/rls/gamification.rls.test.ts`) e 3 E2E com axe (`tests/e2e/gamification-flow.spec.ts`). O teste unitário achou um bug de validação (data ausente derrubava a ação) corrigido antes de entregar.
+- Fora desta entrega: conquistas, recompensa em medalha nos desafios, administração do catálogo de medalhas, gamificação para contratantes.
+
+## 2026-12-07 — Migrations aplicadas ao banco remoto e testes de RLS das fases 3 a 6
+- As 12 migrations estão aplicadas ao projeto de desenvolvimento (`nova-dev`). O histórico remoto estava vazio embora as 8 primeiras já existissem; foram marcadas como aplicadas (`migration repair`) e as 4 restantes aplicadas (`review_report_target`, `notifications`, `reviews`, `skills_catalog`).
+- Novo `tests/rls/phase3-6.rls.test.ts` (13 testes): privilégios reais de contratos, equipes, denúncias, comentários, chat, avaliações, notificações e catálogo; isolamento de notificações; funções de contratação inacessíveis a visitantes. Total remoto: 54 testes.
+- E2E agora rodam contra o banco com as migrations aplicadas. Playwright passa a usar `workers: 1` porque os projetos desktop e mobile disputavam o mesmo backend.
+- `npm run check`: lint, typecheck, 421 testes e build passando.
+- Nota operacional: a conexão direta ao banco é só IPv6; em redes sem IPv6 use o pooler (porta 6543) com `--db-url`.
+
 ## 2026-12-02 — Assistente Nova (IA), Husky, revisor de PRs e cabeçalhos de segurança
 - **Assistente de IA** (D-61 a D-64, `docs/specs/ai-assistant.md`, ADR 0006): `src/features/ai/` com loop limitado (5 iterações, 60 000 tokens, 45 s), tool `get_skill_catalog` (somente leitura) e `save_project_draft` (só pelo backend, com token de confirmação HMAC vinculado ao usuário e aos dados, de uso único), saída estruturada com Zod, defesa contra prompt injection, tratamento de falhas e log estruturado sem conteúdo do usuário. Rotas `POST /api/ai/project-assistant`, `/confirmation` e `/save`. Tela `/meus-projetos/assistente`, com link em `/meus-projetos/novo`.
 - Migration `20261204100000_skills_catalog.sql` (**ainda não aplicada ao banco remoto**): tabela `skills` com cerca de 45 habilidades iniciais, leitura pública e escrita só pelo service role.

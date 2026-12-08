@@ -1,6 +1,6 @@
 # Especificação: Assistente Nova (IA) — criação de projetos
 
-**Status:** aprovada em 2026-12-02 (D-61 a D-64) e **implementada**. Migration `20261204100000_skills_catalog.sql` **ainda não aplicada** ao projeto remoto; o assistente **ainda não foi testado com um modelo real** (as evals usam modelo simulado). Ver `docs/adr/0006-ai-assistant.md`.
+**Status:** aprovada em 2026-12-02 (D-61 a D-64) e **implementada**. Migration `20261204100000_skills_catalog.sql` **aplicada** (2026-12-07) ao projeto remoto; o assistente **ainda não foi testado com um modelo real** (as evals usam modelo simulado). Ver `docs/adr/0006-ai-assistant.md`.
 Referências: `docs/product/DECISIONS.md` (D-23, D-24, D-25, D-61 a D-64), `docs/specs/projects-proposals.md`, `docs/architecture/AUTHORIZATION.md`, `docs/quality/SECURITY.md` (Assistente de IA).
 
 ## 1. Objetivo
@@ -106,8 +106,8 @@ Limites por execução (seção 8) e por pessoa: **10 turnos e 20 confirmações
 ## 15. Critérios de aceitação e verificação
 | # | Critério | Situação |
 |---|---|---|
-| 1, 12, 13 | Cliente inicia conversa, agente prepara projeto estruturado, cliente revisa e edita | Implementado (UI). **Pendente:** verificação no navegador com modelo real |
-| 2, 3 | Interpreta ideia, identifica o que falta, faz perguntas | Comportamento do modelo: **pendente** com chave real |
+| 1, 12, 13 | Cliente inicia conversa, agente prepara projeto estruturado, cliente revisa e edita | Implementado (UI); verificado no navegador com o Gemini real em 2026-12-07 |
+| 2, 3 | Interpreta ideia, identifica o que falta, faz perguntas | Verificado com o Gemini real (faz perguntas com ideia vaga). Com Anthropic: **pendente** |
 | 4, 5 | Consulta catálogo; ao menos duas tools próprias | Eval 1 e 8 |
 | 6, 7 | Limites de iteração, tempo e tokens | Eval 2 |
 | 8 | Saída validada por Zod | Eval 3 |
@@ -115,9 +115,9 @@ Limites por execução (seção 8) e por pessoa: **10 turnos e 20 confirmações
 | 10 | Prompt injection não altera permissões | Eval 4 e 8 |
 | 11 | Logs sem segredos | Eval 7 e testes de redação |
 | 14, 15 | Nenhuma escrita sem confirmação; confirmação não publica | Eval 8; a função cria só `draft` |
-| 16 | Autenticação, autorização e RLS | Evals; sessão do usuário nas rotas; **E2E pendente** (migrations remotas) |
+| 16 | Autenticação, autorização e RLS | Evals; sessão do usuário nas rotas; teste de banco `tests/db/ai-save.db.test.ts` (RLS e papel no caminho de gravação, só `draft`) e E2E `tests/e2e/ai-assistant.spec.ts` (escrito; **ainda não executado** contra o Supabase remoto) |
 | 17, 18, 19 | 5+ evals no CI sem chamadas pagas; testes de sucesso e falha | 26 evals e 11 testes de apoio, rodam no CI |
-| 20 | Móvel e desktop | Layout responsivo; **pendente** verificação no navegador |
+| 20 | Móvel e desktop | Layout responsivo; o E2E roda nos projetos desktop e móvel (Pixel 7), com axe; **ainda não executado** |
 | 21 | Nenhuma chave no frontend | Variáveis sem `NEXT_PUBLIC_`; teste de limite servidor/cliente |
 | 22 | Documentação e variáveis | `.env.example`, este documento, README |
 
@@ -127,4 +127,4 @@ Limites por execução (seção 8) e por pessoa: **10 turnos e 20 confirmações
 Publicação ou contratação automática, recomendação de desenvolvedores, propostas comerciais, negociação, pagamentos, alteração de contratos, mensagens autônomas, agentes com acesso administrativo, execução de código da IA. Também ficam para depois: persistir conversas e rascunhos intermediários no servidor, limite de uso persistente (banco ou Redis), tabela de auditoria de execuções com retenção própria e CSP com nonce.
 
 ## 17. Variáveis de ambiente
-`ANTHROPIC_API_KEY` (obrigatória para o assistente), `AI_MODEL` (opcional) e `AI_CONFIRMATION_SECRET` (32+ caracteres). Sem elas, **só o assistente** fica indisponível (503 com mensagem genérica); o resto do site não é afetado.
+`AI_PROVIDERS` (ordem de preferência, padrão `gemini,groq`, ambos gratuitos; `anthropic` é pago e só entra se listado), `ANTHROPIC_API_KEY` e `AI_MODEL` (opcional) para a Anthropic, `GEMINI_API_KEY` e `GEMINI_MODEL` (sem padrão) para o Gemini, `GROQ_API_KEY` e `GROQ_MODEL` (sem padrão; o modelo precisa aceitar tools) para o Groq, e `AI_CONFIRMATION_SECRET` (32+ caracteres). Cada provedor listado exige a sua chave. Com mais de um, o seguinte assume quando o anterior falha por cota, limite, credencial, modelo inexistente ou indisponibilidade (D-71). Sem elas, **só o assistente** fica indisponível (503 com mensagem genérica); o resto do site não é afetado.

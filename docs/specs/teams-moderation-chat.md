@@ -1,6 +1,6 @@
 # Especificação: equipes, denúncias, comentários e chat (Fases 4, 5 e 6)
 
-**Status:** **aprovada em 2026-12-02 (D-44 a D-54) e implementada**, com migrations ainda **não aplicadas** ao projeto remoto. Ver `docs/adr/0005-teams-moderation-chat.md`.
+**Status:** **aprovada em 2026-12-02 (D-44 a D-54) e implementada**, com migrations **aplicadas** (2026-12-07) ao projeto remoto. Ver `docs/adr/0005-teams-moderation-chat.md`.
 Referências: `docs/product/DECISIONS.md` (D-03, D-04, D-11, D-14, F-01 a F-04), `docs/specs/contracting.md`, `docs/architecture/AUTHORIZATION.md`.
 
 ## 1. Escopo

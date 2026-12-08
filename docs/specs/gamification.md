@@ -1,6 +1,6 @@
 # Especificação: gamificação (fase própria, F-07)
 
-**Status:** **PROPOSTA, aguardando aprovação.** Nenhum código nem migration deve ser criado antes disso. Resolve a Q9 se aprovada.
+**Status:** **aprovada em 2026-12-07 (D-65 a D-70, seção 12) e em implementação.** Resolve a Q9. Já decidido na conversa de 2026-12-07: desafios com prazo entram no primeiro lançamento; valores, níveis e medalhas devem ser revistos pela seção 12.
 Referências: `docs/product/DECISIONS.md` (D-10, F-07), `docs/requirements/BUSINESS-RULES.md` (Gamificação, Q9), `docs/product/PRD.md` (fora do escopo: ranking público baseado apenas em XP), `docs/quality/SECURITY.md` (abuso de XP), `docs/design/DESIGN-SYSTEM.md` (componentes de gamificação).
 
 Os valores abaixo são **sugestões** para decisão, não regras aprovadas.
@@ -70,3 +70,61 @@ Ranking público por XP, recompensas financeiras ou de visibilidade, conquistas 
 - XP só nasce de fatos verificados, nunca por chamada da interface; testes de banco cobrem duplicidade, estorno e RLS.
 - Ninguém lê o progresso de outra pessoa; o perfil público só mostra medalhas escolhidas.
 - Telas com estados de carregando, vazio, erro e sucesso, teclado e axe sem violações.
+
+## 12. Proposta revisada (2026-12-07)
+
+Substitui as sugestões das seções 3 a 5 onde divergirem. Respostas da Q9 nesta revisão: (1) valores revistos abaixo; (2) só `developer` por enquanto; (3) a pessoa escolhe as medalhas públicas; (4) **desafios com prazo entram** junto com as missões; (5) XP e nível privados; (6) catálogo de medalhas abaixo.
+
+### 12.1 XP (todos por fatos verificados no banco)
+| Evento | XP | Limite |
+|---|---|---|
+| Perfil completo (bio com 20 ou mais caracteres e perfil público; D-70) | 50 | uma vez |
+| Primeira proposta enviada | 20 | uma vez |
+| Proposta aceita (contratação criada) | 40 | por contratação |
+| Contratação concluída | 100 | por contratação |
+| Avaliação publicada com nota 4 ou 5, **recebida** | 30 | por contratação |
+| Entrar em uma equipe | 10 | até 3 equipes |
+
+Mudança em relação à seção 3: a avaliação que pontua é a **recebida** (reflete a entrega), não a que a pessoa escreve, para evitar troca de notas combinadas.
+
+### 12.2 Níveis (calculados do XP total, privados)
+| Nível | Nome | XP mínimo |
+|---|---|---|
+| 1 | Iniciante | 0 |
+| 2 | Explorador | 100 |
+| 3 | Construtor | 250 |
+| 4 | Colaborador | 500 |
+| 5 | Especialista | 1000 |
+| 6 | Referência | 2000 |
+
+### 12.3 Medalhas iniciais (10)
+| Código | Nome | Critério |
+|---|---|---|
+| `profile_complete` | Perfil completo | Bio com 20 ou mais caracteres e perfil público (D-70) |
+| `first_proposal` | Primeira proposta | Enviar a primeira proposta |
+| `first_hire` | Primeira contratação | Ter uma proposta aceita |
+| `first_delivery` | Primeira entrega | Concluir uma contratação |
+| `three_deliveries` | Três entregas | Concluir 3 contratações |
+| `five_deliveries` | Cinco entregas | Concluir 5 contratações |
+| `first_five_star` | Cinco estrelas | Receber uma avaliação publicada com nota 5 |
+| `three_five_star` | Reconhecido | Receber 3 avaliações publicadas com nota 5 |
+| `team_member` | Em equipe | Entrar em uma equipe |
+| `team_delivery` | Entrega em equipe | Concluir uma contratação de equipe |
+
+Nenhuma medalha depende de volume de mensagens, cliques ou propostas (princípio 1).
+
+### 12.4 Missões (sem prazo)
+Guiam os primeiros passos e concedem só a medalha correspondente (sem XP extra, para não duplicar a tabela 12.1): completar o perfil; enviar a primeira proposta; ser contratado; concluir a primeira entrega; receber a primeira avaliação.
+
+### 12.5 Desafios com prazo (novos no primeiro lançamento)
+- Criados e encerrados só pela **staff admin**, com título, descrição em português, início e fim, **tipo de condição fixo** (contar fatos verificados dentro do período: contratações concluídas, avaliações 4 ou 5 recebidas, propostas aceitas) e a meta numérica.
+- Recompensa: XP bônus de **no máximo 100** e/ou uma medalha, **uma vez por pessoa por desafio**.
+- Progresso calculado no banco a partir dos mesmos fatos que geram XP; só conta o que ocorre entre início e fim; estorno de um fato reduz o progresso e, se necessário, estorna a recompensa.
+- Não há desafio sem fim, nem condição livre digitada pela staff (evita regra ambígua ou abusável).
+
+### 12.6 Implementação (2026-12-07)
+Aprovada e implementada: D-65 a D-70, ADR 0007. Adaptações feitas na implementação, todas dentro do que a seção 12 permite:
+- **Perfil completo** = bio com 20 ou mais caracteres e perfil público (D-70), pois o perfil não tem habilidades por pessoa.
+- **Missão "primeira avaliação"** concede a medalha `first_five_star` e foi escrita como "primeira avaliação 5 estrelas".
+- **Desafios** pagam só XP (1 a 100) nesta versão; recompensa em medalha, conquistas e administração do catálogo de medalhas ficam para depois.
+- **Contrato cancelado** não conta como contratação (estorna o XP de proposta aceita).

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { AgentError, createLlmClient, runProjectAssistant, type AgentErrorCode } from "@/features/ai/agent";
+import { AgentError, runProjectAssistant, type AgentErrorCode } from "@/features/ai/agent";
 import { consoleLogger } from "@/features/ai/logger";
+import { createLlmClientFromEnv, modelFor } from "@/features/ai/providers";
 import { chatRequestSchema } from "@/features/ai/schemas";
 import { authorizeAssistantRequest, jsonError, readJson, userRef } from "@/features/ai/server/guard";
 import { createSkillCatalogReader } from "@/features/ai/server/skills-reader";
@@ -60,10 +61,10 @@ export async function POST(request: Request) {
 
   try {
     const result = await runProjectAssistant(parsed.data.messages, {
-      client: createLlmClient(env.ANTHROPIC_API_KEY),
+      client: createLlmClientFromEnv(env, consoleLogger),
       catalog: createSkillCatalogReader(),
       logger: consoleLogger,
-      model: env.AI_MODEL,
+      model: modelFor(env, env.AI_PROVIDERS[0]),
       userRef: await userRef(viewer.id),
     });
     return NextResponse.json({ result }, { headers: { "Cache-Control": "no-store" } });
