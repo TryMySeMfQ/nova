@@ -1,6 +1,6 @@
 # Especificação: contratação individual (Fase 3)
 
-**Status:** **aprovada em 2026-12-01 (D-36 a D-43) e implementada**, com migrations ainda **não aplicadas** ao projeto remoto. Ver `docs/adr/0004-contracting.md`.
+**Status:** **aprovada em 2026-12-01 (D-36 a D-43) e implementada**, com migrations **aplicadas** (2026-12-07) ao projeto remoto. Ver `docs/adr/0004-contracting.md`.
 Referências: `docs/product/DECISIONS.md` (D-02, D-04, D-05, D-08, D-23 a D-26, G-02), `docs/requirements/BUSINESS-RULES.md` (Propostas, Contratação), `docs/architecture/AUTHORIZATION.md`, `docs/specs/projects-proposals.md`, `docs/adr/0003-staff-projects-proposals.md`.
 
 ## 1. Escopo

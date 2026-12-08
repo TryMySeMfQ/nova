@@ -1,7 +1,7 @@
 # Especificação: avaliações e notificações (pós-lançamento imediato, F-06)
 
 **Status:**
-- **Avaliações:** aprovadas em 2026-12-02 (D-57 a D-60) e implementadas, com migrations ainda **não aplicadas** ao projeto remoto.
+- **Avaliações:** aprovadas em 2026-12-02 (D-57 a D-60) e implementadas, com migrations **aplicadas** (2026-12-07) ao projeto remoto.
 - **Notificações:** o banco já tem a tabela e os gatilhos (D-55 e D-56 são citados na migration), mas **não há decisão aprovada nem tela**. Ver a seção 6. Não avançar além do banco antes da aprovação.
 
 Referências: `docs/product/DECISIONS.md` (D-09, F-06, D-54, D-57 a D-60), `docs/specs/contracting.md`, `docs/specs/teams-moderation-chat.md`, `docs/architecture/AUTHORIZATION.md`, `docs/quality/SECURITY.md` (Avaliações e gamificação).

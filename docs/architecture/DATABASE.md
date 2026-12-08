@@ -44,7 +44,7 @@ Colunas e relacionamentos abaixo são indicativos. Itens marcados *(candidata)* 
 | Chat em grupo | Extensão de `conversations` (F-03) |
 
 ### Fase própria de gamificação (F-07)
-`xp_events`, `levels`, `badges`, `achievements`, `challenges`, `missions` e tabelas de progresso do usuário *(candidatas)*. Regras: Q9.
+**Implementada** (`20261207100000_gamification.sql`, ADR 0007): `badges` (catálogo, 10 iniciais), `xp_events` (um por fato, estornável), `user_badges` (com `is_public` escolhido pela pessoa), `challenges` (condição de tipo fixo, bônus de 1 a 100 XP) e `gamification_freezes`. Níveis são calculados por função (`gamification_thresholds`), não por tabela; missões são definidas na interface a partir das medalhas. Nenhuma tabela é escrita pela API: gatilhos e `gamification_sync` derivam tudo de fatos. Regras: D-65 a D-70.
 
 ### Futuro
 Tabelas de verificação por documentos, pagamentos e carteira não existem e dependem de especificação e revisão jurídica própria (D-08, D-13).

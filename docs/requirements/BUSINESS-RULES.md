@@ -126,7 +126,7 @@ Nada abaixo está decidido. As recomendações **não são decisões**. Estas qu
 | Q6 | **Resolvida (D-28)** | Controles de privacidade do perfil e visibilidade de perfis `client` | Lista mínima de campos sempre públicos; demais opcionais | Perfis |
 | Q7 | **Resolvida (D-44, D-45 e D-48)** — Equipes: tamanho, papéis, quem propõe, expiração de convite, várias equipes, quem avalia quem | Definir na especificação do módulo | Equipes |
 | Q8 | **Resolvida (D-50, D-52 e D-53)** — Chat/comentários: quem inicia conversa, visibilidade, acesso de moderadores, retenção, anexos | Chat só com vínculo (proposta ou contratação); moderador acessa só via denúncia, com auditoria | Mensagens |
-| Q9 | Gamificação: regras de XP, níveis, medalhas, desafios, antiabuso, visibilidade; ranking público por XP | Especificar na fase própria; ranking por XP permanece fora do escopo até decisão | Gamificação |
+| Q9 | **Resolvida (D-65 a D-70)** — Gamificação: regras de XP, níveis, medalhas, desafios, antiabuso, visibilidade; ranking público por XP | XP por fatos verificados, níveis privados, sem ranking público | Gamificação |
 | Q10 | **Resolvida (D-57 a D-60)** — Avaliações: escala, janela, publicação, resposta pública | Publicação simultânea ao fim da janela, para evitar retaliação | Avaliações |
 | Q11 | **Abordagem aprovada (D-29); a pendência jurídica da idade autodeclarada permanece** | Como tratar a idade autodeclarada (limitação e pendência jurídica) | Declaração registrada no cadastro, termos e parecer jurídico | Cadastro |
 | Q12 | **Resolvida (D-27)** | Telefone obrigatório? Provedor de SMS e custo? Ações que exigem e-mail verificado | Manter opcional até decisão; SMS é custo recorrente | Identidade |

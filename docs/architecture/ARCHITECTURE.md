@@ -39,7 +39,7 @@ docs/
 | tasks | tarefas e progresso | Pós-lançamento posterior |
 | messaging (grupo) | chat em grupo | Após o lançamento |
 | ai | Assistente Nova: conversa, tools de leitura, saída estruturada e salvamento de rascunho com confirmação (`docs/specs/ai-assistant.md`) | Implementado, aguardando verificação com modelo real |
-| gamification | XP, níveis, medalhas, conquistas, desafios, missões | Fase própria |
+| gamification | XP, níveis, medalhas, missões e desafios com prazo (`docs/specs/gamification.md`, ADR 0007) | Implementado; telas `/progresso` e `/admin/gamificacao` |
 
 Todos os módulos acima são requisitos aprovados; o adiamento de implementação não os remove do escopo (G-04).
 

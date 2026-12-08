@@ -52,7 +52,7 @@ Referências: `docs/architecture/AUTHORIZATION.md`, `docs/requirements/BUSINESS-
 
 ## Avaliações e gamificação
 - Mitigar manipulação de avaliações (contas falsas, conluio): só após contratação concluída, sem autoavaliação, com moderação (D-09).
-- Gamificação: prevenir abuso de XP (Q9).
+- Gamificação (D-65 a D-70): XP só nasce de fatos verificados no banco, por funções internas; nenhum papel da API escreve nas tabelas; cada fato conta uma vez (chave única); fato que deixa de valer estorna o XP e a medalha; o administrador (com 2FA) estorna eventos ou congela contas com motivo e auditoria; XP e nível nunca são públicos, e medalhas só aparecem no perfil público se a pessoa escolher.
 
 ## Assistente de IA
 Detalhes em `docs/specs/ai-assistant.md`.
