@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { type AiLogger } from "./logger";
+import { ProviderError } from "./providers/errors";
 import { cleanUntrusted, findInjectionSignals, untrusted } from "./sanitize";
 import { assistantResultSchema, type AssistantResult, type ChatMessage } from "./schemas";
 import { executeModelTool, MODEL_TOOLS, type SkillCatalogReader } from "./tools";
@@ -132,7 +133,18 @@ export function reconcileSkills(result: AssistantResult, seenIds: ReadonlySet<st
   };
 }
 
+function mapProviderError(error: ProviderError): AgentError {
+  if (error.status === 401 || error.status === 403) {
+    return new AgentError("llm_misconfigured", "The AI provider rejected the credentials.");
+  }
+  if (error.status === 0 || error.status === 402 || error.status === 404 || error.status === 408 || error.status === 429 || error.status >= 500) {
+    return new AgentError("llm_unavailable", "The AI provider is unavailable.");
+  }
+  return new AgentError("llm_error", "The AI provider returned an error.");
+}
+
 function mapSdkError(error: unknown, ourTimeout: boolean): AgentError {
+  if (error instanceof ProviderError && !ourTimeout) return mapProviderError(error);
   if (ourTimeout || error instanceof Anthropic.APIConnectionTimeoutError || error instanceof Anthropic.APIUserAbortError) {
     return new AgentError("timeout", "The AI provider took too long.");
   }
@@ -231,7 +243,7 @@ export async function runProjectAssistant(messages: ChatMessage[], deps: AgentDe
         runId,
         iteration,
         code: mapped.code,
-        status: error instanceof Anthropic.APIError ? error.status : undefined,
+        status: error instanceof Anthropic.APIError || error instanceof ProviderError ? error.status : undefined,
         durationMs: Date.now() - callStarted,
       });
       return fail(mapped);

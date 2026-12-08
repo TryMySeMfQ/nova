@@ -7,10 +7,39 @@ import { parseEnv } from "./schema";
  * app keeps working when the assistant is not configured. None of them may start with
  * NEXT_PUBLIC_: they are secrets that never reach the browser.
  */
-export const aiEnvSchema = z.object({
-  ANTHROPIC_API_KEY: z.string().min(1),
-  AI_MODEL: z.string().min(1).default("claude-opus-5-5"),
-});
+export const AI_PROVIDER_NAMES = ["anthropic", "gemini", "groq"] as const;
+
+// "gemini,anthropic" = try Gemini first and fall back to Anthropic when it runs out or fails.
+const providerList = z
+  .string()
+  .default("gemini,groq")
+  .transform((value) => [...new Set(value.split(",").map((name) => name.trim().toLowerCase()).filter(Boolean))])
+  .pipe(z.array(z.enum(AI_PROVIDER_NAMES)).min(1));
+
+export const aiEnvSchema = z
+  .object({
+    AI_PROVIDERS: providerList,
+    ANTHROPIC_API_KEY: z.string().min(1).optional(),
+    AI_MODEL: z.string().min(1).default("claude-opus-5-5"),
+    GEMINI_API_KEY: z.string().min(1).optional(),
+    // No default on purpose: Gemini model names change often, so it is set from AI Studio's list.
+    GEMINI_MODEL: z.string().min(1).optional(),
+    GROQ_API_KEY: z.string().min(1).optional(),
+    // No default on purpose: model names change; copy one that supports tools from the Groq console.
+    GROQ_MODEL: z.string().min(1).optional(),
+  })
+  .superRefine((env, ctx) => {
+    const need = (provider: (typeof AI_PROVIDER_NAMES)[number], key: keyof typeof env) => {
+      if (env.AI_PROVIDERS.includes(provider) && !env[key]) {
+        ctx.addIssue({ code: "custom", path: [key], message: `${key} is required when AI_PROVIDERS includes ${provider}` });
+      }
+    };
+    need("anthropic", "ANTHROPIC_API_KEY");
+    need("gemini", "GEMINI_API_KEY");
+    need("gemini", "GEMINI_MODEL");
+    need("groq", "GROQ_API_KEY");
+    need("groq", "GROQ_MODEL");
+  });
 
 /** Secret that signs the explicit-confirmation tokens (at least 32 characters). */
 export const aiConfirmationEnvSchema = z.object({
@@ -24,9 +53,14 @@ export function getAiEnv(): AiEnv {
   return parseEnv(
     aiEnvSchema,
     {
-      ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
-      // An empty value falls back to the default model.
+      // Empty values (a blank line in .env) count as not set.
+      AI_PROVIDERS: process.env.AI_PROVIDERS || undefined,
+      ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || undefined,
       AI_MODEL: process.env.AI_MODEL || undefined,
+      GEMINI_API_KEY: process.env.GEMINI_API_KEY || undefined,
+      GEMINI_MODEL: process.env.GEMINI_MODEL || undefined,
+      GROQ_API_KEY: process.env.GROQ_API_KEY || undefined,
+      GROQ_MODEL: process.env.GROQ_MODEL || undefined,
     },
     "ai",
   );
