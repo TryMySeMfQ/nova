@@ -11,6 +11,8 @@ import { createReportAction } from "@/features/reports/actions";
 import { ReportButton } from "@/features/reports/components/report-forms";
 import { DeveloperReviews } from "@/features/reviews/components/developer-reviews";
 import { getDeveloperRating, listDeveloperReviews } from "@/features/reviews/server/queries";
+import { SkillTags } from "@/features/skills/components/skill-tags";
+import { listProfileSkills } from "@/features/skills/server/queries";
 
 // Not indexed while the public-profile policy is provisional (Q6).
 export const metadata: Metadata = {
@@ -45,10 +47,11 @@ async function DeveloperProfile({
   // RLS decides visibility: visitors only receive public developer profiles.
   const [profile, viewer] = await Promise.all([getVisibleProfile(id), getViewer()]);
   if (!profile || profile.role !== "developer") notFound();
-  const [rating, reviews, badges] = await Promise.all([
+  const [rating, reviews, badges, skills] = await Promise.all([
     getDeveloperRating(profile.id),
     listDeveloperReviews(profile.id),
     listPublicBadges(profile.id),
+    listProfileSkills(profile.id),
   ]);
 
   const since = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(
@@ -67,6 +70,7 @@ async function DeveloperProfile({
           <p className="text-muted-foreground">Este perfil ainda não tem uma bio.</p>
         )}
       </section>
+      <SkillTags skills={skills ?? []} />
       <PublicBadges badges={badges} />
       <DeveloperReviews rating={rating} reviews={reviews} />
       {viewer && viewer.id !== profile.id ? (

@@ -15,7 +15,7 @@ As tags são as habilidades do catálogo `skills`, escolhidas por cada desenvolv
 | 1 | Banco: migration e testes locais | **Feito e testado localmente** (PGlite): 31 testes novos, 550 na suíte toda |
 | 1b | **Aplicar a migration ao `nova-dev`** | **PENDENTE: precisa de login e senha do banco** (seção 3) |
 | 1c | **Testes de RLS remotos** | **PENDENTE: só dá para escrever e rodar depois de 1b** (seção 4) |
-| 2 | Seletor de tags no perfil e tags no perfil público | Não iniciado (pode começar sem 1b, ver seção 6) |
+| 2 | Seletor de tags no perfil e tags no perfil público | **Feito e testado localmente** (28 testes unitários; lint, typecheck e build passam). **Falta validar contra o banco real** (E2E e teste manual no navegador), que depende da migration aplicada (1b) |
 | 3 | Listagem `/desenvolvedores` com filtro (só logados) | Não iniciado |
 | 4 | Busca por tags e convite na tela da equipe | Não iniciado |
 | 5 | Testes E2E, `npm run check`, revisão final e documentação | Não iniciado |
@@ -64,6 +64,15 @@ Troque "ainda não aplicada" por "aplicada ao `nova-dev` em AAAA-MM-DD" e regist
 - `README.md` (tabela "Estado do projeto" e contagem de migrations: hoje diz 13 de 13; passa a ser 14).
 Depois marque a tarefa 1b e 1c como feitas na tabela da seção 2 deste arquivo.
 
+## 5b. Validar o Passo 2 depois de aplicar a migration
+Com a migration aplicada, rode `npm run dev` e confira no navegador (conta de desenvolvedor, com `.env.local` preenchido):
+- `/perfil` mostra a seção "Habilidades" agrupada por categoria; marcar, buscar, salvar e recarregar mantém as tags.
+- Não dá para marcar a 16ª tag; o contador e a mensagem de limite aparecem.
+- `/desenvolvedores/[id]` (em janela anônima, com o perfil público) mostra as tags; com o perfil privado, continua "Página não encontrada".
+- Conta de contratante não vê a seção em `/perfil`.
+- Se a leitura das tags falhar, `/perfil` mostra um aviso **em vez do seletor** (de propósito: salvar a partir de uma seleção vazia apagaria as tags reais).
+Falta também o teste E2E com axe (Passo 5).
+
 ## 6. O que dá para fazer sem acesso ao banco
 Os Passos 2 a 4 (telas) podem ser desenvolvidos e testados localmente (testes unitários, de componentes e de banco com PGlite) sem a migration aplicada. O que **não** dá para validar sem ela:
 - o E2E (Playwright) e o `npm run test:rls`, que rodam contra o banco remoto;
@@ -72,8 +81,10 @@ Por isso: **não declare os Passos 2 a 5 concluídos antes de aplicar a migratio
 
 ## 7. Estado do código ao escrever este checkpoint
 - Branch: `main`. O trabalho listado abaixo estava **só na máquina de quem o criou, sem commit e sem push** quando este arquivo foi escrito. Se o seu clone não tem `supabase/migrations/20261209100000_profile_skills.sql`, o trabalho ainda não foi compartilhado: peça a quem criou que faça commit e push (de preferência em uma branch, por exemplo `feat/skills-tags`).
-- Arquivos novos: `docs/specs/skills-tags.md`, `docs/adr/0008-profile-skills.md`, `docs/CHECKPOINT-skills-tags.md`, `supabase/migrations/20261209100000_profile_skills.sql`, `tests/db/profile-skills.db.test.ts`.
-- Arquivos editados: `docs/product/DECISIONS.md`, `docs/architecture/DATABASE.md`, `docs/requirements/BUSINESS-RULES.md`, `docs/CHANGELOG.md`.
+- Branch com o trabalho: `feat/skills-tags` (já enviada ao GitHub).
+- Passo 1 (banco): `supabase/migrations/20261209100000_profile_skills.sql`, `tests/db/profile-skills.db.test.ts`, spec, ADR e decisões.
+- Passo 2 (perfil): `src/features/skills/` (`constants.ts`, `schemas.ts`, `actions.ts`, `server/queries.ts`, `components/skill-picker.tsx`, `components/skill-tags.tsx`); editados `src/app/perfil/page.tsx`, `src/app/desenvolvedores/[id]/page.tsx` e `src/features/projects/errors.ts`; testes `tests/unit/skills-*.test.*`.
+- Documentos editados: `docs/product/DECISIONS.md`, `docs/architecture/DATABASE.md`, `docs/requirements/BUSINESS-RULES.md`, `docs/CHANGELOG.md`.
 
 ## 8. Regras e riscos para quem continua
 - **Não** aplique migrations sem conferir o `--dry-run`, não use `--no-verify` nos commits, não faça deploy nem apague dados sem autorização explícita (`CLAUDE.md`).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-09 — Tags de habilidades: perfil (Passo 2)
+- Novo `src/features/skills/`: seletor de tags em `/perfil` (só desenvolvedor; agrupado por categoria, busca sem distinção de acento, contador e limite de 15), ação `setProfileSkillsAction` (identidade da sessão, validação Zod, função `set_profile_skills`) e lista de tags no perfil público `/desenvolvedores/[id]`. Mensagens de erro do banco para `too_many_skills` e `invalid_skills` em `projects/errors.ts`. Sem dependência nova.
+- Segurança de edição: se as tags atuais não puderem ser lidas, `/perfil` mostra um aviso em vez do seletor, para que salvar a partir de uma seleção vazia não apague as tags reais.
+- Testes: 28 novos (`tests/unit/skills-schemas.test.ts`, `skills-actions.test.ts`, `skills-ui.test.tsx`). Suíte: 578 passando; lint, typecheck e build passam.
+- Pendente: validar contra o banco real (E2E e teste manual) depois de aplicar a migration.
+
 ## 2026-12-09 — Tags de habilidades: banco (Passo 1)
 - Decisões D-76 a D-82 (limite de 15 tags, filtro E, listagem só para logados, busca só pela liderança, mais recentes primeiro, D-70 inalterada, catálogo por migration).
 - Migration `20261209100000_profile_skills.sql` (**não aplicada ao banco remoto**): tabela `profile_skills` com RLS (leitura segue a privacidade do perfil, sem escrita pela API) e funções `set_profile_skills`, `search_developers`, `search_developers_for_team` e `invite_to_team_by_profile`.
