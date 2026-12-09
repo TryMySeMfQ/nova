@@ -8,6 +8,11 @@ type DeveloperFilterProps = {
   catalog: Skill[];
   /** Slugs currently selected. */
   selected: string[];
+  /** Where the form goes. The directory by default; the team page passes its own URL. */
+  action?: string;
+  /** Where "Limpar filtros" goes. Defaults to `action`. */
+  clearHref?: string;
+  ariaLabel?: string;
 };
 
 /**
@@ -15,7 +20,13 @@ type DeveloperFilterProps = {
  * shared and the back button works. Categories are native <details>, open when they hold a
  * selected tag. Submitting always starts again at page 1.
  */
-export function DeveloperFilter({ catalog, selected }: DeveloperFilterProps) {
+export function DeveloperFilter({
+  catalog,
+  selected,
+  action = "/desenvolvedores",
+  clearHref = action,
+  ariaLabel = "Filtrar desenvolvedores por habilidade",
+}: DeveloperFilterProps) {
   const chosen = new Set(selected);
   const categories = new Map<string, Skill[]>();
   for (const skill of catalog) categories.set(skill.category, [...(categories.get(skill.category) ?? []), skill]);
@@ -23,9 +34,9 @@ export function DeveloperFilter({ catalog, selected }: DeveloperFilterProps) {
   return (
     <form
       method="get"
-      action="/desenvolvedores"
+      action={action}
       role="search"
-      aria-label="Filtrar desenvolvedores por habilidade"
+      aria-label={ariaLabel}
       className="grid gap-4 rounded-xl border border-border p-4"
     >
       <p id="filter-hint" className="text-sm text-muted-foreground">
@@ -67,7 +78,7 @@ export function DeveloperFilter({ catalog, selected }: DeveloperFilterProps) {
         <Button type="submit">Filtrar</Button>
         {selected.length > 0 ? (
           <Button asChild variant="outline">
-            <Link href="/desenvolvedores">Limpar filtros</Link>
+            <Link href={clearHref}>Limpar filtros</Link>
           </Button>
         ) : null}
       </div>

@@ -40,11 +40,17 @@ export function parsePage(raw: Param): number {
   return Number.isFinite(page) && page >= 1 && page <= 10_000 ? page : 1;
 }
 
-/** The directory URL for a filter and page. Page 1 has no `page` parameter. */
-export function developersHref(slugs: string[], page = 1): string {
+/**
+ * The URL of a page that searches by tag: `path`, the tags and the page, then `hash` (for
+ * example "#buscar"). Page 1 has no `page` parameter.
+ */
+export function searchHref(path: string, slugs: string[], page = 1, hash = ""): string {
   const search = new URLSearchParams();
   for (const slug of slugs) search.append("tag", slug);
   if (page > 1) search.set("page", String(page));
   const query = search.toString();
-  return `/desenvolvedores${query ? `?${query}` : ""}`;
+  return `${path}${query ? `?${query}` : ""}${hash}`;
 }
+
+/** The directory URL for a filter and page. */
+export const developersHref = (slugs: string[], page = 1): string => searchHref("/desenvolvedores", slugs, page);

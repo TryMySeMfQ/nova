@@ -17,7 +17,7 @@ As tags são as habilidades do catálogo `skills`, escolhidas por cada desenvolv
 | 1c | **Testes de RLS remotos** | **PENDENTE: só dá para escrever e rodar depois de 1b** (seção 4) |
 | 2 | Seletor de tags no perfil e tags no perfil público | **Feito e testado localmente** (28 testes unitários; lint, typecheck e build passam). **Falta validar contra o banco real** (E2E e teste manual no navegador), que depende da migration aplicada (1b) |
 | 3 | Listagem `/desenvolvedores` com filtro (só logados) | **Feito e testado localmente** (24 testes unitários novos; lint, typecheck e build passam). **Falta validar contra o banco real** (seção 5c) |
-| 4 | Busca por tags e convite na tela da equipe | Não iniciado |
+| 4 | Busca por tags e convite na tela da equipe | **Feito e testado localmente** (22 testes unitários novos; lint, typecheck e build passam). A migration mudou: `invite_to_team_by_profile` agora retorna boolean (ainda não aplicada, então foi editada no próprio arquivo). **Falta validar contra o banco real** (seção 5d) |
 | 5 | Testes E2E, `npm run check`, revisão final e documentação | Não iniciado |
 
 ## 3. Tarefa pendente 1: aplicar a migration (precisa de acesso ao Supabase)
@@ -84,6 +84,16 @@ Com ao menos 3 contas de desenvolvedor (uma com perfil privado) e uma de contrat
 - Menu: "Desenvolvedores" aparece só para quem está logado.
 Falta também o E2E com axe (Passo 5), que cobre teclado e leitor de tela.
 
+## 5d. Validar o Passo 4 depois de aplicar a migration
+Com uma equipe (líder + um integrante), pelo menos 3 desenvolvedores com tags (um com perfil privado) e um contratante:
+- Em `/equipes/[id]` como **líder**, aparece "Buscar por habilidade". Como **integrante que não lidera**, a seção **não** aparece.
+- Sem tag escolhida, a tela pede para escolher; com tag, lista só perfis públicos que têm **todas** as tags. O perfil privado nunca aparece, nem sendo colega da equipe.
+- "Convidar para a equipe" cria o convite (aparece em "Convites pendentes", 7 dias); a pessoa convidada aceita em `/equipes`. Depois, o resultado mostra "Já é integrante da equipe." ou "Convite pendente.".
+- Com 10 entre integrantes e convites pendentes, os botões somem e a tela explica; cancelar um convite libera.
+- O convite por e-mail continua funcionando.
+- Se `search_developers_for_team` não existir (migration não aplicada), a tela mostra aviso de erro, nunca lista vazia.
+Falta também o E2E com axe (Passo 5).
+
 ## 6. O que dá para fazer sem acesso ao banco
 Os Passos 2 a 4 (telas) podem ser desenvolvidos e testados localmente (testes unitários, de componentes e de banco com PGlite) sem a migration aplicada. O que **não** dá para validar sem ela:
 - o E2E (Playwright) e o `npm run test:rls`, que rodam contra o banco remoto;
@@ -96,6 +106,7 @@ Por isso: **não declare os Passos 2 a 5 concluídos antes de aplicar a migratio
 - Passo 1 (banco): `supabase/migrations/20261209100000_profile_skills.sql`, `tests/db/profile-skills.db.test.ts`, spec, ADR e decisões.
 - Passo 2 (perfil): `src/features/skills/` (`constants.ts`, `schemas.ts`, `actions.ts`, `server/queries.ts`, `components/skill-picker.tsx`, `components/skill-tags.tsx`); editados `src/app/perfil/page.tsx`, `src/app/desenvolvedores/[id]/page.tsx` e `src/features/projects/errors.ts`; testes `tests/unit/skills-*.test.*`.
 - Passo 3 (listagem): `src/app/desenvolvedores/page.tsx` (novo); `src/features/skills/filter.ts`, `server/search.ts`, `components/developer-card.tsx`, `components/developer-filter.tsx` (novos); link no menu em `src/components/layout/auth-nav.tsx`; testes `tests/unit/skills-filter.test.ts`, `skills-search.test.ts`, `skills-directory-ui.test.tsx`.
+- Passo 4 (equipe): `src/features/teams/components/team-candidates.tsx` (novo); editados `src/features/teams/actions.ts` (`inviteToTeamByProfileAction`), `src/app/equipes/[id]/page.tsx`, `src/features/skills/filter.ts` (`searchHref`), `server/search.ts` (`searchDevelopersForTeam`), `components/developer-filter.tsx` e `developer-card.tsx`; testes `tests/unit/teams-invite-by-profile.test.ts`, `team-candidates.test.tsx` e ampliados `skills-filter`/`skills-search`.
 - Documentos editados: `docs/product/DECISIONS.md`, `docs/architecture/DATABASE.md`, `docs/requirements/BUSINESS-RULES.md`, `docs/CHANGELOG.md`.
 
 ## 8. Regras e riscos para quem continua

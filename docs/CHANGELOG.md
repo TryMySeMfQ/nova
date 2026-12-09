@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-09 — Tags de habilidades: busca e convite na equipe (Passo 4)
+- Em `/equipes/[id]`, só para a liderança (D-79): seção "Buscar por habilidade" com o mesmo filtro da listagem (todas as tags, até 5, 24 por página, `#buscar`). Sem tag não há busca. Cada resultado mostra "Convidar para a equipe" ou o estado ("Convite pendente.", "Já é integrante da equipe."); com 10 entre integrantes e convites pendentes não há botões. O convite por e-mail continua.
+- Nova ação `inviteToTeamByProfileAction`. A migration (ainda não aplicada, por isso editada no próprio arquivo) passou a retornar `boolean` em `invite_to_team_by_profile`: `true` com convite pendente, `false` quando o alvo não é elegível (sem dizer o motivo, D-45), para a tela nunca afirmar "convite enviado" sem ter enviado.
+- Novos `features/teams/components/team-candidates.tsx` e `searchDevelopersForTeam`; `DeveloperFilter` e `DeveloperCard` ganharam `action`/`clearHref` e `footer`. Sem dependência nova.
+- Testes: 22 novos (ação, busca de equipe, URLs e o componente de candidatos); os de banco cobrem o retorno booleano. Suíte: 624 passando; lint, typecheck e build passam.
+- Pendente: validar contra o banco real depois de aplicar a migration.
+
 ## 2026-12-09 — Tags de habilidades: listagem de desenvolvedores (Passo 3)
 - Nova página `/desenvolvedores` (só usuários logados, D-78; depois de entrar a pessoa volta à mesma busca): lista paginada (24 por página) de perfis públicos, mais recentes primeiro (D-80), com filtro por tags que exige **todas** (D-77). O filtro é um formulário GET (`?tag=react&tag=nodejs`), compartilhável; categorias em `<details>`, abertas quando têm tag selecionada. Tags inexistentes na URL são ignoradas com aviso, mais de 5 usam as 5 primeiras com aviso, página fora do intervalo volta à primeira, e falha da busca mostra erro em vez de lista vazia.
 - Novos `features/skills/filter.ts`, `server/search.ts` (chama `search_developers`), `components/developer-card.tsx` e `developer-filter.tsx`. Link "Desenvolvedores" no menu para quem está logado. Página com `noindex`. Sem dependência nova.

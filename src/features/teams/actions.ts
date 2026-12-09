@@ -56,6 +56,34 @@ export async function inviteToTeamAction(teamId: string, _prev: ActionState, for
   };
 }
 
+/**
+ * Invites a developer found through the tag search (D-79). Only the leader can (the database
+ * checks it), and only public developers are eligible. The database says whether an invitation
+ * is pending; it never says why a person was not eligible (D-45).
+ */
+export async function inviteToTeamByProfileAction(teamId: string, profileId: string): Promise<ActionState> {
+  const viewer = await getViewer();
+  if (
+    !viewer ||
+    viewer.role !== "developer" ||
+    !uuidSchema.safeParse(teamId).success ||
+    !uuidSchema.safeParse(profileId).success
+  ) {
+    return NOT_ALLOWED;
+  }
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("invite_to_team_by_profile", {
+    p_team_id: teamId,
+    p_profile_id: profileId,
+  });
+  if (error) return { status: "error", message: messageForDbError(error) };
+  refresh();
+  if (data !== true) {
+    return { status: "error", message: "Não foi possível convidar esta pessoa agora. Ela pode ter ficado indisponível." };
+  }
+  return { status: "success", message: "Convite enviado. Ele vale por 7 dias." };
+}
+
 async function simple(run: (supabase: Awaited<ReturnType<typeof createClient>>) => PromiseLike<{ error: { message?: string; code?: string } | null }>, success: string, role: "developer" | "client" = "developer"): Promise<ActionState> {
   const viewer = await getViewer();
   if (!viewer || viewer.role !== role) return NOT_ALLOWED;

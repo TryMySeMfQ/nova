@@ -160,10 +160,12 @@ end;
 $$;
 
 -- Invites a public developer found through the search. Mirrors invite_to_team (D-44, D-45):
--- leader only, up to 10 people counting pending invitations, 7-day validity, and it never
--- says why nothing happened when the target is not eligible.
+-- leader only, up to 10 people counting pending invitations, 7-day validity.
+-- Returns true when an invitation is pending for the target (created now or already there) and
+-- false when the target is not eligible (not a public developer, the leader, already a member,
+-- unknown id). It never says WHY, so it reveals nothing beyond what the search already showed.
 create function public.invite_to_team_by_profile(p_team_id uuid, p_profile_id uuid)
-returns void language plpgsql security definer set search_path = '' as $$
+returns boolean language plpgsql security definer set search_path = '' as $$
 declare
   v_members integer;
   v_pending integer;
@@ -179,7 +181,7 @@ begin
        select 1 from public.profiles p where p.id = p_profile_id and p.role = 'developer' and p.is_public
      )
      or exists (select 1 from public.team_members where team_id = p_team_id and developer_id = p_profile_id) then
-    return;
+    return false;
   end if;
 
   -- Old, unanswered invitations no longer block a new one.
@@ -196,6 +198,7 @@ begin
   insert into public.team_invitations (team_id, invitee_id, invited_by)
   values (p_team_id, p_profile_id, (select auth.uid()))
   on conflict (team_id, invitee_id) where status = 'pending' do nothing;
+  return true;
 end;
 $$;
 

@@ -5,6 +5,7 @@ import {
   MAX_FILTER_TAGS,
   parsePage,
   parseTagFilter,
+  searchHref,
 } from "@/features/skills/filter";
 import type { Skill } from "@/features/skills/server/queries";
 
@@ -74,6 +75,12 @@ describe("developersHref", () => {
   it("leaves page 1 out and encodes unsafe characters", () => {
     expect(developersHref(["react"], 1)).toBe("/desenvolvedores?tag=react");
     expect(developersHref(["a&b=c"])).toBe("/desenvolvedores?tag=a%26b%3Dc");
+  });
+
+  it("searchHref works for any page and appends the anchor last", () => {
+    expect(searchHref("/equipes/abc", ["react"], 2, "#buscar")).toBe("/equipes/abc?tag=react&page=2#buscar");
+    expect(searchHref("/equipes/abc", [], 1, "#buscar")).toBe("/equipes/abc#buscar");
+    expect(searchHref("/x", ["a"])).toBe("/x?tag=a");
   });
 
   it("uses the same page size as the spec", () => {

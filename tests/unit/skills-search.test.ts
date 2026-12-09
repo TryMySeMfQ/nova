@@ -4,7 +4,7 @@ const rpc = vi.fn();
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ rpc }) }));
 vi.mock("server-only", () => ({}));
 
-import { searchDevelopers } from "@/features/skills/server/search";
+import { searchDevelopers, searchDevelopersForTeam } from "@/features/skills/server/search";
 
 const row = (n: number, total: number | string) => ({
   id: `id-${n}`,
@@ -50,5 +50,34 @@ describe("searchDevelopers", () => {
   it("returns null for an unexpected response shape", async () => {
     rpc.mockResolvedValue({ data: { not: "an array" }, error: null });
     expect(await searchDevelopers({ slugs: [], page: 1 })).toBeNull();
+  });
+});
+
+describe("searchDevelopersForTeam", () => {
+  it("calls the team search with the team, tags and page window", async () => {
+    rpc.mockResolvedValue({ data: [], error: null });
+    await searchDevelopersForTeam({ teamId: "team-1", slugs: ["react"], page: 2 });
+    expect(rpc).toHaveBeenCalledWith("search_developers_for_team", {
+      p_team_id: "team-1",
+      p_skill_slugs: ["react"],
+      p_limit: 24,
+      p_offset: 24,
+    });
+  });
+
+  it("keeps the invite state of each person and drops the helper column", async () => {
+    rpc.mockResolvedValue({
+      data: [{ ...row(1, "2"), invite_state: "invited" }, { ...row(2, "2"), invite_state: "member" }],
+      error: null,
+    });
+    const result = await searchDevelopersForTeam({ teamId: "t", slugs: ["react"], page: 1 });
+    expect(result?.total).toBe(2);
+    expect(result?.items.map((i) => i.invite_state)).toEqual(["invited", "member"]);
+    expect(result?.items[0]).not.toHaveProperty("total_count");
+  });
+
+  it("returns null when the search is refused or fails", async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: "team_not_found", code: "P0002" } });
+    expect(await searchDevelopersForTeam({ teamId: "t", slugs: ["react"], page: 1 })).toBeNull();
   });
 });

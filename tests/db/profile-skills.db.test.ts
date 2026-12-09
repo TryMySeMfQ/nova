@@ -227,6 +227,8 @@ describe("team search and invitation by profile", () => {
     );
   const invite = (who: Who, profile: string | null) =>
     call(who, "select public.invite_to_team_by_profile($1, $2::uuid)", [team, profile]);
+  const invited = async (who: Who, profile: string | null) =>
+    ((await invite(who, profile)).rows[0] as { invite_to_team_by_profile: boolean }).invite_to_team_by_profile;
   const invitationsFor = async (dev: string) =>
     (await db.query<{ id: string; status: string }>("select id, status from public.team_invitations where team_id = $1 and invitee_id = $2 order by created_at desc", [team, dev])).rows;
 
@@ -246,7 +248,7 @@ describe("team search and invitation by profile", () => {
   });
 
   it("the leader invites a public developer by profile and the invitee accepts", async () => {
-    await invite(user(lead), alice);
+    expect(await invited(user(lead), alice)).toBe(true);
     const [inv] = await invitationsFor(alice);
     expect(inv.status).toBe("pending");
     await call(user(alice), "select public.respond_team_invitation($1, true)", [inv.id]);
@@ -256,7 +258,8 @@ describe("team search and invitation by profile", () => {
   });
 
   it("an invitation is valid for 7 days and repeating it does not duplicate", async () => {
-    await invite(user(lead), bob);
+    expect(await invited(user(lead), bob)).toBe(true); // already pending from before: still true
+    expect(await invited(user(lead), bob)).toBe(true);
     const pending = (await invitationsFor(bob)).filter((i) => i.status === "pending");
     expect(pending).toHaveLength(1);
     const { rows } = await db.query<{ days: number }>(
@@ -266,10 +269,11 @@ describe("team search and invitation by profile", () => {
     expect(rows[0].days).toBe(7);
   });
 
-  it("silently does nothing for a private profile, a client, the leader, a member or an unknown id (D-45)", async () => {
+  it("returns false, without saying why, for a private profile, a client, the leader, a member or an unknown id (D-45)", async () => {
     const before = (await db.query("select count(*)::int as n from public.team_invitations")).rows[0];
     for (const target of [carol, client, lead, alice, "00000000-0000-0000-0000-000000000000", null]) {
-      expect(await failureOf(invite(user(lead), target))).toBeNull();
+      expect(await failureOf(invite(user(lead), target))).toBeNull(); // no error either
+      expect(await invited(user(lead), target)).toBe(false);
     }
     expect((await db.query("select count(*)::int as n from public.team_invitations")).rows[0]).toEqual(before);
     expect(await invitationsFor(carol)).toEqual([]);

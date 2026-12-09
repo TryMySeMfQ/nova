@@ -1,12 +1,16 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DeveloperRow } from "../server/search";
 
 const sinceFormat = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
 
-/** One developer in the directory. Shows only what the public profile already shows. */
-export function DeveloperCard({ developer }: { developer: DeveloperRow }) {
+/**
+ * One developer in the directory. Shows only what the public profile already shows.
+ * `footer` (for example an invite button) sits above the card's stretched link, so it stays clickable.
+ */
+export function DeveloperCard({ developer, footer }: { developer: DeveloperRow; footer?: ReactNode }) {
   const bio = developer.bio ?? "";
   const snippet = bio.length > 160 ? `${bio.slice(0, 160).trimEnd()}…` : bio;
 
@@ -35,6 +39,7 @@ export function DeveloperCard({ developer }: { developer: DeveloperRow }) {
             ))}
           </ul>
         ) : null}
+        {footer ? <div className="relative z-10">{footer}</div> : null}
       </CardContent>
     </Card>
   );
