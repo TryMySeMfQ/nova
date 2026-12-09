@@ -21,10 +21,10 @@ export function AccountMenu({ name, color, frame, email, signOut }: AccountMenuP
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        aria-label={`Menu da conta de ${name}`}
         className="ml-1 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:ring-2 data-[state=open]:ring-primary"
       >
         <Avatar name={name} color={color} frame={frame} className="size-9 text-sm" />
+        <span className="sr-only">Menu da conta de {name}</span>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content

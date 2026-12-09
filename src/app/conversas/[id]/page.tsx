@@ -100,7 +100,7 @@ async function Conversation({ params }: { params: PageProps<"/conversas/[id]">["
               return (
                 <Fragment key={message.id}>
                   {newDay ? (
-                    <li role="separator" aria-label={dayLabel(message.created_at)} className="grid justify-items-center py-1">
+                    <li className="grid justify-items-center py-1">
                       <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">{dayLabel(message.created_at)}</span>
                     </li>
                   ) : null}

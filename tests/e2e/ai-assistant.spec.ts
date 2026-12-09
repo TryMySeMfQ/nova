@@ -99,7 +99,7 @@ test.describe("AI assistant: from idea to a saved draft", () => {
     await page.getByRole("textbox").first().fill("Quero um aplicativo de delivery para pequenos restaurantes.");
     await page.getByRole("button", { name: "Começar" }).click();
 
-    await expect(page.getByLabel("Título do projeto")).toHaveValue(title);
+    await expect(page.getByLabel(/^Título/)).toHaveValue(title);
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
 
