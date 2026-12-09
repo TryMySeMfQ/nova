@@ -4,6 +4,22 @@
 **Para quem é:** a pessoa (ou o Claude dela) que **tem acesso ao Supabase** do projeto `nova-dev` e vai continuar este trabalho. Leia este arquivo inteiro antes de mexer em qualquer coisa.
 **Documento de referência:** `docs/specs/skills-tags.md` (spec aprovada), `docs/adr/0008-profile-skills.md`, decisões D-73 a D-82 em `docs/product/DECISIONS.md`.
 
+## 0. Retomar em outro computador (ou com outro Claude)
+**Onde está tudo:** branch `feat/skills-tags` e **pull request #3** (https://github.com/TryMySeMfQ/nova/pull/3), aberto contra a `main`. Último commit na hora de escrever: `67d6ff1` (mais o commit deste checkpoint). Nada ficou só no computador anterior. **Não faça merge** antes das tarefas das seções 3, 4 e 5e.
+
+**Preparar o computador novo**
+1. Instalar Git, Node.js 24 (o CI usa 24; funcionou com a 26 no desenvolvimento) e o GitHub CLI (`gh auth login`). No Windows, ver `docs/SETUP-WINDOWS.md`.
+2. `git clone https://github.com/TryMySeMfQ/nova.git`, depois `git checkout feat/skills-tags` e `npm install` (instala também os hooks do Husky; **não** use `--no-verify`).
+3. Criar `.env.local` a partir de `.env.example` (`Copy-Item .env.example .env.local`). **Ele não vai para o Git e não foi transferido**: peça as chaves a quem administra o Supabase (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`). Só essas três são necessárias para o E2E e os testes de RLS. As chaves de IA são opcionais para este trabalho.
+4. Conferir que está tudo certo: `npm run lint`, `npm run typecheck` e `npx vitest run` (devem dar 624 testes passando). O build é `npm run build`.
+5. Para aplicar a migration é preciso ter **login no Supabase e a senha do banco** (Project Settings > Database). Se este computador não tem esse acesso, a pessoa que tem deve executar a seção 3.
+
+**O que o Claude precisa saber (não está na conversa antiga)**
+- Preferências de trabalho da pessoa: conversa em português do Brasil; **explicar e pedir aprovação antes de ações que saem da máquina** (push, pull request, aplicar migration); a pessoa costuma responder "pode seguir" por etapa. Commits e código em inglês, interface e docs em português.
+- Respeite o `CLAUDE.md`: explicar o que entendeu e listar os arquivos antes de editar; não editar migration já aplicada (a `20261209100000_profile_skills.sql` **ainda pode** ser editada, pois nunca foi aplicada; depois de aplicada, só com nova migration); não afirmar que testes passaram sem rodá-los.
+- Decisões já tomadas: D-73 a D-82 em `docs/product/DECISIONS.md`. Não reabrir sem pedir.
+- Roteiro sugerido: ler `CLAUDE.md`, `AGENTS.md` e este arquivo; conferir o estado do PR #3; seguir a seção 3 (aplicar a migration), depois 4 (testes de RLS), 5b a 5e (conferência manual e E2E) e a revisão final.
+
 ## 1. Em uma frase
 As tags são as habilidades do catálogo `skills`, escolhidas por cada desenvolvedor no perfil, usadas para filtrar desenvolvedores e para a liderança de uma equipe encontrar e convidar quem tem a tecnologia necessária.
 
