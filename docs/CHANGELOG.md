@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-09 — Tags de habilidades: banco (Passo 1)
+- Decisões D-76 a D-82 (limite de 15 tags, filtro E, listagem só para logados, busca só pela liderança, mais recentes primeiro, D-70 inalterada, catálogo por migration).
+- Migration `20261209100000_profile_skills.sql` (**não aplicada ao banco remoto**): tabela `profile_skills` com RLS (leitura segue a privacidade do perfil, sem escrita pela API) e funções `set_profile_skills`, `search_developers`, `search_developers_for_team` e `invite_to_team_by_profile`.
+- Testes: 31 novos em `tests/db/profile-skills.db.test.ts` (limite, duplicatas, privacidade, filtro E, paginação, busca e convite da liderança, cascatas). Suíte completa: 550 testes passando. Um teste achou um erro real na migration (`require_role` dentro de função `SECURITY INVOKER`), corrigido antes de entregar.
+- Pendente: aplicar a migration ao `nova-dev`, testes de RLS remotos, telas (Passos 2 a 4).
+
+## 2026-12-09 — Planejamento das tags de habilidades (só documentação)
+- Decisões D-73 a D-75: tags são as habilidades do catálogo `skills`, sem tags livres e sem nível de proficiência; escopo inicial é perfil, filtro e montagem de equipe (tags em projetos ficam para depois).
+- Novos `docs/specs/skills-tags.md` (rascunho, com pontos a aprovar na seção 8) e `docs/adr/0008-profile-skills.md` (proposto). Atualizados `DECISIONS.md`, `DATABASE.md` e `BUSINESS-RULES.md`.
+- Achados no levantamento: não existe tela de listagem de desenvolvedores (só `/desenvolvedores/[id]`), e convites já são gravados por `invitee_id`, o que permite convidar a partir da busca.
+- **Nenhum código nem migration criado.** Implementação depende da aprovação da spec.
+
 ## 2026-12-07 — Groq como provedor de reserva do assistente
 - Decisão D-72. Novo `providers/openai-compatible.ts` (formato OpenAI de chat com tools) com o Groq como instância; `GROQ_API_KEY` e `GROQ_MODEL` (sem padrão); `AI_PROVIDERS` aceita `groq`. A Anthropic deixa de ser necessária (continua suportada).
 - Testes: 16 novos em `tests/unit/ai-groq.test.ts`, inclusive troca Gemini → Groq e Groq → Gemini no meio de uma execução com ferramenta.

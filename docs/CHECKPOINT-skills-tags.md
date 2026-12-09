@@ -1,0 +1,88 @@
+# Checkpoint: tags de habilidades
+
+**Atualizado em:** 2026-12-09
+**Para quem é:** a pessoa (ou o Claude dela) que **tem acesso ao Supabase** do projeto `nova-dev` e vai continuar este trabalho. Leia este arquivo inteiro antes de mexer em qualquer coisa.
+**Documento de referência:** `docs/specs/skills-tags.md` (spec aprovada), `docs/adr/0008-profile-skills.md`, decisões D-73 a D-82 em `docs/product/DECISIONS.md`.
+
+## 1. Em uma frase
+As tags são as habilidades do catálogo `skills`, escolhidas por cada desenvolvedor no perfil, usadas para filtrar desenvolvedores e para a liderança de uma equipe encontrar e convidar quem tem a tecnologia necessária.
+
+## 2. Onde estamos
+
+| Passo | O que é | Situação |
+|---|---|---|
+| 0 | Spec, ADR e decisões | **Feito** (D-73 a D-82 aprovadas) |
+| 1 | Banco: migration e testes locais | **Feito e testado localmente** (PGlite): 31 testes novos, 550 na suíte toda |
+| 1b | **Aplicar a migration ao `nova-dev`** | **PENDENTE: precisa de login e senha do banco** (seção 3) |
+| 1c | **Testes de RLS remotos** | **PENDENTE: só dá para escrever e rodar depois de 1b** (seção 4) |
+| 2 | Seletor de tags no perfil e tags no perfil público | Não iniciado (pode começar sem 1b, ver seção 6) |
+| 3 | Listagem `/desenvolvedores` com filtro (só logados) | Não iniciado |
+| 4 | Busca por tags e convite na tela da equipe | Não iniciado |
+| 5 | Testes E2E, `npm run check`, revisão final e documentação | Não iniciado |
+
+## 3. Tarefa pendente 1: aplicar a migration (precisa de acesso ao Supabase)
+
+Arquivo: `supabase/migrations/20261209100000_profile_skills.sql`. Ele cria a tabela `profile_skills` e quatro funções (`set_profile_skills`, `search_developers`, `search_developers_for_team`, `invite_to_team_by_profile`). **Não altera nenhuma tabela existente.**
+
+**Antes de aplicar**
+1. Confirme que a migration está no seu repositório (veja a seção 7: o trabalho pode ainda não ter sido enviado ao GitHub).
+2. Rode `npx vitest run tests/db/profile-skills.db.test.ts`: devem passar 31 testes.
+3. Releia a migration. Enquanto **não** estiver aplicada, ela pode ser corrigida no próprio arquivo. **Depois de aplicada, nunca edite: crie uma nova migration** (regra do `CLAUDE.md`).
+
+**Aplicar** (o script é interativo e pede login e senha; o Claude não deve tentar contornar isso):
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/apply-migrations.ps1
+```
+Ele faz `supabase login`, pede a senha do banco (Project Settings > Database), faz `link` com o projeto `wpcfntjzihsnhcgzaowq`, mostra com `db push --dry-run` o que será aplicado e pergunta antes de aplicar. **Confira que só aparece `20261209100000_profile_skills.sql`.** Se aparecer outra, pare e investigue antes de responder "s".
+
+Observação do histórico do projeto: a conexão direta ao banco é só IPv6. Em redes sem IPv6, use o pooler (porta 6543) com `--db-url`.
+
+**Depois de aplicar, verifique**
+- `npx supabase db push --dry-run` deve dizer que não há nada pendente.
+- No painel do Supabase (Table Editor), a tabela `profile_skills` existe com RLS ativada.
+
+## 4. Tarefa pendente 2: testes de RLS remotos
+
+Criar `tests/rls/profile-skills.rls.test.ts`, no mesmo estilo de `tests/rls/gamification.rls.test.ts` (usuários descartáveis, criados e apagados pelo próprio teste, usando `.env.local`). Rodar com `npm run test:rls`. Não rode contra produção.
+
+Casos que precisam existir (os mesmos já cobertos localmente, agora com os privilégios **reais** do projeto):
+- Visitante (anon) lê tags de perfil público, **não** lê de perfil privado e **não** executa `search_developers`, `search_developers_for_team`, `set_profile_skills` nem `invite_to_team_by_profile`.
+- Nenhum papel da API (anon, desenvolvedor, contratante) consegue `insert`, `update` ou `delete` direto em `profile_skills`.
+- Desenvolvedor chama `set_profile_skills` com sucesso; 16 tags são recusadas; id repetido ou inexistente é recusado; contratante é recusado.
+- Perfil privado não aparece em `search_developers` (nem para quem é colega de equipe).
+- A liderança acha alguém por tag com `search_developers_for_team` e convida com `invite_to_team_by_profile`; quem não é liderança é recusado.
+- Limpeza: todos os usuários de teste são apagados no `afterAll`.
+
+**Se algum teste remoto falhar e o local passou:** a diferença está nos privilégios ou na configuração real do Supabase. Não "ajuste o teste para passar": ache a causa. Se a correção exigir mudar a migration já aplicada, crie uma **nova** migration.
+
+## 5. Depois de aplicar e testar: atualizar a documentação
+Troque "ainda não aplicada" por "aplicada ao `nova-dev` em AAAA-MM-DD" e registre quantos testes de RLS passam, em:
+- `docs/specs/skills-tags.md` (linha de status no topo);
+- `docs/adr/0008-profile-skills.md` (linha de status);
+- `docs/CHANGELOG.md` (nova entrada);
+- `docs/architecture/DATABASE.md` (linha de `skills`, `profile_skills`);
+- `README.md` (tabela "Estado do projeto" e contagem de migrations: hoje diz 13 de 13; passa a ser 14).
+Depois marque a tarefa 1b e 1c como feitas na tabela da seção 2 deste arquivo.
+
+## 6. O que dá para fazer sem acesso ao banco
+Os Passos 2 a 4 (telas) podem ser desenvolvidos e testados localmente (testes unitários, de componentes e de banco com PGlite) sem a migration aplicada. O que **não** dá para validar sem ela:
+- o E2E (Playwright) e o `npm run test:rls`, que rodam contra o banco remoto;
+- o teste manual no navegador contra `nova-dev`.
+Por isso: **não declare os Passos 2 a 5 concluídos antes de aplicar a migration e rodar `npm run check` e `npm run e2e`.**
+
+## 7. Estado do código ao escrever este checkpoint
+- Branch: `main`. O trabalho listado abaixo estava **só na máquina de quem o criou, sem commit e sem push** quando este arquivo foi escrito. Se o seu clone não tem `supabase/migrations/20261209100000_profile_skills.sql`, o trabalho ainda não foi compartilhado: peça a quem criou que faça commit e push (de preferência em uma branch, por exemplo `feat/skills-tags`).
+- Arquivos novos: `docs/specs/skills-tags.md`, `docs/adr/0008-profile-skills.md`, `docs/CHECKPOINT-skills-tags.md`, `supabase/migrations/20261209100000_profile_skills.sql`, `tests/db/profile-skills.db.test.ts`.
+- Arquivos editados: `docs/product/DECISIONS.md`, `docs/architecture/DATABASE.md`, `docs/requirements/BUSINESS-RULES.md`, `docs/CHANGELOG.md`.
+
+## 8. Regras e riscos para quem continua
+- **Não** aplique migrations sem conferir o `--dry-run`, não use `--no-verify` nos commits, não faça deploy nem apague dados sem autorização explícita (`CLAUDE.md`).
+- **Risco aceito (D-78):** a listagem só para logados vale na interface. No banco, `profiles` e `profile_skills` já são legíveis por visitantes pela API (D-06). Não tente "consertar" isso nos Passos 2 a 4: exigiria mudar a D-06.
+- **Armadilha conhecida:** funções `SECURITY INVOKER` não podem chamar `require_role` (só as `SECURITY DEFINER`). Já causou um erro nesta migration.
+- **Armadilha conhecida:** perfis de desenvolvedor nascem **públicos** (D-06). Em testes, para ter um perfil privado, defina `is_public = false` explicitamente.
+- **Não** altere a regra de "perfil completo" da gamificação (D-70/D-81); mudá-la estornaria XP de quem já tem.
+- Interface em português do Brasil; código, arquivos e commits em inglês.
+- Antes de editar, explique o que entendeu e liste os arquivos (`CLAUDE.md`, diretriz 1).
+
+## 9. Prompt sugerido para o Claude de quem tem acesso
+> Leia `CLAUDE.md`, `AGENTS.md` e `docs/CHECKPOINT-skills-tags.md`. Confirme que a migration `20261209100000_profile_skills.sql` existe no repositório, rode `npx vitest run tests/db/profile-skills.db.test.ts` e me guie na seção 3 (aplicar a migration; eu rodo o script interativo). Depois escreva e rode os testes de RLS da seção 4, atualize a documentação da seção 5 e só então siga para o Passo 2 da spec `docs/specs/skills-tags.md`.
