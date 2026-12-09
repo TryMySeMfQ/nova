@@ -74,7 +74,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/projetos/[id]">["
         )}
       </div>
 
-      <dl className="grid gap-4 rounded-xl border border-border p-5 sm:grid-cols-3">
+      <dl className="grid gap-4 panel p-5 sm:grid-cols-3">
         <div className="grid gap-1">
           <dt className="text-sm text-muted-foreground">Remuneração</dt>
           <dd className="font-medium">{formatRange(project.remuneration_min_cents, project.remuneration_max_cents)}</dd>
@@ -146,7 +146,7 @@ async function ProposalArea({
 
   if (!viewer) {
     return (
-      <section aria-labelledby="propor" className="grid gap-3 rounded-xl border border-border p-5">
+      <section aria-labelledby="propor" className="grid gap-3 panel p-5">
         <h2 id="propor" className="text-lg font-medium">
           Quer participar?
         </h2>
@@ -165,7 +165,7 @@ async function ProposalArea({
 
   if (viewer.role !== "developer") {
     return (
-      <p className="rounded-xl border border-border p-5 text-muted-foreground">
+      <p className="panel p-5 text-muted-foreground">
         Contas de contratante não enviam propostas. Para participar de projetos, use uma conta de desenvolvedor.
       </p>
     );
@@ -177,7 +177,7 @@ async function ProposalArea({
 
   if (mine && ["pending", "shortlisted", "accepted", "rejected"].includes(mine.status)) {
     return (
-      <section aria-labelledby="minha-proposta" className="grid gap-3 rounded-xl border border-border p-5">
+      <section aria-labelledby="minha-proposta" className="grid gap-3 panel p-5">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id="minha-proposta" className="text-lg font-medium">
             Sua proposta
@@ -208,7 +208,7 @@ async function ProposalArea({
   }
 
   return (
-    <section aria-labelledby="propor" className="grid gap-4 rounded-xl border border-border p-5">
+    <section aria-labelledby="propor" className="grid gap-4 panel p-5">
       <h2 id="propor" className="text-lg font-medium">
         Enviar proposta
       </h2>
@@ -247,7 +247,7 @@ async function Comments({
 }) {
   if (!viewer) {
     return (
-      <section aria-labelledby="comentarios" className="grid gap-2 rounded-xl border border-border p-5">
+      <section aria-labelledby="comentarios" className="grid gap-2 panel p-5">
         <h2 id="comentarios" className="text-lg font-medium">
           Comentários
         </h2>
@@ -278,7 +278,7 @@ async function Comments({
       ) : (
         <ul className="grid gap-3">
           {comments.map((comment) => (
-            <li key={comment.id} className="grid gap-2 rounded-xl border border-border p-4">
+            <li key={comment.id} className="grid gap-2 panel p-4">
               <p className="text-sm text-muted-foreground">
                 {comment.author?.display_name ?? "Participante"} · {dateFormat.format(new Date(comment.created_at))}
               </p>

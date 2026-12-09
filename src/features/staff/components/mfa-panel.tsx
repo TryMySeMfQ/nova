@@ -37,7 +37,7 @@ export function MfaPanel({ verifiedFactorId, next }: MfaPanelProps) {
   return (
     <div className="grid gap-6">
       {enrollment?.qrCode ? (
-        <section aria-labelledby="qr-title" className="grid gap-3 rounded-xl border border-border p-5">
+        <section aria-labelledby="qr-title" className="grid gap-3 panel p-5">
           <h2 id="qr-title" className="text-lg font-medium">
             1. Adicione a Nova ao seu aplicativo autenticador
           </h2>

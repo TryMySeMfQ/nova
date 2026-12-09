@@ -20,7 +20,7 @@ export function ReviewForm({ action, id, who }: ReviewFormProps) {
   const commentError = state.fieldErrors?.comment?.[0];
 
   return (
-    <form action={formAction} className="grid gap-4 rounded-xl border border-border p-5" noValidate>
+    <form action={formAction} className="grid gap-4 panel p-5" noValidate>
       <FormMessage state={state} />
       <fieldset className="grid gap-2" aria-describedby={ratingError ? `${id}-rating-error` : undefined}>
         <legend className="text-sm font-medium">Sua nota para {who}</legend>

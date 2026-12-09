@@ -214,7 +214,7 @@ describe("updateProfileAction", () => {
     );
     expect(eqUpdate).toHaveBeenCalledWith("id", "user-1");
     const sent = update.mock.calls[0][0];
-    expect(Object.keys(sent).sort()).toEqual(["bio", "display_name", "is_public"]);
+    expect(Object.keys(sent).sort()).toEqual(["bio", "display_name", "github_url", "is_public"]);
   });
 
   it("forces client profiles to stay private even if the form says public", async () => {

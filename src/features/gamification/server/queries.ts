@@ -1,4 +1,5 @@
 import "server-only";
+import type { AvatarUnlocks } from "../avatar-options";
 import { createClient } from "@/lib/supabase/server";
 import type { ConditionKind } from "../constants";
 
@@ -118,4 +119,11 @@ export async function getUserDisplayName(userId: string): Promise<string | null>
   const supabase = await createClient();
   const { data } = await supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle();
   return data?.display_name ?? null;
+}
+
+/** What the signed-in developer has unlocked for the avatar. */
+export async function getAvatarUnlocks(): Promise<AvatarUnlocks> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_avatar_unlocks");
+  return error || !data ? { colors: [], frames: [] } : (data as AvatarUnlocks);
 }

@@ -265,7 +265,7 @@ export function ProjectAssistant() {
           {turns.map((turn, index) => (
             <li
               key={index}
-              className={`max-w-[90%] rounded-xl border border-border p-4 whitespace-pre-line ${
+              className={`max-w-[90%] panel p-4 whitespace-pre-line ${
                 turn.role === "user" ? "justify-self-end bg-card" : "justify-self-start"
               }`}
             >
@@ -317,7 +317,7 @@ export function ProjectAssistant() {
       </section>
 
       {result && (result.missing_information.length > 0 || result.recommendations.length > 0 || result.assumptions.length > 0) ? (
-        <section aria-labelledby="notas" className="grid gap-3 rounded-xl border border-border p-5">
+        <section aria-labelledby="notas" className="grid gap-3 panel p-5">
           <h2 id="notas" className="text-lg font-semibold">
             Notas do assistente <Badge variant="secondary">IA</Badge>
           </h2>

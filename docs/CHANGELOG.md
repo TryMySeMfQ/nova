@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-09 — Avatar do desenvolvedor ligado à gamificação
+- **Avatar:** iniciais em degradê. O desenvolvedor escolhe uma cor e uma moldura em "Meu perfil". Cores: Aurora e Mar livres; Brasa, Mata e Ouro vêm das medalhas "Contratado(a)", "Primeira entrega" e "Cinco estrelas". Molduras: Anel (nível 2), Duplo (3), Brilho (4) e Coroa (5). Aparece no perfil público e no menu da conta.
+- **Segurança:** a regra de desbloqueio fica no banco. Migration `20261209100000_avatar.sql`: colunas `avatar_color` e `avatar_frame` (sem permissão de escrita direta), `my_avatar_unlocks()` e `set_my_avatar()`. Uma moldura escolhida é pública, então revela que a pessoa chegou àquele nível; é uma escolha dela, como a das medalhas (D-67).
+- **Progresso:** mostra a próxima moldura a desbloquear.
+- **Menu da conta:** o círculo com o avatar substitui "Meu perfil" e "Sair" na barra. O item "Projetos" saiu do menu do contratante.
+- Testes: `tests/db/avatar.db.test.ts` (8) e `tests/unit/avatar-picker.test.tsx` (6).
+- Pendente: foto de perfil de verdade (exige Storage e migration).
+
+## 2026-12-08 — Novo visual da home, GitHub e projetos concluídos no perfil
+- **Home:** hero com cena Three.js (`src/components/home/nova-burst.tsx`): a Nova é uma estrela que explode e os pontos (desenvolvedores, projetos, equipes) se assentam em três órbitas nas cores da marca. `three` carregado sob demanda; `prefers-reduced-motion` mostra um quadro estático; sem WebGL, o fundo estático permanece. Seção "Do projeto à avaliação" (sequência real), conteúdo de "disponível" atualizado.
+- **Tipografia:** títulos em Bricolage Grotesque, corpo em Geist. Redução de movimento respeitada globalmente.
+- **Perfil do desenvolvedor:** campo GitHub (aceita `usuario`, `github.com/usuario` ou a URL; sempre salvo como `https://github.com/usuario`) e lista "Projetos concluídos na Nova" (título, mês e nota publicada).
+- **Migration `20261208100000_profile_links.sql`** (aplicada ao `nova-dev`): `profiles.github_url` com validação no banco e `developer_completed_projects(uuid)`, que só devolve título, data e nota de contratos concluídos de perfis públicos.
+- Dependência nova: `three` (+ `@types/three`). Testes: `tests/db/profile-links.db.test.ts` (7), mais casos em `identity-schemas`, `identity-forms` e `identity-actions`.
+- Fora desta entrega: redesenho das demais telas (herdam só a tipografia).
+
 ## 2026-12-07 — Groq como provedor de reserva do assistente
 - Decisão D-72. Novo `providers/openai-compatible.ts` (formato OpenAI de chat com tools) com o Groq como instância; `GROQ_API_KEY` e `GROQ_MODEL` (sem padrão); `AI_PROVIDERS` aceita `groq`. A Anthropic deixa de ser necessária (continua suportada).
 - Testes: 16 novos em `tests/unit/ai-groq.test.ts`, inclusive troca Gemini → Groq e Groq → Gemini no meio de uma execução com ferramenta.

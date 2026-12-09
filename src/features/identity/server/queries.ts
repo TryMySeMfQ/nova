@@ -9,10 +9,13 @@ export type Profile = {
   display_name: string;
   bio: string | null;
   is_public: boolean;
+  github_url: string | null;
+  avatar_color: string | null;
+  avatar_frame: string | null;
   created_at: string;
 };
 
-const PROFILE_COLUMNS = "id, role, display_name, bio, is_public, created_at";
+const PROFILE_COLUMNS = "id, role, display_name, bio, is_public, github_url, avatar_color, avatar_frame, created_at";
 
 /** The signed-in user's own profile. RLS also restricts this to the owner. */
 export async function getOwnProfile(userId: string): Promise<Profile | null> {
@@ -38,4 +41,22 @@ export async function getVisibleProfile(id: string): Promise<Profile | null> {
     .eq("id", id)
     .maybeSingle();
   return (data as Profile | null) ?? null;
+}
+
+export type CompletedProject = { project_id: string; title: string; completed_at: string; rating: number | null };
+
+/**
+ * Projects a public developer finished on Nova (title, date and the published rating only).
+ * The database function returns nothing for private profiles. A failure is not fatal: the profile
+ * simply shows no projects.
+ */
+export async function listCompletedProjects(developerId: string): Promise<CompletedProject[]> {
+  if (!profileIdSchema.safeParse(developerId).success) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("developer_completed_projects", { p_developer: developerId });
+  if (error) {
+    console.error("[perfil] could not list completed projects");
+    return [];
+  }
+  return (data ?? []) as CompletedProject[];
 }

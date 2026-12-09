@@ -61,7 +61,7 @@ async function Contract({ params }: { params: PageProps<"/contratacoes/[id]">["p
           <ContractStatusBadge status={contract.status} />
         </div>
 
-        <dl className="grid gap-4 rounded-xl border border-border p-5 sm:grid-cols-2">
+        <dl className="grid gap-4 panel p-5 sm:grid-cols-2">
           <div className="grid gap-1">
             <dt className="text-sm text-muted-foreground">Contratante</dt>
             <dd className="font-medium">{contract.client?.display_name ?? "Não informado"}</dd>
@@ -102,7 +102,7 @@ async function Contract({ params }: { params: PageProps<"/contratacoes/[id]">["p
           Este é o registro do que foi aceito em {dateFormat.format(new Date(terms.accepted_at))}. Ele não muda, mesmo que o
           projeto seja alterado depois.
         </p>
-        <dl className="grid gap-4 rounded-xl border border-border p-5 sm:grid-cols-2">
+        <dl className="grid gap-4 panel p-5 sm:grid-cols-2">
           <div className="grid gap-1">
             <dt className="text-sm text-muted-foreground">Remuneração</dt>
             <dd className="font-medium">{formatRange(terms.remuneration_min_cents, terms.remuneration_max_cents)}</dd>
@@ -158,7 +158,7 @@ async function Contract({ params }: { params: PageProps<"/contratacoes/[id]">["p
               />
             )}
           </div>
-          <details className="rounded-xl border border-border p-5">
+          <details className="panel p-5">
             <summary className="cursor-pointer font-medium">Cancelar contratação</summary>
             <div className="mt-4">
               <CancelContractForm action={cancelContractAction.bind(null, contract.id)} />

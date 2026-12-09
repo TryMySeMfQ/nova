@@ -54,6 +54,19 @@ export const resetPasswordSchema = z
     message: "As senhas não coincidem.",
   });
 
+const GITHUB_USER = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
+
+/**
+ * Accepts "user", "@user", "github.com/user" or "https://github.com/user" and returns the
+ * canonical address, or null when empty. Anything else (other hosts, repository paths) is refused.
+ */
+export function normalizeGithubUrl(input: string): string | null | undefined {
+  const value = input.trim().replace(/\/+$/, "");
+  if (value === "") return null;
+  const user = value.replace(/^(?:https:\/\/)?(?:www\.)?github\.com\//i, "").replace(/^@/, "");
+  return GITHUB_USER.test(user) ? `https://github.com/${user}` : undefined;
+}
+
 export const profileSchema = z.object({
   displayName,
   bio: z
@@ -62,6 +75,18 @@ export const profileSchema = z.object({
     .max(500, "A bio deve ter no máximo 500 caracteres.")
     .transform((value) => (value === "" ? null : value)),
   isPublic: z.boolean(),
+  githubUrl: z
+    .string()
+    .optional()
+    .default("")
+    .transform((value, ctx) => {
+      const normalized = normalizeGithubUrl(value);
+      if (normalized === undefined) {
+        ctx.addIssue({ code: "custom", message: "Use o endereço do seu perfil, como github.com/seu-usuario." });
+        return z.NEVER;
+      }
+      return normalized;
+    }),
 });
 
 export const profileIdSchema = z.uuid();

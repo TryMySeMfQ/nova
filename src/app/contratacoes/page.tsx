@@ -56,7 +56,7 @@ async function Contracts() {
             : contract.client?.display_name;
         const mineConfirmed = viewer.role === "client" ? contract.client_confirmed_at : contract.developer_confirmed_at;
         return (
-          <li key={contract.id} className="grid gap-2 rounded-xl border border-border p-5">
+          <li key={contract.id} className="grid gap-2 panel p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-medium">
                 <Link href={`/contratacoes/${contract.id}`} className="underline-offset-4 hover:underline">
