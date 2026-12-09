@@ -45,8 +45,9 @@ async function DeveloperProfile({
 }) {
   const { id } = await params;
   // RLS decides visibility: visitors only receive public developer profiles.
-  const [profile, viewer] = await Promise.all([getVisibleProfile(id), getViewer()]);
+  const profile = await getVisibleProfile(id);
   if (!profile || profile.role !== "developer") notFound();
+  const viewer = await getViewer();
   const [rating, reviews, badges, projects] = await Promise.all([
     getDeveloperRating(profile.id),
     listDeveloperReviews(profile.id),
