@@ -16,7 +16,7 @@ As tags são as habilidades do catálogo `skills`, escolhidas por cada desenvolv
 | 1b | **Aplicar a migration ao `nova-dev`** | **PENDENTE: precisa de login e senha do banco** (seção 3) |
 | 1c | **Testes de RLS remotos** | **PENDENTE: só dá para escrever e rodar depois de 1b** (seção 4) |
 | 2 | Seletor de tags no perfil e tags no perfil público | **Feito e testado localmente** (28 testes unitários; lint, typecheck e build passam). **Falta validar contra o banco real** (E2E e teste manual no navegador), que depende da migration aplicada (1b) |
-| 3 | Listagem `/desenvolvedores` com filtro (só logados) | Não iniciado |
+| 3 | Listagem `/desenvolvedores` com filtro (só logados) | **Feito e testado localmente** (24 testes unitários novos; lint, typecheck e build passam). **Falta validar contra o banco real** (seção 5c) |
 | 4 | Busca por tags e convite na tela da equipe | Não iniciado |
 | 5 | Testes E2E, `npm run check`, revisão final e documentação | Não iniciado |
 
@@ -73,6 +73,17 @@ Com a migration aplicada, rode `npm run dev` e confira no navegador (conta de de
 - Se a leitura das tags falhar, `/perfil` mostra um aviso **em vez do seletor** (de propósito: salvar a partir de uma seleção vazia apagaria as tags reais).
 Falta também o teste E2E com axe (Passo 5).
 
+## 5c. Validar o Passo 3 depois de aplicar a migration
+Com ao menos 3 contas de desenvolvedor (uma com perfil privado) e uma de contratante:
+- Sem login, `/desenvolvedores` redireciona para `/entrar` e, depois de entrar, volta para a mesma busca (D-78).
+- Logado, a lista mostra só perfis **públicos** de desenvolvedores, mais recentes primeiro; o perfil privado e o contratante nunca aparecem.
+- Marcar uma tag mostra só quem tem a tag; marcar duas mostra só quem tem **as duas** (D-77). A URL fica `?tag=react&tag=nodejs` e pode ser compartilhada.
+- Uma tag inexistente na URL (`?tag=xyz`) é ignorada com aviso; mais de 5 tags usa as 5 primeiras com aviso; `?page=999` volta para a página 1.
+- Estado vazio ("Ninguém tem todas essas habilidades") e botão "Limpar filtros".
+- Se a função `search_developers` não existir (migration não aplicada), a página mostra um aviso de erro, nunca uma lista vazia.
+- Menu: "Desenvolvedores" aparece só para quem está logado.
+Falta também o E2E com axe (Passo 5), que cobre teclado e leitor de tela.
+
 ## 6. O que dá para fazer sem acesso ao banco
 Os Passos 2 a 4 (telas) podem ser desenvolvidos e testados localmente (testes unitários, de componentes e de banco com PGlite) sem a migration aplicada. O que **não** dá para validar sem ela:
 - o E2E (Playwright) e o `npm run test:rls`, que rodam contra o banco remoto;
@@ -84,6 +95,7 @@ Por isso: **não declare os Passos 2 a 5 concluídos antes de aplicar a migratio
 - Branch com o trabalho: `feat/skills-tags` (já enviada ao GitHub).
 - Passo 1 (banco): `supabase/migrations/20261209100000_profile_skills.sql`, `tests/db/profile-skills.db.test.ts`, spec, ADR e decisões.
 - Passo 2 (perfil): `src/features/skills/` (`constants.ts`, `schemas.ts`, `actions.ts`, `server/queries.ts`, `components/skill-picker.tsx`, `components/skill-tags.tsx`); editados `src/app/perfil/page.tsx`, `src/app/desenvolvedores/[id]/page.tsx` e `src/features/projects/errors.ts`; testes `tests/unit/skills-*.test.*`.
+- Passo 3 (listagem): `src/app/desenvolvedores/page.tsx` (novo); `src/features/skills/filter.ts`, `server/search.ts`, `components/developer-card.tsx`, `components/developer-filter.tsx` (novos); link no menu em `src/components/layout/auth-nav.tsx`; testes `tests/unit/skills-filter.test.ts`, `skills-search.test.ts`, `skills-directory-ui.test.tsx`.
 - Documentos editados: `docs/product/DECISIONS.md`, `docs/architecture/DATABASE.md`, `docs/requirements/BUSINESS-RULES.md`, `docs/CHANGELOG.md`.
 
 ## 8. Regras e riscos para quem continua

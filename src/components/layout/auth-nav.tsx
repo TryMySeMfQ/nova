@@ -38,6 +38,9 @@ export async function AuthNav() {
       <Button asChild variant="ghost" size="sm">
         <Link href="/projetos">Projetos</Link>
       </Button>
+      <Button asChild variant="ghost" size="sm">
+        <Link href="/desenvolvedores">Desenvolvedores</Link>
+      </Button>
       {viewer.role === "developer" ? (
         <Button asChild variant="ghost" size="sm">
           <Link href="/minhas-propostas">Minhas propostas</Link>
