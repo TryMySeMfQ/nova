@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { Skeleton } from "@/components/ui/skeleton";
+import { profileIdSchema } from "@/features/identity/schemas";
 import { getVisibleProfile } from "@/features/identity/server/queries";
 import { getViewer } from "@/features/identity/server/viewer";
 import { PublicBadges } from "@/features/gamification/components/public-badges";
@@ -44,6 +45,9 @@ async function DeveloperProfile({
   params: PageProps<"/desenvolvedores/[id]">["params"];
 }) {
   const { id } = await params;
+  // A malformed id can never be a profile: answer "not found" before touching the session
+  // or the database.
+  if (!profileIdSchema.safeParse(id).success) notFound();
   // RLS decides visibility: visitors only receive public developer profiles.
   const [profile, viewer] = await Promise.all([getVisibleProfile(id), getViewer()]);
   if (!profile || profile.role !== "developer") notFound();

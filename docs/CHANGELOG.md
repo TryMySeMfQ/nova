@@ -3,7 +3,7 @@
 ## 2026-12-09 — Tags de habilidades: roteiro E2E (Passo 5, parcial)
 - Novo `tests/e2e/skills-tags-flow.spec.ts` (7 testes, só desktop, com axe WCAG): tags no perfil e no perfil público; limite de 15; contratante sem a seção; listagem só para logados; filtro por todas as tags (perfil privado e tag desconhecida); busca e convite pela liderança com aceite; membro comum e contratante sem a busca. Pulado sem Supabase ou sem a migration `20261209100000_profile_skills.sql`.
 - **Nunca foi executado contra o banco real** (a migration não está aplicada). Passa por lint, typecheck e `playwright --list`; sem Supabase os 7 são pulados sem erro.
-- Achado: `public-site.spec.ts` › "a malformed developer id shows the not-found page" falha **sem** `.env.local`, também com a página original da `main` (a página chama `getViewer()` antes de validar o id). Não é das tags e não foi alterado.
+- Achado e corrigido: `public-site.spec.ts` › "a malformed developer id shows the not-found page" falhava **sem** `.env.local`, também com a página original da `main` (a página chamava `getViewer()` antes de validar o id). Agora `/desenvolvedores/[id]` valida o id antes de tocar na sessão ou no banco. E2E completo sem Supabase: 33 passando, 75 pulados, 0 falhas.
 - Pendente: executar o E2E, ajustar o que a primeira execução revelar e fazer a revisão final.
 
 ## 2026-12-09 — Tags de habilidades: busca e convite na equipe (Passo 4)
