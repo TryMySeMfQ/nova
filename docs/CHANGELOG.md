@@ -1,5 +1,42 @@
 # Changelog
 
+## 2026-12-09 — Tags de habilidades: roteiro E2E (Passo 5, parcial)
+- Novo `tests/e2e/skills-tags-flow.spec.ts` (7 testes, só desktop, com axe WCAG): tags no perfil e no perfil público; limite de 15; contratante sem a seção; listagem só para logados; filtro por todas as tags (perfil privado e tag desconhecida); busca e convite pela liderança com aceite; membro comum e contratante sem a busca. Pulado sem Supabase ou sem a migration `20261209100000_profile_skills.sql`.
+- **Nunca foi executado contra o banco real** (a migration não está aplicada). Passa por lint, typecheck e `playwright --list`; sem Supabase os 7 são pulados sem erro.
+- Achado e corrigido: `public-site.spec.ts` › "a malformed developer id shows the not-found page" falhava **sem** `.env.local`, também com a página original da `main` (a página chamava `getViewer()` antes de validar o id). Agora `/desenvolvedores/[id]` valida o id antes de tocar na sessão ou no banco. E2E completo sem Supabase: 33 passando, 75 pulados, 0 falhas.
+- Pendente: executar o E2E, ajustar o que a primeira execução revelar e fazer a revisão final.
+
+## 2026-12-09 — Tags de habilidades: busca e convite na equipe (Passo 4)
+- Em `/equipes/[id]`, só para a liderança (D-79): seção "Buscar por habilidade" com o mesmo filtro da listagem (todas as tags, até 5, 24 por página, `#buscar`). Sem tag não há busca. Cada resultado mostra "Convidar para a equipe" ou o estado ("Convite pendente.", "Já é integrante da equipe."); com 10 entre integrantes e convites pendentes não há botões. O convite por e-mail continua.
+- Nova ação `inviteToTeamByProfileAction`. A migration (ainda não aplicada, por isso editada no próprio arquivo) passou a retornar `boolean` em `invite_to_team_by_profile`: `true` com convite pendente, `false` quando o alvo não é elegível (sem dizer o motivo, D-45), para a tela nunca afirmar "convite enviado" sem ter enviado.
+- Novos `features/teams/components/team-candidates.tsx` e `searchDevelopersForTeam`; `DeveloperFilter` e `DeveloperCard` ganharam `action`/`clearHref` e `footer`. Sem dependência nova.
+- Testes: 22 novos (ação, busca de equipe, URLs e o componente de candidatos); os de banco cobrem o retorno booleano. Suíte: 624 passando; lint, typecheck e build passam.
+- Pendente: validar contra o banco real depois de aplicar a migration.
+
+## 2026-12-09 — Tags de habilidades: listagem de desenvolvedores (Passo 3)
+- Nova página `/desenvolvedores` (só usuários logados, D-78; depois de entrar a pessoa volta à mesma busca): lista paginada (24 por página) de perfis públicos, mais recentes primeiro (D-80), com filtro por tags que exige **todas** (D-77). O filtro é um formulário GET (`?tag=react&tag=nodejs`), compartilhável; categorias em `<details>`, abertas quando têm tag selecionada. Tags inexistentes na URL são ignoradas com aviso, mais de 5 usam as 5 primeiras com aviso, página fora do intervalo volta à primeira, e falha da busca mostra erro em vez de lista vazia.
+- Novos `features/skills/filter.ts`, `server/search.ts` (chama `search_developers`), `components/developer-card.tsx` e `developer-filter.tsx`. Link "Desenvolvedores" no menu para quem está logado. Página com `noindex`. Sem dependência nova.
+- Testes: 24 novos (`skills-filter`, `skills-search`, `skills-directory-ui`). Suíte: 602 passando; lint, typecheck e build passam.
+- Pendente: validar contra o banco real depois de aplicar a migration.
+
+## 2026-12-09 — Tags de habilidades: perfil (Passo 2)
+- Novo `src/features/skills/`: seletor de tags em `/perfil` (só desenvolvedor; agrupado por categoria, busca sem distinção de acento, contador e limite de 15), ação `setProfileSkillsAction` (identidade da sessão, validação Zod, função `set_profile_skills`) e lista de tags no perfil público `/desenvolvedores/[id]`. Mensagens de erro do banco para `too_many_skills` e `invalid_skills` em `projects/errors.ts`. Sem dependência nova.
+- Segurança de edição: se as tags atuais não puderem ser lidas, `/perfil` mostra um aviso em vez do seletor, para que salvar a partir de uma seleção vazia não apague as tags reais.
+- Testes: 28 novos (`tests/unit/skills-schemas.test.ts`, `skills-actions.test.ts`, `skills-ui.test.tsx`). Suíte: 578 passando; lint, typecheck e build passam.
+- Pendente: validar contra o banco real (E2E e teste manual) depois de aplicar a migration.
+
+## 2026-12-09 — Tags de habilidades: banco (Passo 1)
+- Decisões D-76 a D-82 (limite de 15 tags, filtro E, listagem só para logados, busca só pela liderança, mais recentes primeiro, D-70 inalterada, catálogo por migration).
+- Migration `20261209100000_profile_skills.sql` (**não aplicada ao banco remoto**): tabela `profile_skills` com RLS (leitura segue a privacidade do perfil, sem escrita pela API) e funções `set_profile_skills`, `search_developers`, `search_developers_for_team` e `invite_to_team_by_profile`.
+- Testes: 31 novos em `tests/db/profile-skills.db.test.ts` (limite, duplicatas, privacidade, filtro E, paginação, busca e convite da liderança, cascatas). Suíte completa: 550 testes passando. Um teste achou um erro real na migration (`require_role` dentro de função `SECURITY INVOKER`), corrigido antes de entregar.
+- Pendente: aplicar a migration ao `nova-dev`, testes de RLS remotos, telas (Passos 2 a 4).
+
+## 2026-12-09 — Planejamento das tags de habilidades (só documentação)
+- Decisões D-73 a D-75: tags são as habilidades do catálogo `skills`, sem tags livres e sem nível de proficiência; escopo inicial é perfil, filtro e montagem de equipe (tags em projetos ficam para depois).
+- Novos `docs/specs/skills-tags.md` (rascunho, com pontos a aprovar na seção 8) e `docs/adr/0008-profile-skills.md` (proposto). Atualizados `DECISIONS.md`, `DATABASE.md` e `BUSINESS-RULES.md`.
+- Achados no levantamento: não existe tela de listagem de desenvolvedores (só `/desenvolvedores/[id]`), e convites já são gravados por `invitee_id`, o que permite convidar a partir da busca.
+- **Nenhum código nem migration criado.** Implementação depende da aprovação da spec.
+
 ## 2026-12-07 — Groq como provedor de reserva do assistente
 - Decisão D-72. Novo `providers/openai-compatible.ts` (formato OpenAI de chat com tools) com o Groq como instância; `GROQ_API_KEY` e `GROQ_MODEL` (sem padrão); `AI_PROVIDERS` aceita `groq`. A Anthropic deixa de ser necessária (continua suportada).
 - Testes: 16 novos em `tests/unit/ai-groq.test.ts`, inclusive troca Gemini → Groq e Groq → Gemini no meio de uma execução com ferramenta.

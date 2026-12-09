@@ -86,6 +86,16 @@ Data de aprovação de todas as decisões abaixo: **2026-11-26**.
 | D-70 | "Perfil completo" = bio com 20 ou mais caracteres **e** perfil público ativado, porque o perfil ainda não tem habilidades por pessoa (a seção 12 previa 3 habilidades; ajuste forçado por fato do esquema). Quando existirem habilidades no perfil, a regra pode ser ampliada por nova decisão. | 2026-12-07 | specs/gamification, ADR 0007 |
 | D-71 | O assistente de IA aceita mais de um provedor, em ordem de preferência (`AI_PROVIDERS`, padrão `anthropic`; hoje Anthropic e Google Gemini). Se um falhar por cota, limite, credencial, modelo inexistente ou indisponibilidade, o próximo responde à mesma requisição; o provedor que falhou descansa por 30 s a 5 min. Erros do nosso próprio pedido e o prazo estourado não são repetidos. Gemini via `fetch`, sem nova dependência; sem modelo padrão (configurado em `GEMINI_MODEL`). | 2026-12-07 | specs/ai-assistant, ADR 0006 |
 | D-72 | O Groq passa a ser um provedor do assistente (`groq` em `AI_PROVIDERS`), por um adaptador para o formato OpenAI de chat com tools (reutilizável por outros provedores compatíveis). Sem modelo padrão (`GROQ_MODEL`, que precisa aceitar tools). A Anthropic continua suportada, mas deixa de ser necessária: a configuração recomendada sem custo é `gemini,groq`. | 2026-12-07 | specs/ai-assistant, ADR 0006 |
+| D-73 | Tags de habilidades: as tags são as habilidades do catálogo `skills` (D-64), curado só pela equipe da Nova. Não há tags livres criadas por usuários. Só contas `developer` têm tags. | 2026-12-09 | specs/skills-tags, ADR 0008 |
+| D-74 | As tags não têm nível de proficiência: indicam apenas que a pessoa trabalha com a tecnologia. A Nova não verifica competências. | 2026-12-09 | specs/skills-tags, ADR 0008 |
+| D-75 | Escopo da primeira entrega de tags: tags no perfil, filtro de desenvolvedores e busca por tags para convidar à equipe. Tags em projetos e sugestão automática ficam para depois; a D-34 continua valendo. A D-70 não é alterada por esta decisão. | 2026-12-09 | specs/skills-tags, ADR 0008 |
+| D-76 | Cada perfil de desenvolvedor pode ter no máximo 15 tags. | 2026-12-09 | specs/skills-tags, ADR 0008 |
+| D-77 | Filtro com várias tags exige **todas** as tags escolhidas (E). | 2026-12-09 | specs/skills-tags |
+| D-78 | A listagem `/desenvolvedores` é visível só para usuários logados; o perfil individual público segue como está (D-06). | 2026-12-09 | specs/skills-tags |
+| D-79 | A busca por tags para montar equipe é usada só pela liderança da equipe, dentro da tela da equipe. | 2026-12-09 | specs/skills-tags |
+| D-80 | Ordem dos resultados: entrada mais recente na plataforma primeiro; sem ranking por XP (D-66). | 2026-12-09 | specs/skills-tags |
+| D-81 | A regra de "perfil completo" (D-70) **não muda** com as tags; ampliá-la exige decisão própria e regra de transição para não estornar XP. | 2026-12-09 | specs/skills-tags, ADR 0007, ADR 0008 |
+| D-82 | Novas habilidades entram no catálogo por migration; administração do catálogo por tela fica para depois. | 2026-12-09 | specs/skills-tags |
 
 ## Decisões de faseamento (F-01 a F-10)
 

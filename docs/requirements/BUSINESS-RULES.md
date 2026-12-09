@@ -29,6 +29,7 @@ Convenções deste documento:
 ## Perfis
 - Perfis de desenvolvedores são públicos por padrão, com controles de privacidade (D-06).
 - Quais controles existem e a visibilidade de perfis de `client`: Q6.
+- **Tags de habilidades** (D-73 a D-75, especificação em `docs/specs/skills-tags.md`, ainda não implementadas): o desenvolvedor escolhe tags entre as habilidades do catálogo da Nova; sem tags livres e sem nível de proficiência; tags são informadas pela pessoa e não verificadas; seguem a privacidade do perfil (D-06). Servem para filtrar desenvolvedores e para a liderança de uma equipe encontrar quem tem determinada tecnologia. Limite por perfil e demais detalhes aguardam aprovação (seção 8 da spec).
 
 ## Projetos
 - Um projeto aceita contratação **individual** ou **de equipe**, conforme a modalidade publicada (D-04).

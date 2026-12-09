@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell } from "@/components/layout/page-shell";
 import { Skeleton } from "@/components/ui/skeleton";
+import { profileIdSchema } from "@/features/identity/schemas";
 import { getVisibleProfile } from "@/features/identity/server/queries";
 import { getViewer } from "@/features/identity/server/viewer";
 import { PublicBadges } from "@/features/gamification/components/public-badges";
@@ -11,6 +12,8 @@ import { createReportAction } from "@/features/reports/actions";
 import { ReportButton } from "@/features/reports/components/report-forms";
 import { DeveloperReviews } from "@/features/reviews/components/developer-reviews";
 import { getDeveloperRating, listDeveloperReviews } from "@/features/reviews/server/queries";
+import { SkillTags } from "@/features/skills/components/skill-tags";
+import { listProfileSkills } from "@/features/skills/server/queries";
 
 // Not indexed while the public-profile policy is provisional (Q6).
 export const metadata: Metadata = {
@@ -42,13 +45,17 @@ async function DeveloperProfile({
   params: PageProps<"/desenvolvedores/[id]">["params"];
 }) {
   const { id } = await params;
+  // A malformed id can never be a profile: answer "not found" before touching the session
+  // or the database.
+  if (!profileIdSchema.safeParse(id).success) notFound();
   // RLS decides visibility: visitors only receive public developer profiles.
   const [profile, viewer] = await Promise.all([getVisibleProfile(id), getViewer()]);
   if (!profile || profile.role !== "developer") notFound();
-  const [rating, reviews, badges] = await Promise.all([
+  const [rating, reviews, badges, skills] = await Promise.all([
     getDeveloperRating(profile.id),
     listDeveloperReviews(profile.id),
     listPublicBadges(profile.id),
+    listProfileSkills(profile.id),
   ]);
 
   const since = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(
@@ -67,6 +74,7 @@ async function DeveloperProfile({
           <p className="text-muted-foreground">Este perfil ainda não tem uma bio.</p>
         )}
       </section>
+      <SkillTags skills={skills ?? []} />
       <PublicBadges badges={badges} />
       <DeveloperReviews rating={rating} reviews={reviews} />
       {viewer && viewer.id !== profile.id ? (
