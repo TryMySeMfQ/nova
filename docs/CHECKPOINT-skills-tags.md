@@ -18,7 +18,7 @@ As tags são as habilidades do catálogo `skills`, escolhidas por cada desenvolv
 | 2 | Seletor de tags no perfil e tags no perfil público | **Feito e testado localmente** (28 testes unitários; lint, typecheck e build passam). **Falta validar contra o banco real** (E2E e teste manual no navegador), que depende da migration aplicada (1b) |
 | 3 | Listagem `/desenvolvedores` com filtro (só logados) | **Feito e testado localmente** (24 testes unitários novos; lint, typecheck e build passam). **Falta validar contra o banco real** (seção 5c) |
 | 4 | Busca por tags e convite na tela da equipe | **Feito e testado localmente** (22 testes unitários novos; lint, typecheck e build passam). A migration mudou: `invite_to_team_by_profile` agora retorna boolean (ainda não aplicada, então foi editada no próprio arquivo). **Falta validar contra o banco real** (seção 5d) |
-| 5 | Testes E2E, `npm run check`, revisão final e documentação | Não iniciado |
+| 5 | Testes E2E, `npm run check`, revisão final e documentação | **E2E escritos, NUNCA executados** (`tests/e2e/skills-tags-flow.spec.ts`, 7 testes). Sem Supabase eles são pulados; passam por lint, typecheck e `--list`. Falta executar contra o banco real (seção 5e), corrigir o que a primeira execução revelar e fazer a revisão final |
 
 ## 3. Tarefa pendente 1: aplicar a migration (precisa de acesso ao Supabase)
 
@@ -94,6 +94,15 @@ Com uma equipe (líder + um integrante), pelo menos 3 desenvolvedores com tags (
 - Se `search_developers_for_team` não existir (migration não aplicada), a tela mostra aviso de erro, nunca lista vazia.
 Falta também o E2E com axe (Passo 5).
 
+## 5e. Rodar o E2E (depois de aplicar a migration)
+`tests/e2e/skills-tags-flow.spec.ts` cobre, em desktop e contra o banco real: escolher tags no perfil e vê-las no perfil público (com axe); bloqueio da 16ª tag; contratante sem a seção; listagem só para logados; filtro "todas as tags" escondendo perfil privado, tag desconhecida e página fora do intervalo; busca e convite pela liderança; aceite do convite; e membro comum e contratante sem a busca.
+```powershell
+npx playwright test tests/e2e/skills-tags-flow.spec.ts --project=chromium
+```
+Precisa de `.env.local` com as chaves do Supabase. **Este arquivo foi escrito sem nunca ter sido executado**: é provável que a primeira execução revele seletores a ajustar (por exemplo, nomes acessíveis dos checkboxes ou a abertura das categorias `<details>`). Quando isso acontecer, corrija o teste **ou** o código conforme o caso, sem enfraquecer as verificações de privacidade (perfil privado nunca aparece, só a liderança busca, 16ª tag bloqueada).
+
+**Falha que já existia e não é das tags:** `tests/e2e/public-site.spec.ts` › "a malformed developer id shows the not-found page" falha quando **não há** `.env.local` (a página do perfil chama `getViewer()` antes de validar o id, e isso lança erro sem as variáveis do Supabase). Confirmado rodando o teste com a página original da `main`. Com o Supabase configurado ele não deve falhar. Se o CI não tem as variáveis, o job de E2E do CI provavelmente já falhava; vale verificar e, se quiserem, corrigir validando o id antes de chamar `getViewer()`.
+
 ## 6. O que dá para fazer sem acesso ao banco
 Os Passos 2 a 4 (telas) podem ser desenvolvidos e testados localmente (testes unitários, de componentes e de banco com PGlite) sem a migration aplicada. O que **não** dá para validar sem ela:
 - o E2E (Playwright) e o `npm run test:rls`, que rodam contra o banco remoto;
@@ -107,6 +116,7 @@ Por isso: **não declare os Passos 2 a 5 concluídos antes de aplicar a migratio
 - Passo 2 (perfil): `src/features/skills/` (`constants.ts`, `schemas.ts`, `actions.ts`, `server/queries.ts`, `components/skill-picker.tsx`, `components/skill-tags.tsx`); editados `src/app/perfil/page.tsx`, `src/app/desenvolvedores/[id]/page.tsx` e `src/features/projects/errors.ts`; testes `tests/unit/skills-*.test.*`.
 - Passo 3 (listagem): `src/app/desenvolvedores/page.tsx` (novo); `src/features/skills/filter.ts`, `server/search.ts`, `components/developer-card.tsx`, `components/developer-filter.tsx` (novos); link no menu em `src/components/layout/auth-nav.tsx`; testes `tests/unit/skills-filter.test.ts`, `skills-search.test.ts`, `skills-directory-ui.test.tsx`.
 - Passo 4 (equipe): `src/features/teams/components/team-candidates.tsx` (novo); editados `src/features/teams/actions.ts` (`inviteToTeamByProfileAction`), `src/app/equipes/[id]/page.tsx`, `src/features/skills/filter.ts` (`searchHref`), `server/search.ts` (`searchDevelopersForTeam`), `components/developer-filter.tsx` e `developer-card.tsx`; testes `tests/unit/teams-invite-by-profile.test.ts`, `team-candidates.test.tsx` e ampliados `skills-filter`/`skills-search`.
+- Passo 5 (E2E): `tests/e2e/skills-tags-flow.spec.ts` (novo, nunca executado).
 - Documentos editados: `docs/product/DECISIONS.md`, `docs/architecture/DATABASE.md`, `docs/requirements/BUSINESS-RULES.md`, `docs/CHANGELOG.md`.
 
 ## 8. Regras e riscos para quem continua

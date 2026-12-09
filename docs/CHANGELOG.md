@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-09 — Tags de habilidades: roteiro E2E (Passo 5, parcial)
+- Novo `tests/e2e/skills-tags-flow.spec.ts` (7 testes, só desktop, com axe WCAG): tags no perfil e no perfil público; limite de 15; contratante sem a seção; listagem só para logados; filtro por todas as tags (perfil privado e tag desconhecida); busca e convite pela liderança com aceite; membro comum e contratante sem a busca. Pulado sem Supabase ou sem a migration `20261209100000_profile_skills.sql`.
+- **Nunca foi executado contra o banco real** (a migration não está aplicada). Passa por lint, typecheck e `playwright --list`; sem Supabase os 7 são pulados sem erro.
+- Achado: `public-site.spec.ts` › "a malformed developer id shows the not-found page" falha **sem** `.env.local`, também com a página original da `main` (a página chama `getViewer()` antes de validar o id). Não é das tags e não foi alterado.
+- Pendente: executar o E2E, ajustar o que a primeira execução revelar e fazer a revisão final.
+
 ## 2026-12-09 — Tags de habilidades: busca e convite na equipe (Passo 4)
 - Em `/equipes/[id]`, só para a liderança (D-79): seção "Buscar por habilidade" com o mesmo filtro da listagem (todas as tags, até 5, 24 por página, `#buscar`). Sem tag não há busca. Cada resultado mostra "Convidar para a equipe" ou o estado ("Convite pendente.", "Já é integrante da equipe."); com 10 entre integrantes e convites pendentes não há botões. O convite por e-mail continua.
 - Nova ação `inviteToTeamByProfileAction`. A migration (ainda não aplicada, por isso editada no próprio arquivo) passou a retornar `boolean` em `invite_to_team_by_profile`: `true` com convite pendente, `false` quando o alvo não é elegível (sem dizer o motivo, D-45), para a tela nunca afirmar "convite enviado" sem ter enviado.
