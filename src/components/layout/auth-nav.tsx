@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { AccountMenu } from "./account-menu";
+import { MobileNav } from "./mobile-nav";
+import { getNavItems } from "./nav-config";
 import { signOutAction } from "@/features/identity/actions";
 import { getViewer, type Viewer } from "@/features/identity/server/viewer";
 import { EnvValidationError } from "@/lib/env/schema";
@@ -36,45 +38,7 @@ export async function AuthNav() {
 
   return (
     <>
-      {/* The public list is where developers find work; clients manage their own projects instead. */}
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/desenvolvedores">Desenvolvedores</Link>
-      </Button>
-      {viewer.role === "developer" ? (
-        <>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/projetos">Projetos</Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/minhas-propostas">Minhas propostas</Link>
-          </Button>
-        </>
-      ) : (
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/meus-projetos">Meus projetos</Link>
-        </Button>
-      )}
-      {viewer.role === "developer" ? (
-        <>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/equipes">Equipes</Link>
-          </Button>
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/progresso">Progresso</Link>
-          </Button>
-        </>
-      ) : null}
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/contratacoes">Contratações</Link>
-      </Button>
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/conversas">Conversas</Link>
-      </Button>
-      {viewer.staffRole ? (
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/moderacao">Moderação</Link>
-        </Button>
-      ) : null}
+      <MobileNav items={getNavItems(viewer.role, viewer.staffRole)} />
       <AccountMenu name={viewer.displayName} color={viewer.avatarColor} frame={viewer.avatarFrame} email={viewer.email} signOut={signOutAction} />
     </>
   );

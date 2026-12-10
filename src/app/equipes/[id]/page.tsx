@@ -20,7 +20,7 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "sh
 
 export default function TeamPage({ params, searchParams }: PageProps<"/equipes/[id]">) {
   return (
-    <PageShell title="Equipe" width="wide">
+    <PageShell breadcrumbs={[{ label: "Equipes", href: "/equipes" }, { label: "Equipe" }]} title="Equipe" width="wide">
       <Suspense fallback={<FormSkeleton fields={3} />}>
         <Team params={params} searchParams={searchParams} />
       </Suspense>

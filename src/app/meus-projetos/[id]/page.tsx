@@ -26,7 +26,7 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "sh
 
 export default function OwnProjectPage({ params }: PageProps<"/meus-projetos/[id]">) {
   return (
-    <PageShell title="Meu projeto" width="wide">
+    <PageShell breadcrumbs={[{ label: "Meus projetos", href: "/meus-projetos" }, { label: "Meu projeto" }]} title="Meu projeto" width="wide">
       <Suspense fallback={<FormSkeleton fields={3} />}>
         <OwnProject params={params} />
       </Suspense>

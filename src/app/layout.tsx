@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import "./globals.css";
@@ -39,7 +41,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Pular para o conteúdo
         </a>
         <SiteHeader />
-        {children}
+        <div className="flex flex-1">
+          <Suspense fallback={null}>
+            <AppSidebar />
+          </Suspense>
+          <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+        </div>
         <SiteFooter />
       </body>
     </html>

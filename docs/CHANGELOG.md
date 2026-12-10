@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10 — Fase 1 da spec das áreas: navegação por papel e breadcrumbs
+- Decisões D-83 a D-95 aprovadas (`docs/specs/novadev-areas.md`, `DECISIONS.md`); as 11 decisões antigas afetadas estão marcadas como "substituída em parte". **Financeiro e pagamentos adiados** (D-95): só exemplo rotulado no futuro, nada implementado.
+- Navegação: lista única por papel em `components/layout/nav-config.ts` (só rotas existentes); menu lateral em telas grandes (`app-sidebar.tsx`, só logados, em `<Suspense>`), menu em tela pequena (`mobile-nav.tsx`) e `breadcrumbs.tsx`, usado em contratação, equipe, meu projeto (e edição) e conversa via `PageShell`. O cabeçalho deixa de duplicar os links do usuário logado. Sem dependência nova.
+- Correção de diagnóstico: as páginas dinâmicas já tinham estado de carregamento (`Suspense` com skeleton); não foram criados `loading.tsx`.
+- Fora desta entrega: sino de notificações (sem tela), busca global (sem índice), itens de menu da spec sem página (Workspace, Financeiro, Comunidade).
+- Testes: `tests/unit/nav-config.test.tsx` (5). Suíte: 659 passando; lint, typecheck e build passam. E2E chromium: 48 passando; 1 falha de timeout na primeira execução (`contracting-flow`) que passou 6/6 ao reexecutar sozinha. Mobile não executado.
+
 ## 2026-12-10 — Merge do main (tags de habilidades) na branch de gamificação
 - Conflitos resolvidos em `desenvolvedores/[id]/page.tsx` (projetos concluídos + tags) e `auth-nav.tsx` (link "Desenvolvedores" mantido; "Projetos" só para desenvolvedor).
 - Migration das tags renomeada para `20261210100000_profile_skills.sql`: o timestamp `20261209100000` colidia com `avatar.sql`. Aplicada ao `nova-dev` pelo SQL Editor (fora do histórico do CLI: rode `supabase migration repair --status applied 20261210100000` antes do próximo `db push`).
