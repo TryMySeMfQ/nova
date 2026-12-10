@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-11 — Convite de empresa a programador ou equipe para um projeto (spec 3.6/3.7, D-87)
+- Migration `20261215100000_project_invitations.sql` (**não aplicada**): tabela `project_invitations` (leitura só da empresa dona; sem escrita pela API) e funções `invite_to_project` (só empresa dona de projeto **publicado**; alvo precisa estar público agora; um convite pendente por projeto e alvo; máx. 20 pendentes por projeto; convite de equipe vai à liderança), `cancel_project_invitation`, `respond_to_project_invitation` (só o convidado ou a liderança da equipe), `list_my_project_invitations` e `list_project_invitations`.
+- **Convite não é proposta nem contrato** e não envolve pagamento (D-95): aceitar só avisa a empresa; quem aceitou segue pelo fluxo normal de proposta.
+- App: "Convidar para projeto" nos cartões de `/desenvolvedores` e `/equipes/explorar`; página `/convites` (programador/liderança aceita ou recusa); seção "Convites enviados" em `/meus-projetos/[id]` com cancelamento; item "Convites" no menu do programador; notificações de convite, aceite e recusa.
+- Testes: `project-invitations.db.test.ts` (15), `project-invitations.test.tsx` (9); suíte vitest, lint, typecheck e build passam. E2E `project-invitations-flow.spec.ts` (5, com axe) escrito, **ainda não executado**.
+
 ## 2026-12-11 — Marketplace: filtros, equipes públicas e favoritos (spec 3.6/3.7, D-87)
 - Migration `20261214100000_marketplace_search.sql` (aplicada ao `nova-dev` pelo SQL Editor): `search_developers_filtered` (tags com TODAS + disponibilidade, nível, modalidade, localização; só perfis públicos; só logados), `search_public_teams` (só equipes que publicaram, D-86; sem `leader_id`), tabela `favorites` (leitura só do dono; escrita só por `set_favorite`, só empresas, só alvo público agora, máx. 200) e `list_my_favorites` (some quem ficou privado). Sem ranking por XP; mais recentes primeiro. `%` e `_` na localização são literais.
 - App: filtros em `/desenvolvedores` (cartão mostra título, disponibilidade, nível, modalidade, local); nova `/equipes/explorar`; nova `/favoritos` (empresas); menu da empresa ganha Equipes e Favoritos. Valores de filtro fora da lista são ignorados na URL.
