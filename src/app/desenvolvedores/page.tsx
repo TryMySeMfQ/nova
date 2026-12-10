@@ -85,7 +85,7 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
   if (!result) {
     return (
       <div className="grid gap-6">
-        <DeveloperFilter catalog={catalog} selected={slugs} extra={extra} filtered={hasProfileFilters(filters)} />
+        <DeveloperFilter catalog={catalog} selected={slugs} collapsible extra={extra} filtered={hasProfileFilters(filters)} />
         <Alert variant="destructive" role="alert">
           <AlertDescription>Não foi possível buscar desenvolvedores agora. Tente novamente em instantes.</AlertDescription>
         </Alert>
@@ -103,7 +103,7 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="grid gap-6">
-      <DeveloperFilter catalog={catalog} selected={slugs} extra={extra} filtered={hasProfileFilters(filters)} />
+      <DeveloperFilter catalog={catalog} selected={slugs} collapsible extra={extra} filtered={hasProfileFilters(filters)} />
 
       {unknown > 0 ? (
         <p role="status" className="text-sm text-muted-foreground">

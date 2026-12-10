@@ -18,6 +18,10 @@ type DeveloperFilterProps = {
   extra?: ReactNode;
   /** True when something besides tags is filtered, so "Limpar filtros" shows. */
   filtered?: boolean;
+  /** Folds the whole tag list into one section, so long pages show results first. */
+  collapsible?: boolean;
+  /** Who the tags select, for the hint ("as pessoas" or "as equipes"). */
+  subject?: string;
 };
 
 /**
@@ -33,6 +37,8 @@ export function DeveloperFilter({
   ariaLabel = "Filtrar desenvolvedores por habilidade",
   extra,
   filtered = false,
+  collapsible = false,
+  subject = "as pessoas",
 }: DeveloperFilterProps) {
   const chosen = new Set(selected);
   const categories = new Map<string, Skill[]>();
@@ -47,9 +53,10 @@ export function DeveloperFilter({
       className="grid gap-4 rounded-xl border border-border p-4"
     >
       <p id="filter-hint" className="text-sm text-muted-foreground">
-        Escolha até {MAX_FILTER_TAGS} habilidades. Aparecem só as pessoas que têm todas as escolhidas.
+        Escolha até {MAX_FILTER_TAGS} habilidades. Aparecem só {subject} que têm todas as escolhidas.
       </p>
 
+      <TagSection collapsible={collapsible} count={selected.length}>
       <div className="grid gap-2">
         {[...categories.entries()].map(([category, skills]) => {
           const count = skills.filter((skill) => chosen.has(skill.slug)).length;
@@ -80,6 +87,7 @@ export function DeveloperFilter({
           );
         })}
       </div>
+      </TagSection>
 
       {extra}
 
@@ -92,5 +100,18 @@ export function DeveloperFilter({
         ) : null}
       </div>
     </form>
+  );
+}
+
+function TagSection({ collapsible, count, children }: { collapsible: boolean; count: number; children: ReactNode }) {
+  if (!collapsible) return <>{children}</>;
+  return (
+    <details open={count > 0} className="rounded-lg border border-border px-3 py-2">
+      <summary className="cursor-pointer text-sm font-medium">
+        Filtrar por tecnologia
+        {count > 0 ? <span className="text-muted-foreground"> · {count} selecionada{count > 1 ? "s" : ""}</span> : null}
+      </summary>
+      <div className="mt-3">{children}</div>
+    </details>
   );
 }

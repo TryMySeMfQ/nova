@@ -67,6 +67,8 @@ async function TeamList({ searchParams }: { searchParams: PageProps<"/equipes/ex
       catalog={catalog}
       selected={slugs}
       action={PATH}
+      collapsible
+      subject="as equipes"
       ariaLabel="Filtrar equipes por tecnologia"
       extra={<ProfileFilterFields filters={filters} withExperience={false} />}
       filtered={hasProfileFilters(filters)}

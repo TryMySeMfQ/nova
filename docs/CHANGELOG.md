@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11 — Ajustes visuais das listagens
+- A lista de tecnologias de `/desenvolvedores` e `/equipes/explorar` agora fica numa seção recolhida ("Filtrar por tecnologia"), aberta sozinha quando há tags escolhidas; os resultados aparecem logo. A dica do filtro de equipes fala em "equipes". O filtro de equipe na gestão da equipe segue como antes. Teste E2E de tags ajustado para abrir a seção.
+- Verificado: console do navegador sem erros nas listagens, em favoritos e em perfil, com dados reais. lint, typecheck, build e vitest (834) passam; E2E de tags, marketplace e perfil de equipe: 21/21.
+
 ## 2026-12-11 — ADR 0009: armazenamento de imagens (proposto)
 - `docs/adr/0009-image-storage.md`: Supabase Storage com dois buckets, escrita só pelo dono, limites por tipo e tamanho verificados no servidor, SVG proibido, imagem some quando o perfil volta a ser privado. **Nada implementado.** Quatro pontos abertos (moderação prévia ou posterior, foto de rosto, cota, verificação automática) esperam decisão.
 
