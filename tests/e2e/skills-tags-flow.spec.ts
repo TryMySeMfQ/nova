@@ -260,14 +260,18 @@ test.describe("skill tags: profile, directory and team search", () => {
     await other.goto("/equipes");
     await expect(other.getByText(/convidou você para a equipe/)).toBeVisible();
     await other.getByRole("button", { name: "Aceitar" }).click();
-    // The invitation text already links to the team, so wait for the answer to be recorded.
-    await expect(other.getByRole("button", { name: "Aceitar" })).toBeHidden();
-    await expect(other.getByRole("link", { name: `Equipe ${runId}` })).toBeVisible();
+    // The button disappears as soon as the action STARTS, so it proves nothing: closing the page then
+    // aborts the request and the leader still sees a team of one. The invitation text only goes away
+    // once the server recorded the answer and the page was refreshed.
+    await expect(other.getByText(/convidou você para a equipe/)).toBeHidden({ timeout: 15_000 });
     await other.close();
 
-    // Now the leader sees them as a member.
-    await page.reload(); // same URL as before, so a goto would not refetch
-    await expect(cardOf(page, peer1.name).getByText("Já é integrante da equipe.")).toBeVisible();
+    // Now the leader sees them as a member. Reload (same URL, so a goto would not refetch) until the
+    // answer is visible, so a slow server does not make this flaky.
+    await expect(async () => {
+      await page.reload();
+      await expect(cardOf(page, peer1.name).getByText("Já é integrante da equipe.")).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
   });
 
   test("a plain member and a contractor do not get the tag search", async ({ page, browser }) => {
