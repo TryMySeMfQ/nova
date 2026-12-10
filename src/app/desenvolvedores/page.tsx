@@ -7,6 +7,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireViewer } from "@/features/identity/server/viewer";
+import { inviteToProjectAction } from "@/features/marketplace/actions";
+import { InviteToProjectForm } from "@/features/marketplace/components/invite-to-project-form";
+import { listPublishedByOwner } from "@/features/projects/server/queries";
 import { FavoriteButton } from "@/features/marketplace/components/favorite-button";
 import { ProfileFilterFields } from "@/features/marketplace/components/profile-filter-fields";
 import { hasProfileFilters, listingHref, parseProfileFilters } from "@/features/marketplace/filters";
@@ -77,6 +80,7 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
   const result = await searchDevelopersFiltered({ slugs, filters, page });
   const isClient = viewer.role === "client";
   const favorites = isClient ? await favoriteKeys() : new Set<string>();
+  const ownProjects = isClient ? await listPublishedByOwner(viewer.id, 50) : [];
   const extra = <ProfileFilterFields filters={filters} />;
   if (!result) {
     return (
@@ -139,7 +143,17 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
             <li key={developer.id} className="relative">
               <DeveloperCard
                 developer={developer}
-                footer={isClient ? <FavoriteButton kind="developer" id={developer.id} name={developer.display_name} favorite={favorites.has(`developer:${developer.id}`)} /> : undefined}
+                footer={isClient ? (
+                  <div className="grid gap-2">
+                    <FavoriteButton kind="developer" id={developer.id} name={developer.display_name} favorite={favorites.has(`developer:${developer.id}`)} />
+                    <InviteToProjectForm
+                      action={inviteToProjectAction.bind(null, "developer", developer.id)}
+                      projects={ownProjects}
+                      targetName={developer.display_name}
+                      idPrefix={`invite-${developer.id}`}
+                    />
+                  </div>
+                ) : undefined}
               />
             </li>
           ))}

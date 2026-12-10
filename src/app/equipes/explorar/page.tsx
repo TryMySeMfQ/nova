@@ -7,6 +7,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireViewer } from "@/features/identity/server/viewer";
+import { inviteToProjectAction } from "@/features/marketplace/actions";
+import { InviteToProjectForm } from "@/features/marketplace/components/invite-to-project-form";
+import { listPublishedByOwner } from "@/features/projects/server/queries";
 import { FavoriteButton } from "@/features/marketplace/components/favorite-button";
 import { ProfileFilterFields } from "@/features/marketplace/components/profile-filter-fields";
 import { TeamCard } from "@/features/marketplace/components/team-card";
@@ -86,6 +89,7 @@ async function TeamList({ searchParams }: { searchParams: PageProps<"/equipes/ex
 
   const isClient = viewer.role === "client";
   const favorites = isClient ? await favoriteKeys() : new Set<string>();
+  const ownProjects = isClient ? await listPublishedByOwner(viewer.id, 50) : [];
   const pages = Math.max(1, Math.ceil(total / DEVELOPERS_PAGE_SIZE));
   const filtered = slugs.length > 0 || hasProfileFilters(filters);
 
@@ -114,7 +118,17 @@ async function TeamList({ searchParams }: { searchParams: PageProps<"/equipes/ex
             <li key={team.id} className="relative">
               <TeamCard
                 team={team}
-                footer={isClient ? <FavoriteButton kind="team" id={team.id} name={team.name} favorite={favorites.has(`team:${team.id}`)} /> : undefined}
+                footer={isClient ? (
+                  <div className="grid gap-2">
+                    <FavoriteButton kind="team" id={team.id} name={team.name} favorite={favorites.has(`team:${team.id}`)} />
+                    <InviteToProjectForm
+                      action={inviteToProjectAction.bind(null, "team", team.id)}
+                      projects={ownProjects}
+                      targetName={team.name}
+                      idPrefix={`invite-${team.id}`}
+                    />
+                  </div>
+                ) : undefined}
               />
             </li>
           ))}

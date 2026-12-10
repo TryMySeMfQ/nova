@@ -5,6 +5,7 @@ const selectClass =
 
 export function SelectField({
   id,
+  name = id,
   label,
   options,
   defaultValue,
@@ -12,6 +13,8 @@ export function SelectField({
   emptyLabel = "Não informar",
 }: {
   id: string;
+  /** Defaults to the id. */
+  name?: string;
   label: string;
   options: readonly { value: string; label: string }[];
   defaultValue: string;
@@ -24,7 +27,7 @@ export function SelectField({
       <Label htmlFor={id}>{label}</Label>
       <select
         id={id}
-        name={id}
+        name={name}
         defaultValue={defaultValue}
         className={selectClass}
         aria-invalid={error ? true : undefined}

@@ -13,6 +13,9 @@ import { conversationIdsByProposal } from "@/features/chat/server/queries";
 import { contractIdsByProposal } from "@/features/contracts/server/queries";
 import { createReportAction } from "@/features/reports/actions";
 import { ReportButton } from "@/features/reports/components/report-forms";
+import { cancelProjectInvitationAction } from "@/features/marketplace/actions";
+import { INVITATION_STATUS_LABELS } from "@/features/marketplace/invitations";
+import { listProjectInvitations } from "@/features/marketplace/server/queries";
 import { requireClient } from "@/features/identity/server/viewer";
 import { cancelProjectAction, closeProjectAction, submitProjectAction } from "@/features/projects/actions";
 import { ProjectStatusBadge, ProposalStatusBadge } from "@/features/projects/components/status-badge";
@@ -44,6 +47,7 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
   const lastReview = reviews[0];
   const contractIds = await contractIdsByProposal(proposals.filter((p) => p.status === "accepted").map((p) => p.id));
   const conversationIds = await conversationIdsByProposal(proposals.map((p) => p.id));
+  const invitations = await listProjectInvitations(id);
   const hiredCount = proposals.filter((p) => p.status === "accepted").length;
   const canReview = project.status === "published";
 
@@ -219,6 +223,29 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
           A Nova não processa pagamentos. O acordo financeiro é feito diretamente entre você e o desenvolvedor.
         </p>
       </section>
+
+      {invitations.length > 0 ? (
+        <section className="grid gap-4" aria-labelledby="convites-enviados">
+          <h3 id="convites-enviados" className="text-xl font-semibold">
+            Convites enviados
+          </h3>
+          <ul className="grid gap-3">
+            {invitations.map((invitation) => (
+              <li key={invitation.id} className="flex flex-wrap items-center justify-between gap-3 panel p-4">
+                <div className="grid gap-0.5">
+                  <p className="font-medium">{invitation.target_name ?? "Perfil removido"}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {invitation.target_kind === "team" ? "Equipe" : "Programador(a)"} · {INVITATION_STATUS_LABELS[invitation.status]} · {dateFormat.format(new Date(invitation.created_at))}
+                  </p>
+                </div>
+                {invitation.status === "pending" ? (
+                  <ConfirmActionForm action={cancelProjectInvitationAction.bind(null, invitation.id)} label="Cancelar convite" pendingLabel="Cancelando…" ariaLabel={`Cancelar convite: ${invitation.target_name ?? "perfil"}`} />
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

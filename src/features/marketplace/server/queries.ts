@@ -83,3 +83,35 @@ export async function favoriteKeys(): Promise<Set<string>> {
   const { data } = await supabase.from("favorites").select("kind, target_id");
   return new Set((data ?? []).map((row) => `${row.kind}:${row.target_id}`));
 }
+
+export type InvitationStatus = "pending" | "accepted" | "declined" | "cancelled";
+
+export type ReceivedInvitation = {
+  id: string;
+  project_id: string;
+  project_title: string;
+  project_status: string;
+  company_name: string;
+  message: string | null;
+  status: InvitationStatus;
+  created_at: string;
+  target_kind: "developer" | "team";
+  team_name: string | null;
+};
+
+/** Invitations to the developer, or to teams they lead. `null` means the list could not be read. */
+export async function listMyProjectInvitations(): Promise<ReceivedInvitation[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("list_my_project_invitations");
+  if (error || !Array.isArray(data)) return null;
+  return data as ReceivedInvitation[];
+}
+
+export type SentInvitation = { id: string; target_kind: "developer" | "team"; target_id: string; target_name: string | null; message: string | null; status: InvitationStatus; created_at: string };
+
+/** Invitations a company sent for one of its projects. Empty when the list could not be read. */
+export async function listProjectInvitations(projectId: string): Promise<SentInvitation[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("list_project_invitations", { p_project: projectId });
+  return Array.isArray(data) ? (data as SentInvitation[]) : [];
+}

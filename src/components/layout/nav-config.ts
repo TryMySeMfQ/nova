@@ -13,6 +13,7 @@ const BY_ROLE: Record<AccountRole, readonly NavItem[]> = {
   developer: [
     { href: "/projetos", label: "Projetos" },
     { href: "/minhas-propostas", label: "Minhas propostas" },
+    { href: "/convites", label: "Convites" },
     { href: "/equipes", label: "Equipes" },
     { href: "/progresso", label: "Progresso" },
   ],
