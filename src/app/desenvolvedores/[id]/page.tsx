@@ -5,6 +5,7 @@ import { Avatar } from "@/components/layout/avatar";
 import { PageShell } from "@/components/layout/page-shell";
 import { ExternalLink } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { profileIdSchema } from "@/features/identity/schemas";
 import { getVisibleProfile, listCompletedProjects } from "@/features/identity/server/queries";
 import { getViewer } from "@/features/identity/server/viewer";
 import { PublicBadges } from "@/features/gamification/components/public-badges";
@@ -13,6 +14,8 @@ import { createReportAction } from "@/features/reports/actions";
 import { ReportButton } from "@/features/reports/components/report-forms";
 import { DeveloperReviews } from "@/features/reviews/components/developer-reviews";
 import { getDeveloperRating, listDeveloperReviews } from "@/features/reviews/server/queries";
+import { SkillTags } from "@/features/skills/components/skill-tags";
+import { listProfileSkills } from "@/features/skills/server/queries";
 
 // Not indexed while the public-profile policy is provisional (Q6).
 export const metadata: Metadata = {
@@ -44,15 +47,19 @@ async function DeveloperProfile({
   params: PageProps<"/desenvolvedores/[id]">["params"];
 }) {
   const { id } = await params;
+  // A malformed id can never be a profile: answer "not found" before touching the session
+  // or the database.
+  if (!profileIdSchema.safeParse(id).success) notFound();
   // RLS decides visibility: visitors only receive public developer profiles.
   const profile = await getVisibleProfile(id);
   if (!profile || profile.role !== "developer") notFound();
   const viewer = await getViewer();
-  const [rating, reviews, badges, projects] = await Promise.all([
+  const [rating, reviews, badges, projects, skills] = await Promise.all([
     getDeveloperRating(profile.id),
     listDeveloperReviews(profile.id),
     listPublicBadges(profile.id),
     listCompletedProjects(profile.id),
+    listProfileSkills(profile.id),
   ]);
 
   const since = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(
@@ -106,6 +113,7 @@ async function DeveloperProfile({
           <p className="text-muted-foreground">Este perfil ainda não tem uma bio.</p>
         )}
       </section>
+      <SkillTags skills={skills ?? []} />
       <PublicBadges badges={badges} />
       <section aria-labelledby="projetos" className="grid gap-3">
         <h2 id="projetos" className="text-lg font-medium">

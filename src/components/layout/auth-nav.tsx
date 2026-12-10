@@ -37,6 +37,9 @@ export async function AuthNav() {
   return (
     <>
       {/* The public list is where developers find work; clients manage their own projects instead. */}
+      <Button asChild variant="ghost" size="sm">
+        <Link href="/desenvolvedores">Desenvolvedores</Link>
+      </Button>
       {viewer.role === "developer" ? (
         <>
           <Button asChild variant="ghost" size="sm">

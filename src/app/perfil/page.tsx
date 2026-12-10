@@ -12,6 +12,8 @@ import { ProfileForm } from "@/features/identity/components/profile-form";
 import { ROLE_LABELS } from "@/features/identity/constants";
 import { getOwnProfile } from "@/features/identity/server/queries";
 import { requireUser } from "@/features/identity/server/session";
+import { SkillPicker } from "@/features/skills/components/skill-picker";
+import { listProfileSkills, listSkillCatalog } from "@/features/skills/server/queries";
 
 export const metadata: Metadata = {
   title: "Meu perfil",
@@ -26,6 +28,24 @@ export default function ProfilePage() {
       </Suspense>
     </PageShell>
   );
+}
+
+async function SkillsSection({ profileId }: { profileId: string }) {
+  const [catalog, mine] = await Promise.all([listSkillCatalog(), listProfileSkills(profileId)]);
+
+  // Never offer the editor when the current tags could not be read: saving from an empty
+  // selection would erase them.
+  if (!catalog || catalog.length === 0 || !mine) {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertDescription>
+          Não foi possível carregar suas habilidades agora. Tente novamente em instantes.
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  return <SkillPicker catalog={catalog} initialIds={mine.map((skill) => skill.id)} />;
 }
 
 async function ProfileContent() {
@@ -73,6 +93,14 @@ async function ProfileContent() {
           githubUrl: profile.github_url ?? "",
         }}
       />
+
+      {profile.role === "developer" ? (
+        <div className="border-t border-border pt-8">
+          <Suspense fallback={<FormSkeleton fields={3} />}>
+            <SkillsSection profileId={profile.id} />
+          </Suspense>
+        </div>
+      ) : null}
 
       {profile.role === "developer" && profile.is_public ? (
         <p className="text-sm text-muted-foreground">

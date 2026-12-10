@@ -1,4 +1,6 @@
-const GENERIC = "Não foi possível concluir agora. Tente novamente em instantes.";
+import { MAX_PROFILE_SKILLS } from "@/features/skills/constants";
+
+const GENERIC ="Não foi possível concluir agora. Tente novamente em instantes.";
 
 /**
  * Turns an error raised by one of the database functions into a message safe
@@ -56,6 +58,10 @@ export function messageForDbError(error: { message?: string; code?: string } | n
   if (text.includes("challenge_starts_in_the_past")) return "O início do desafio não pode estar no passado.";
   if (text.includes("challenge_already_ended")) return "Este desafio já terminou.";
   if (text.includes("already_reversed")) return "Este evento de XP já foi estornado.";
+  if (text.includes("too_many_skills")) return `Você pode escolher no máximo ${MAX_PROFILE_SKILLS} habilidades.`;
+  if (text.includes("invalid_skills")) {
+    return "Alguma habilidade escolhida não existe mais. Recarregue a página e tente de novo.";
+  }
   if (error?.code === "23514") return "Algum dado está fora dos limites permitidos.";
   return GENERIC;
 }

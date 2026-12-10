@@ -19,7 +19,7 @@ Colunas e relacionamentos abaixo são indicativos. Itens marcados *(candidata)* 
 | `terms_acceptances` e declaração de maioridade *(candidata)* | Registrar aceite de termos e autodeclaração de 18+ | A autodeclaração **não comprova idade** (G-03, Q11) |
 | `staff_members` *(candidata)* | Administradores e moderadores (D-14) | Sem escrita pelo cliente; matriz em Q13 |
 | `audit_log` *(candidata)* | Ações de staff e alterações sensíveis | Somente inserção |
-| `skills`, `profile_skills` | Catálogo e habilidades do perfil | |
+| `skills`, `profile_skills` | Catálogo e habilidades do perfil | `skills` existe (D-64). `profile_skills` (tags do perfil, D-73 a D-75) está **especificada, ainda não criada**: ver `docs/specs/skills-tags.md` e ADR 0008 |
 | `portfolio_items` | Portfólio | |
 | `projects` | Projetos, com **modalidade** (individual ou equipe, D-04) e **vagas** | Vagas separado de propostas recebidas (G-02, Q3) |
 | `project_skills` | Habilidades exigidas | |

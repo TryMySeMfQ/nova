@@ -1,0 +1,167 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { PageShell } from "@/components/layout/page-shell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { requireViewer } from "@/features/identity/server/viewer";
+import { DeveloperCard } from "@/features/skills/components/developer-card";
+import { DeveloperFilter } from "@/features/skills/components/developer-filter";
+import {
+  DEVELOPERS_PAGE_SIZE,
+  developersHref,
+  MAX_FILTER_TAGS,
+  parsePage,
+  parseTagFilter,
+} from "@/features/skills/filter";
+import { listSkillCatalog } from "@/features/skills/server/queries";
+import { searchDevelopers } from "@/features/skills/server/search";
+
+// Not indexed, like the other profile pages (Q6).
+export const metadata: Metadata = { title: "Desenvolvedores", robots: { index: false } };
+
+type SearchParams = PageProps<"/desenvolvedores">["searchParams"];
+
+export default function DevelopersPage({ searchParams }: PageProps<"/desenvolvedores">) {
+  return (
+    <PageShell
+      title="Desenvolvedores"
+      description="Encontre pessoas pelas tecnologias com que trabalham. As habilidades são informadas por elas e não são verificadas pela Nova."
+      width="full"
+    >
+      <Suspense fallback={<ListSkeleton />}>
+        <DeveloperList searchParams={searchParams} />
+      </Suspense>
+    </PageShell>
+  );
+}
+
+function ListSkeleton() {
+  return (
+    <div role="status" aria-busy="true" className="grid gap-4 sm:grid-cols-2">
+      <span className="sr-only">Carregando desenvolvedores…</span>
+      {Array.from({ length: 4 }, (_, i) => (
+        <Skeleton key={i} className="h-40 w-full" />
+      ))}
+    </div>
+  );
+}
+
+const joinNames = (names: string[]) =>
+  names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`;
+
+async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const page = parsePage(params.page);
+
+  // The directory is for signed-in users only (D-78). After signing in, the person comes back
+  // to the same search.
+  const asked = (Array.isArray(params.tag) ? params.tag : params.tag ? [params.tag] : []).slice(0, 20);
+  await requireViewer(developersHref(asked, page));
+
+  const catalog = await listSkillCatalog();
+  if (!catalog || catalog.length === 0) {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertDescription>Não foi possível carregar a lista agora. Tente novamente em instantes.</AlertDescription>
+      </Alert>
+    );
+  }
+
+  const { slugs, unknown, truncated } = parseTagFilter(params.tag, catalog);
+  const result = await searchDevelopers({ slugs, page });
+  if (!result) {
+    return (
+      <div className="grid gap-6">
+        <DeveloperFilter catalog={catalog} selected={slugs} />
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>Não foi possível buscar desenvolvedores agora. Tente novamente em instantes.</AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  const { items, total } = result;
+  // A page past the end (for example, an old link) goes back to the first one.
+  if (items.length === 0 && page > 1) redirect(developersHref(slugs, 1));
+
+  const pages = Math.max(1, Math.ceil(total / DEVELOPERS_PAGE_SIZE));
+  const names = slugs.map((slug) => catalog.find((skill) => skill.slug === slug)?.name ?? slug);
+  const filtered = slugs.length > 0;
+
+  return (
+    <div className="grid gap-6">
+      <DeveloperFilter catalog={catalog} selected={slugs} />
+
+      {unknown > 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {unknown === 1 ? "Uma habilidade do link não existe" : `${unknown} habilidades do link não existem`} e{" "}
+          {unknown === 1 ? "foi ignorada" : "foram ignoradas"}.
+        </p>
+      ) : null}
+      {truncated ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Usamos só as {MAX_FILTER_TAGS} primeiras habilidades escolhidas.
+        </p>
+      ) : null}
+
+      <p role="status" className="text-sm text-muted-foreground">
+        {total === 0
+          ? "Nenhum desenvolvedor encontrado."
+          : `${total} ${total === 1 ? "desenvolvedor encontrado" : "desenvolvedores encontrados"}${filtered ? ` com ${joinNames(names)}` : ""}.`}
+      </p>
+
+      {items.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border p-8 text-center">
+          <p className="font-medium">{filtered ? "Ninguém tem todas essas habilidades" : "Ainda não há perfis públicos por aqui"}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {filtered
+              ? "Tente escolher menos habilidades ou limpe os filtros."
+              : "Quando desenvolvedores ativarem o perfil público, eles aparecem nesta lista."}
+          </p>
+          {filtered ? (
+            <Button asChild variant="outline" className="mt-4">
+              <Link href="/desenvolvedores">Limpar filtros</Link>
+            </Button>
+          ) : null}
+        </div>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {items.map((developer) => (
+            <li key={developer.id} className="relative">
+              <DeveloperCard developer={developer} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {pages > 1 ? (
+        <nav aria-label="Paginação" className="flex items-center justify-between gap-4">
+          {page > 1 ? (
+            <Button asChild variant="outline">
+              <Link href={developersHref(slugs, page - 1)} rel="prev">
+                Anterior
+              </Link>
+            </Button>
+          ) : (
+            <span />
+          )}
+          <span className="text-sm text-muted-foreground">
+            Página {page} de {pages}
+          </span>
+          {page < pages ? (
+            <Button asChild variant="outline">
+              <Link href={developersHref(slugs, page + 1)} rel="next">
+                Próxima
+              </Link>
+            </Button>
+          ) : (
+            <span />
+          )}
+        </nav>
+      ) : null}
+    </div>
+  );
+}
