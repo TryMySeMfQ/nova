@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   fieldErrorsFrom,
+  normalizeLinkedinUrl,
+  normalizeWebsiteUrl,
+  professionalSchema,
   profileSchema,
   resetPasswordSchema,
   signInSchema,
@@ -113,5 +116,51 @@ describe("profileSchema", () => {
       const result = profileSchema.safeParse({ displayName: "Ana", bio: "", isPublic: true, githubUrl: bad });
       expect(result.success, bad).toBe(false);
     }
+  });
+});
+
+describe("normalizeLinkedinUrl", () => {
+  it.each([
+    ["ana-souza", "https://www.linkedin.com/in/ana-souza"],
+    ["linkedin.com/in/ana-souza/", "https://www.linkedin.com/in/ana-souza"],
+    ["https://br.linkedin.com/in/ana-souza", "https://www.linkedin.com/in/ana-souza"],
+    ["  ", null],
+  ])("accepts %j", (input, expected) => expect(normalizeLinkedinUrl(input)).toBe(expected));
+
+  it.each(["https://evil.example/in/ana", "linkedin.com/company/x", "ab", "linkedin.com/in/a/b", "javascript:alert(1)"])(
+    "refuses %j",
+    (input) => expect(normalizeLinkedinUrl(input)).toBeUndefined(),
+  );
+});
+
+describe("normalizeWebsiteUrl", () => {
+  it.each([
+    ["ana.dev.br", "https://ana.dev.br"],
+    ["http://ana.dev.br/portfolio", "http://ana.dev.br/portfolio"],
+    ["", null],
+  ])("accepts %j", (input, expected) => expect(normalizeWebsiteUrl(input)).toBe(expected));
+
+  it.each(["javascript:alert(1)", "ftp://ana.dev.br", "sem espaço.com", "localhost", `https://a.com/${"x".repeat(200)}`])(
+    "refuses %j",
+    (input) => expect(normalizeWebsiteUrl(input)).toBeUndefined(),
+  );
+});
+
+describe("professionalSchema", () => {
+  it("treats an empty form as nothing informed", () => {
+    const result = professionalSchema.parse({});
+    expect(Object.values(result).every((value) => value === null)).toBe(true);
+  });
+
+  it("limits languages to 8 and each to 30 characters", () => {
+    expect(professionalSchema.safeParse({ languages: "a1,b2,c3,d4,e5,f6,g7,h8,i9" }).success).toBe(false);
+    expect(professionalSchema.safeParse({ languages: "x".repeat(31) }).success).toBe(false);
+    expect(professionalSchema.parse({ languages: "PT, EN" }).languages).toEqual(["PT", "EN"]);
+  });
+
+  it("rejects levels, availability and work modes outside the lists", () => {
+    const result = professionalSchema.safeParse({ experienceLevel: "x", availability: "y", workMode: "z" });
+    expect(result.success).toBe(false);
+    expect(result.error && Object.keys(fieldErrorsFrom(result.error)).sort()).toEqual(["availability", "experienceLevel", "workMode"]);
   });
 });

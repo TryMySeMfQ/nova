@@ -8,13 +8,86 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateProfileAction } from "../actions";
-import type { AccountRole } from "../constants";
+import {
+  AVAILABILITIES,
+  AVAILABILITY_LABELS,
+  EXPERIENCE_LABELS,
+  EXPERIENCE_LEVELS,
+  WORK_MODE_LABELS,
+  WORK_MODES,
+  type AccountRole,
+} from "../constants";
 import { idleState } from "../types";
 
 type ProfileFormProps = {
   role: AccountRole;
-  initial: { displayName: string; bio: string; isPublic: boolean; githubUrl: string };
+  initial: {
+    displayName: string;
+    bio: string;
+    isPublic: boolean;
+    githubUrl: string;
+    /** Developer-only fields; omitted when they could not be read. */
+    professional?: Professional;
+  };
 };
+
+type Professional = {
+  headline: string;
+  specialty: string;
+  experienceLevel: string;
+  location: string;
+  languages: string;
+  availability: string;
+  workMode: string;
+  linkedinUrl: string;
+  websiteUrl: string;
+};
+
+const selectClass =
+  "h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+
+function SelectField({
+  id,
+  label,
+  options,
+  defaultValue,
+  error,
+}: {
+  id: string;
+  label: string;
+  options: readonly { value: string; label: string }[];
+  defaultValue: string;
+  error?: string;
+}) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <select
+        id={id}
+        name={id}
+        defaultValue={defaultValue}
+        className={selectClass}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+      >
+        <option value="">Não informar</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      {error ? (
+        <p id={`${id}-error`} className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+const toOptions = (values: readonly string[], labels: Record<string, string>) =>
+  values.map((value) => ({ value, label: labels[value] }));
 
 export function ProfileForm({ role, initial }: ProfileFormProps) {
   const [state, formAction, pending] = useActionState(updateProfileAction, idleState);
@@ -76,6 +149,26 @@ export function ProfileForm({ role, initial }: ProfileFormProps) {
           hint="Opcional. Aparece no seu perfil público."
           error={errors.githubUrl?.[0]}
         />
+      ) : null}
+
+      {canBePublic && initial.professional ? (
+        <fieldset className="grid gap-6 border-t border-border pt-8">
+          <legend className="font-heading text-lg font-semibold">Perfil profissional</legend>
+          <p className="text-sm text-muted-foreground">
+            Tudo é opcional e declarado por você; a Nova não verifica. Aparece no perfil público quando ele estiver ativado.
+          </p>
+          <TextField id="headline" name="headline" label="Título profissional" placeholder="Desenvolvedora front-end" maxLength={80} defaultValue={state.values?.headline ?? initial.professional.headline} error={errors.headline?.[0]} />
+          <TextField id="specialty" name="specialty" label="Especialidade" placeholder="Interfaces web acessíveis" maxLength={60} defaultValue={state.values?.specialty ?? initial.professional.specialty} error={errors.specialty?.[0]} />
+          <div className="grid gap-6 sm:grid-cols-3">
+            <SelectField id="experienceLevel" label="Experiência" options={toOptions(EXPERIENCE_LEVELS, EXPERIENCE_LABELS)} defaultValue={state.values?.experienceLevel ?? initial.professional.experienceLevel} error={errors.experienceLevel?.[0]} />
+            <SelectField id="availability" label="Disponibilidade" options={toOptions(AVAILABILITIES, AVAILABILITY_LABELS)} defaultValue={state.values?.availability ?? initial.professional.availability} error={errors.availability?.[0]} />
+            <SelectField id="workMode" label="Preferência de trabalho" options={toOptions(WORK_MODES, WORK_MODE_LABELS)} defaultValue={state.values?.workMode ?? initial.professional.workMode} error={errors.workMode?.[0]} />
+          </div>
+          <TextField id="location" name="location" label="Localização" placeholder="Salvador, BA" maxLength={80} defaultValue={state.values?.location ?? initial.professional.location} error={errors.location?.[0]} />
+          <TextField id="languages" name="languages" label="Idiomas" placeholder="Português, Inglês" hint="Separe por vírgula. No máximo 8." defaultValue={state.values?.languages ?? initial.professional.languages} error={errors.languages?.[0]} />
+          <TextField id="linkedinUrl" name="linkedinUrl" label="LinkedIn" placeholder="linkedin.com/in/seu-nome" maxLength={120} inputMode="url" autoComplete="off" defaultValue={state.values?.linkedinUrl ?? initial.professional.linkedinUrl} error={errors.linkedinUrl?.[0]} />
+          <TextField id="websiteUrl" name="websiteUrl" label="Site pessoal" placeholder="seusite.com.br" maxLength={200} inputMode="url" autoComplete="off" defaultValue={state.values?.websiteUrl ?? initial.professional.websiteUrl} error={errors.websiteUrl?.[0]} />
+        </fieldset>
       ) : null}
 
       {canBePublic ? (

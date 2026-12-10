@@ -15,3 +15,30 @@ export const ROLE_LABELS: Record<AccountRole, string> = {
 export const PASSWORD_MIN_LENGTH = 10;
 // bcrypt, used by Supabase Auth, only considers the first 72 bytes.
 export const PASSWORD_MAX_LENGTH = 72;
+
+export const EXPERIENCE_LEVELS = ["beginner", "junior", "mid", "senior"] as const;
+export type ExperienceLevel = (typeof EXPERIENCE_LEVELS)[number];
+export const EXPERIENCE_LABELS: Record<ExperienceLevel, string> = {
+  beginner: "Iniciante",
+  junior: "Júnior",
+  mid: "Pleno",
+  senior: "Sênior",
+};
+
+export const AVAILABILITIES = ["available", "busy", "unavailable"] as const;
+export type Availability = (typeof AVAILABILITIES)[number];
+export const AVAILABILITY_LABELS: Record<Availability, string> = {
+  available: "Disponível",
+  busy: "Ocupado(a)",
+  unavailable: "Indisponível",
+};
+
+export const WORK_MODES = ["remote", "hybrid", "onsite"] as const;
+export type WorkMode = (typeof WORK_MODES)[number];
+export const WORK_MODE_LABELS: Record<WorkMode, string> = {
+  remote: "Remoto",
+  hybrid: "Híbrido",
+  onsite: "Presencial",
+};
+
+export const MAX_LANGUAGES = 8;

@@ -10,7 +10,7 @@ import { ProgressBar } from "@/features/gamification/components/progress-bar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ProfileForm } from "@/features/identity/components/profile-form";
 import { ROLE_LABELS } from "@/features/identity/constants";
-import { getOwnProfile } from "@/features/identity/server/queries";
+import { getOwnProfile, getProfessionalProfile } from "@/features/identity/server/queries";
 import { requireUser } from "@/features/identity/server/session";
 import { SkillPicker } from "@/features/skills/components/skill-picker";
 import { listProfileSkills, listSkillCatalog } from "@/features/skills/server/queries";
@@ -64,6 +64,8 @@ async function ProfileContent() {
     );
   }
 
+  const professional = profile.role === "developer" ? await getProfessionalProfile(profile.id) : null;
+
   return (
     <div className="grid gap-8">
       <div className="flex flex-wrap items-center gap-4 panel p-5">
@@ -91,6 +93,17 @@ async function ProfileContent() {
           bio: profile.bio ?? "",
           isPublic: profile.is_public,
           githubUrl: profile.github_url ?? "",
+          professional: professional ? {
+            headline: professional.headline ?? "",
+            specialty: professional.specialty ?? "",
+            experienceLevel: professional.experience_level ?? "",
+            location: professional.location ?? "",
+            languages: (professional.languages ?? []).join(", "),
+            availability: professional.availability ?? "",
+            workMode: professional.work_mode ?? "",
+            linkedinUrl: professional.linkedin_url ?? "",
+            websiteUrl: professional.website_url ?? "",
+          } : undefined,
         }}
       />
 

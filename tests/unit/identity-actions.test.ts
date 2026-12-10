@@ -214,7 +214,63 @@ describe("updateProfileAction", () => {
     );
     expect(eqUpdate).toHaveBeenCalledWith("id", "user-1");
     const sent = update.mock.calls[0][0];
-    expect(Object.keys(sent).sort()).toEqual(["bio", "display_name", "github_url", "is_public"]);
+    expect(Object.keys(sent).sort()).toEqual([
+      "availability",
+      "bio",
+      "display_name",
+      "experience_level",
+      "github_url",
+      "headline",
+      "is_public",
+      "languages",
+      "linkedin_url",
+      "location",
+      "specialty",
+      "website_url",
+      "work_mode",
+    ]);
+  });
+
+  it("saves the professional fields for developers, normalised, and empty ones as null", async () => {
+    await updateProfileAction(
+      idleState,
+      form({
+        displayName: "Ana",
+        bio: "",
+        headline: "  Dev front-end ",
+        experienceLevel: "junior",
+        languages: "Português, Inglês, português ,",
+        linkedinUrl: "linkedin.com/in/ana-souza",
+        websiteUrl: "ana.dev.br",
+      }),
+    );
+    const sent = update.mock.calls[0][0];
+    expect(sent).toMatchObject({
+      headline: "Dev front-end",
+      experience_level: "junior",
+      languages: ["Português", "Inglês", "português"],
+      linkedin_url: "https://www.linkedin.com/in/ana-souza",
+      website_url: "https://ana.dev.br",
+      specialty: null,
+      availability: null,
+    });
+  });
+
+  it("never writes professional fields for a client", async () => {
+    maybeSingleRole.mockResolvedValue({ data: { role: "client" } });
+    await updateProfileAction(idleState, form({ displayName: "Empresa X", bio: "", headline: "CEO" }));
+    expect(Object.keys(update.mock.calls[0][0]).sort()).toEqual(["bio", "display_name", "github_url", "is_public"]);
+  });
+
+  it("refuses invalid professional values and keeps what the person typed", async () => {
+    const state = await updateProfileAction(
+      idleState,
+      form({ displayName: "Ana", bio: "", experienceLevel: "guru", linkedinUrl: "https://evil.example/in/x", websiteUrl: "javascript:alert(1)" }),
+    );
+    expect(state.status).toBe("error");
+    expect(Object.keys(state.fieldErrors ?? {}).sort()).toEqual(["experienceLevel", "linkedinUrl", "websiteUrl"]);
+    expect(state.values?.linkedinUrl).toBe("https://evil.example/in/x");
+    expect(update).not.toHaveBeenCalled();
   });
 
   it("forces client profiles to stay private even if the form says public", async () => {

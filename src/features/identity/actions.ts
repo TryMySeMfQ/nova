@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import type { z } from "zod";
 import { getSiteUrl } from "@/lib/env/public";
 import { createClient } from "@/lib/supabase/server";
 import { TERMS_VERSION } from "./constants";
@@ -8,6 +9,7 @@ import { safeNext } from "./safe-redirect";
 import {
   fieldErrorsFrom,
   forgotPasswordSchema,
+  professionalSchema,
   profileSchema,
   resetPasswordSchema,
   signInSchema,
@@ -34,6 +36,32 @@ function isRateLimited(error: AuthErrorLike): boolean {
 function text(formData: FormData, key: string): string {
   const value = formData.get(key);
   return typeof value === "string" ? value : "";
+}
+
+const PROFESSIONAL_FIELDS = [
+  "headline",
+  "specialty",
+  "experienceLevel",
+  "location",
+  "languages",
+  "availability",
+  "workMode",
+  "linkedinUrl",
+  "websiteUrl",
+] as const;
+
+function professionalColumns(data: z.infer<typeof professionalSchema>) {
+  return {
+    headline: data.headline,
+    specialty: data.specialty,
+    experience_level: data.experienceLevel,
+    location: data.location,
+    languages: data.languages,
+    availability: data.availability,
+    work_mode: data.workMode,
+    linkedin_url: data.linkedinUrl,
+    website_url: data.websiteUrl,
+  };
 }
 
 function checked(formData: FormData, key: string): boolean {
@@ -256,14 +284,19 @@ export async function updateProfileAction(
     isPublic: checked(formData, "isPublic"),
     githubUrl: text(formData, "githubUrl"),
   };
-  const values = { displayName: raw.displayName, bio: raw.bio, githubUrl: raw.githubUrl };
+  const rawProfessional = Object.fromEntries(PROFESSIONAL_FIELDS.map((key) => [key, text(formData, key)]));
+  const values = { displayName: raw.displayName, bio: raw.bio, githubUrl: raw.githubUrl, ...rawProfessional };
 
   const parsed = profileSchema.safeParse(raw);
-  if (!parsed.success) {
+  const professional = professionalSchema.safeParse(rawProfessional);
+  if (!parsed.success || !professional.success) {
     return {
       status: "error",
       message: "Revise os campos destacados.",
-      fieldErrors: fieldErrorsFrom(parsed.error),
+      fieldErrors: {
+        ...(parsed.success ? {} : fieldErrorsFrom(parsed.error)),
+        ...(professional.success ? {} : fieldErrorsFrom(professional.error)),
+      },
       values,
     };
   }
@@ -289,6 +322,8 @@ export async function updateProfileAction(
       bio: parsed.data.bio,
       is_public: isPublic,
       github_url: parsed.data.githubUrl,
+      // Only developers have these; for other roles they are left untouched (the database refuses them too).
+      ...(current.role === "developer" ? professionalColumns(professional.data) : {}),
     })
     .eq("id", user.id)
     .select("id")

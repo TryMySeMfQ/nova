@@ -6,7 +6,8 @@ import { PageShell } from "@/components/layout/page-shell";
 import { ExternalLink } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { profileIdSchema } from "@/features/identity/schemas";
-import { getVisibleProfile, listCompletedProjects } from "@/features/identity/server/queries";
+import { ProfessionalSummary } from "@/features/identity/components/professional-summary";
+import { getProfessionalProfile, getVisibleProfile, listCompletedProjects } from "@/features/identity/server/queries";
 import { getViewer } from "@/features/identity/server/viewer";
 import { PublicBadges } from "@/features/gamification/components/public-badges";
 import { listPublicBadges } from "@/features/gamification/server/queries";
@@ -54,12 +55,13 @@ async function DeveloperProfile({
   const profile = await getVisibleProfile(id);
   if (!profile || profile.role !== "developer") notFound();
   const viewer = await getViewer();
-  const [rating, reviews, badges, projects, skills] = await Promise.all([
+  const [rating, reviews, badges, projects, skills, professional] = await Promise.all([
     getDeveloperRating(profile.id),
     listDeveloperReviews(profile.id),
     listPublicBadges(profile.id),
     listCompletedProjects(profile.id),
     listProfileSkills(profile.id),
+    getProfessionalProfile(profile.id),
   ]);
 
   const since = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(
@@ -113,6 +115,7 @@ async function DeveloperProfile({
           <p className="text-muted-foreground">Este perfil ainda não tem uma bio.</p>
         )}
       </section>
+      <ProfessionalSummary profile={professional} />
       <SkillTags skills={skills ?? []} />
       <PublicBadges badges={badges} />
       <section aria-labelledby="projetos" className="grid gap-3">

@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { AccountRole } from "../constants";
+import type { AccountRole, Availability, ExperienceLevel, WorkMode } from "../constants";
 import { profileIdSchema } from "../schemas";
 
 export type Profile = {
@@ -59,4 +59,36 @@ export async function listCompletedProjects(developerId: string): Promise<Comple
     return [];
   }
   return (data ?? []) as CompletedProject[];
+}
+
+export type ProfessionalProfile = {
+  headline: string | null;
+  specialty: string | null;
+  experience_level: ExperienceLevel | null;
+  location: string | null;
+  languages: string[] | null;
+  availability: Availability | null;
+  work_mode: WorkMode | null;
+  linkedin_url: string | null;
+  website_url: string | null;
+};
+
+/**
+ * Professional fields of a developer profile (RLS decides who may read the row). Kept apart from the
+ * main profile query on purpose: if it fails (for example the columns are not migrated yet) the rest
+ * of the profile still works and the section is simply empty.
+ */
+export async function getProfessionalProfile(id: string): Promise<ProfessionalProfile | null> {
+  if (!profileIdSchema.safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("headline, specialty, experience_level, location, languages, availability, work_mode, linkedin_url, website_url")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    console.error("[perfil] could not read the professional profile");
+    return null;
+  }
+  return (data as ProfessionalProfile | null) ?? null;
 }

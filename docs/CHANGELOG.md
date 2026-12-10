@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-10 — Perfil profissional do programador (Fase 3A.1, spec 4.2)
+- Migration `20261211100000_profile_professional.sql` (**NÃO aplicada ao `nova-dev`**): colunas opcionais em `profiles` (título, especialidade, experiência em níveis Iniciante/Júnior/Pleno/Sênior, localização, idiomas, disponibilidade, preferência de trabalho, LinkedIn, site), checks de formato, constraint que só permite preenchê-las a `developer` e `grant update` por coluna (mesmo padrão do GitHub). Nível e disponibilidade são **autodeclarados**, sem verificação.
+- App: `professionalSchema` (normaliza LinkedIn e site, limita idiomas a 8), `updateProfileAction` grava os campos só para desenvolvedor, seção "Perfil profissional" em `/perfil` e `ProfessionalSummary` no perfil público. A leitura é uma consulta separada (`getProfessionalProfile`): sem a migration, o resto do perfil continua funcionando e a seção some.
+- **Antes de usar no remoto:** aplicar a migration. Sem ela, salvar o perfil de um desenvolvedor falha (a ação grava as colunas novas). Por isso o E2E não foi reexecutado nesta entrega.
+- Fora desta entrega: faixa de orçamento (a spec não define a unidade) e "solicitar verificação" (sem critério). A regra de "perfil completo" (D-70, D-81) não mudou.
+- Testes: `tests/db/profile-professional.db.test.ts` (17), mais casos em schemas, ações e `profile-professional-ui.test.tsx`. Suíte: 704 passando; lint, typecheck e build passam.
+
 ## 2026-12-10 — Fase 1 da spec das áreas: navegação por papel e breadcrumbs
 - Decisões D-83 a D-95 aprovadas (`docs/specs/novadev-areas.md`, `DECISIONS.md`); as 11 decisões antigas afetadas estão marcadas como "substituída em parte". **Financeiro e pagamentos adiados** (D-95): só exemplo rotulado no futuro, nada implementado.
 - Navegação: lista única por papel em `components/layout/nav-config.ts` (só rotas existentes); menu lateral em telas grandes (`app-sidebar.tsx`, só logados, em `<Suspense>`), menu em tela pequena (`mobile-nav.tsx`) e `breadcrumbs.tsx`, usado em contratação, equipe, meu projeto (e edição) e conversa via `PageShell`. O cabeçalho deixa de duplicar os links do usuário logado. Sem dependência nova.
