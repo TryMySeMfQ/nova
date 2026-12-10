@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-11 — ADR 0009: armazenamento de imagens (proposto)
+- `docs/adr/0009-image-storage.md`: Supabase Storage com dois buckets, escrita só pelo dono, limites por tipo e tamanho verificados no servidor, SVG proibido, imagem some quando o perfil volta a ser privado. **Nada implementado.** Quatro pontos abertos (moderação prévia ou posterior, foto de rosto, cota, verificação automática) esperam decisão.
+
 ## 2026-12-11 — Convite de empresa a programador ou equipe para um projeto (spec 3.6/3.7, D-87)
 - Migration `20261215100000_project_invitations.sql` (**não aplicada**): tabela `project_invitations` (leitura só da empresa dona; sem escrita pela API) e funções `invite_to_project` (só empresa dona de projeto **publicado**; alvo precisa estar público agora; um convite pendente por projeto e alvo; máx. 20 pendentes por projeto; convite de equipe vai à liderança), `cancel_project_invitation`, `respond_to_project_invitation` (só o convidado ou a liderança da equipe), `list_my_project_invitations` e `list_project_invitations`.
 - **Convite não é proposta nem contrato** e não envolve pagamento (D-95): aceitar só avisa a empresa; quem aceitou segue pelo fluxo normal de proposta.
