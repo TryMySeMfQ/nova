@@ -226,9 +226,15 @@ describe("writing profiles", () => {
     expect(error?.code).toBe("42501");
   });
 
-  it("a client profile cannot be made public (database constraint)", async () => {
-    const { error } = await asB.from("profiles").update({ is_public: true }).eq("id", clientB.id);
-    expect(error?.code).toBe("23514");
+  it("a company may opt in to a public profile (D-85) and a visitor then reads it; turning it private hides it again", async () => {
+    const publish = await asB.from("profiles").update({ is_public: true }).eq("id", clientB.id);
+    expect(publish.error).toBeNull();
+    const seen = await anon.from("profiles").select("id").eq("id", clientB.id);
+    expect(seen.data).toHaveLength(1);
+    const hide = await asB.from("profiles").update({ is_public: false }).eq("id", clientB.id);
+    expect(hide.error).toBeNull();
+    const gone = await anon.from("profiles").select("id").eq("id", clientB.id);
+    expect(gone.data).toHaveLength(0);
   });
 
   it("enforces display name and bio limits", async () => {

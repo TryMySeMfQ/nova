@@ -81,7 +81,7 @@ test.describe("company profile", () => {
 
     await signIn(page, company.email);
     await expect(page.getByLabel("Setor de atuação")).toBeVisible();
-    await expect(page.getByRole("checkbox", { name: "Perfil público" })).not.toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Perfil público", exact: true })).not.toBeChecked();
     await expect(page.getByRole("checkbox", { name: "Mostrar o contato no perfil público" })).not.toBeChecked();
   });
 
@@ -96,7 +96,7 @@ test.describe("company profile", () => {
     await page.getByLabel("LinkedIn da empresa").fill("linkedin.com/company/empresa-e2e");
     await page.getByLabel("E-mail comercial").fill("Contato@Empresa-E2E.example.com");
     await page.getByLabel("Telefone comercial").fill("+55 71 3000-0000");
-    await page.getByRole("checkbox", { name: "Perfil público" }).check();
+    await page.getByRole("checkbox", { name: "Perfil público", exact: true }).check();
     await page.getByRole("button", { name: "Salvar perfil" }).click();
     await expect(page.getByText("Perfil salvo.")).toBeVisible();
 
@@ -147,7 +147,7 @@ test.describe("company profile", () => {
 
   test("turning the profile private hides the page and the contact again", async ({ page, browser }) => {
     await signIn(page, company.email);
-    await page.getByRole("checkbox", { name: "Perfil público" }).uncheck();
+    await page.getByRole("checkbox", { name: "Perfil público", exact: true }).uncheck();
     await page.getByRole("button", { name: "Salvar perfil" }).click();
     await expect(page.getByText("Perfil salvo.")).toBeVisible();
     const visitor = await (await browser.newContext()).newPage();

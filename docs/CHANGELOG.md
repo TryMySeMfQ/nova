@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-11 — Perfil da empresa validado no `nova-dev`
+- Migration `20261212100000_company_profile.sql` aplicada pelo SQL Editor, em 5 partes, a pedido da pessoa responsável.
+- E2E `company-profile-flow.spec.ts`: 7/7 contra o banco real (com axe). Corrigido um seletor do próprio teste (`exact: true`).
+- Suíte chromium completa: 63 passando, 1 falha em `skills-tags-flow` › convite de equipe (o líder não vê "Já é integrante" depois do aceite). Falhou nas duas execuções completas desta sessão e passou 7/7 isolada; **não** é do perfil da empresa, mas deixou de ser eventual: precisa de investigação própria.
+- `test:rls`: o teste "perfil de cliente não pode ser público" codificava o D-28 e foi trocado pelo comportamento do D-85 (a empresa publica e volta a privado). Resultado 61/63; as 2 falhas são as conhecidas (estado do banco compartilhado).
+- Mobile não executado.
+
 ## 2026-12-11 — Perfil da empresa (Fase 3A.2, spec 3.2, D-85)
 - Migration `20261212100000_company_profile.sql` (**NÃO aplicada ao `nova-dev`**): setor, ano de fundação e tamanho em `profiles`; contas `client` podem publicar o perfil (padrão privado); LinkedIn da empresa é a página `/company/` (o de pessoa, `/in/`, só para desenvolvedor); política de leitura pública de empresas; tabela `company_contacts` (e-mail e telefone comerciais, privados salvo se a empresa os publicar e o perfil for público; escrita só por `set_company_contact`); `company_public_stats` (projetos publicados e concluídos, só de empresa pública). Reaproveita `display_name` (nome), `bio` (descrição), `location`, `website_url`, `linkedin_url`. A constraint antiga que proibia perfil público de contratante foi substituída.
 - App: `companySchema`, `updateProfileAction` por papel (lê o papel antes de validar; empresa grava os campos de empresa e o contato por função), seção "Perfil da empresa" em `/perfil`, `CompanySummary` e nova página pública `/empresas/[id]` (`noindex`, 404 para perfil privado, para desenvolvedor e para id inválido) com projetos publicados e contadores. Leituras em consultas separadas; se não puderem ser lidas, a seção some para não apagar dados ao salvar.
