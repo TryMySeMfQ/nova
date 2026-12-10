@@ -132,10 +132,11 @@ describe("ProfileForm", () => {
     expect(toggle).toHaveAccessibleDescription(/qualquer pessoa com o link/);
   });
 
-  it("does not offer it to clients, and says why", () => {
+  it("lets companies opt in to a public profile, off by default, and says what stays private (D-85)", () => {
     render(<ProfileForm role="client" initial={{ ...initial, isPublic: false }} />);
-    expect(screen.queryByRole("checkbox", { name: "Perfil público" })).not.toBeInTheDocument();
-    expect(screen.getByText(/Perfis de contratante não são públicos/)).toBeInTheDocument();
+    const toggle = screen.getByRole("checkbox", { name: "Perfil público" });
+    expect(toggle).not.toBeChecked();
+    expect(toggle).toHaveAccessibleDescription(/responsáveis e o e-mail de login nunca aparecem/);
   });
 
   it("pre-fills the stored values and limits the bio length", () => {

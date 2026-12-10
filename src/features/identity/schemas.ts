@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   ACCOUNT_ROLES,
   AVAILABILITIES,
+  COMPANY_SIZES,
   EXPERIENCE_LEVELS,
   MAX_LANGUAGES,
   WORK_MODES,
@@ -81,6 +82,14 @@ export function normalizeLinkedinUrl(input: string): string | null | undefined {
   return LINKEDIN_SLUG.test(slug) ? `https://www.linkedin.com/in/${slug}` : undefined;
 }
 
+/** Accepts "slug", "linkedin.com/company/slug" or the full address; returns the canonical company page, null when empty, undefined when invalid. */
+export function normalizeLinkedinCompanyUrl(input: string): string | null | undefined {
+  const value = input.trim().replace(/\/+$/, "");
+  if (value === "") return null;
+  const slug = value.replace(/^(?:https?:\/\/)?(?:www\.|[a-z]{2}\.)?linkedin\.com\/company\//i, "");
+  return LINKEDIN_SLUG.test(slug) ? `https://www.linkedin.com/company/${slug}` : undefined;
+}
+
 /** Accepts an http(s) address, adding https:// when the scheme is missing; undefined when invalid. */
 export function normalizeWebsiteUrl(input: string): string | null | undefined {
   const value = input.trim();
@@ -152,6 +161,57 @@ export const professionalSchema = z.object({
       }
       return normalized;
     }),
+});
+
+const optionalUrl = (normalize: (input: string) => string | null | undefined, message: string) =>
+  z
+    .string()
+    .optional()
+    .default("")
+    .transform((value, ctx) => {
+      const normalized = normalize(value);
+      if (normalized === undefined) {
+        ctx.addIssue({ code: "custom", message });
+        return z.NEVER;
+      }
+      return normalized;
+    });
+
+const PHONE = /^\+?[0-9 ()-]{8,20}$/;
+
+/** Optional company fields of a client profile. Empty means "not informed". */
+export const companySchema = z.object({
+  sector: optionalText(60, "Setor de atuação"),
+  foundedYear: z
+    .string()
+    .optional()
+    .default("")
+    .transform((value) => value.trim())
+    .refine((value) => value === "" || /^\d{4}$/.test(value), "Informe o ano com 4 dígitos.")
+    .refine(
+      (value) => value === "" || (Number(value) >= 1800 && Number(value) <= new Date().getFullYear()),
+      "O ano deve estar entre 1800 e o ano atual.",
+    )
+    .transform((value) => (value === "" ? null : Number(value))),
+  companySize: optionalChoice(COMPANY_SIZES, "Escolha uma faixa da lista."),
+  location: optionalText(80, "Localização"),
+  websiteUrl: optionalUrl(normalizeWebsiteUrl, "Use um endereço http ou https válido, como suaempresa.com.br."),
+  linkedinUrl: optionalUrl(normalizeLinkedinCompanyUrl, "Use o endereço da página da empresa, como linkedin.com/company/sua-empresa."),
+  contactEmail: z
+    .string()
+    .optional()
+    .default("")
+    .transform((value) => value.trim().toLowerCase())
+    .refine((value) => value === "" || (value.length <= 254 && z.email().safeParse(value).success), "Informe um e-mail válido.")
+    .transform((value) => (value === "" ? null : value)),
+  contactPhone: z
+    .string()
+    .optional()
+    .default("")
+    .transform((value) => value.trim())
+    .refine((value) => value === "" || PHONE.test(value), "Use de 8 a 20 caracteres: números, espaço, + ( ) e -.")
+    .transform((value) => (value === "" ? null : value)),
+  contactPublic: z.boolean().default(false),
 });
 
 export const profileSchema = z.object({

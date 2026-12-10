@@ -42,3 +42,13 @@ export const WORK_MODE_LABELS: Record<WorkMode, string> = {
 };
 
 export const MAX_LANGUAGES = 8;
+
+export const COMPANY_SIZES = ["1-10", "11-50", "51-200", "201-1000", "1000+"] as const;
+export type CompanySize = (typeof COMPANY_SIZES)[number];
+export const COMPANY_SIZE_LABELS: Record<CompanySize, string> = {
+  "1-10": "1 a 10 pessoas",
+  "11-50": "11 a 50 pessoas",
+  "51-200": "51 a 200 pessoas",
+  "201-1000": "201 a 1000 pessoas",
+  "1000+": "Mais de 1000 pessoas",
+};

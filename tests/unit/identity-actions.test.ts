@@ -30,8 +30,10 @@ const update = vi.fn();
 const maybeSingleRole = vi.fn();
 const maybeSingleUpdated = vi.fn();
 
+const rpc = vi.fn();
 const supabase = {
   auth,
+  rpc: (...args: unknown[]) => rpc(...args),
   from: vi.fn(() => ({
     select: () => ({ eq: () => ({ maybeSingle: maybeSingleRole }) }),
     update: (values: unknown) => {
@@ -79,6 +81,7 @@ beforeEach(() => {
   getSessionUser.mockResolvedValue({ id: "user-1", email: "ana@example.com" });
   maybeSingleRole.mockResolvedValue({ data: { role: "developer" } });
   maybeSingleUpdated.mockResolvedValue({ data: { id: "user-1" }, error: null });
+  rpc.mockResolvedValue({ error: null });
 });
 
 describe("signUpAction", () => {
@@ -256,10 +259,98 @@ describe("updateProfileAction", () => {
     });
   });
 
-  it("never writes professional fields for a client", async () => {
+  it("never writes professional fields for a client; writes the company fields instead", async () => {
     maybeSingleRole.mockResolvedValue({ data: { role: "client" } });
     await updateProfileAction(idleState, form({ displayName: "Empresa X", bio: "", headline: "CEO" }));
-    expect(Object.keys(update.mock.calls[0][0]).sort()).toEqual(["bio", "display_name", "github_url", "is_public"]);
+    expect(Object.keys(update.mock.calls[0][0]).sort()).toEqual([
+      "bio",
+      "company_size",
+      "display_name",
+      "founded_year",
+      "github_url",
+      "is_public",
+      "linkedin_url",
+      "location",
+      "sector",
+      "website_url",
+    ]);
+    expect(update.mock.calls[0][0]).not.toHaveProperty("headline");
+  });
+
+  it("lets a company publish its profile (D-85)", async () => {
+    maybeSingleRole.mockResolvedValue({ data: { role: "client" } });
+    await updateProfileAction(idleState, form({ displayName: "Empresa X", bio: "", isPublic: "on" }));
+    expect(update.mock.calls[0][0].is_public).toBe(true);
+  });
+
+  it("saves the company facts normalised and the contact through its own function, private by default", async () => {
+    maybeSingleRole.mockResolvedValue({ data: { role: "client" } });
+    await updateProfileAction(
+      idleState,
+      form({
+        displayName: "Empresa X",
+        bio: "",
+        sector: " Logística ",
+        foundedYear: "2012",
+        companySize: "11-50",
+        websiteUrl: "empresax.com.br",
+        linkedinUrl: "linkedin.com/company/empresa-x",
+        contactEmail: " Contato@EmpresaX.com.br ",
+        contactPhone: "+55 71 99999-0000",
+      }),
+    );
+    expect(update.mock.calls[0][0]).toMatchObject({
+      sector: "Logística",
+      founded_year: 2012,
+      company_size: "11-50",
+      website_url: "https://empresax.com.br",
+      linkedin_url: "https://www.linkedin.com/company/empresa-x",
+      location: null,
+    });
+    expect(rpc).toHaveBeenCalledWith("set_company_contact", {
+      p_email: "contato@empresax.com.br",
+      p_phone: "+55 71 99999-0000",
+      p_public: false,
+    });
+  });
+
+  it("publishes the contact only when the box is ticked", async () => {
+    maybeSingleRole.mockResolvedValue({ data: { role: "client" } });
+    await updateProfileAction(idleState, form({ displayName: "Empresa X", bio: "", contactEmail: "a@b.com", contactPublic: "on" }));
+    expect(rpc.mock.calls[0][1].p_public).toBe(true);
+  });
+
+  it("refuses an invalid company value, keeps what was typed and writes nothing", async () => {
+    maybeSingleRole.mockResolvedValue({ data: { role: "client" } });
+    const state = await updateProfileAction(
+      idleState,
+      form({
+        displayName: "Empresa X",
+        bio: "",
+        foundedYear: "3000",
+        companySize: "gigante",
+        linkedinUrl: "https://www.linkedin.com/in/uma-pessoa",
+        contactEmail: "sem-arroba",
+        contactPhone: "abc",
+      }),
+    );
+    expect(state.status).toBe("error");
+    expect(Object.keys(state.fieldErrors ?? {}).sort()).toEqual(["companySize", "contactEmail", "contactPhone", "foundedYear", "linkedinUrl"]);
+    expect(state.values?.contactEmail).toBe("sem-arroba");
+    expect(update).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("reports an error when the contact could not be saved", async () => {
+    maybeSingleRole.mockResolvedValue({ data: { role: "client" } });
+    rpc.mockResolvedValue({ error: { message: "boom" } });
+    const state = await updateProfileAction(idleState, form({ displayName: "Empresa X", bio: "" }));
+    expect(state.status).toBe("error");
+  });
+
+  it("does not touch the contact function for a developer", async () => {
+    await updateProfileAction(idleState, form({ displayName: "Ana", bio: "" }));
+    expect(rpc).not.toHaveBeenCalled();
   });
 
   it("refuses invalid professional values and keeps what the person typed", async () => {
@@ -271,12 +362,6 @@ describe("updateProfileAction", () => {
     expect(Object.keys(state.fieldErrors ?? {}).sort()).toEqual(["experienceLevel", "linkedinUrl", "websiteUrl"]);
     expect(state.values?.linkedinUrl).toBe("https://evil.example/in/x");
     expect(update).not.toHaveBeenCalled();
-  });
-
-  it("forces client profiles to stay private even if the form says public", async () => {
-    maybeSingleRole.mockResolvedValue({ data: { role: "client" } });
-    await updateProfileAction(idleState, form({ displayName: "Empresa X", bio: "", isPublic: "on" }));
-    expect(update.mock.calls[0][0].is_public).toBe(false);
   });
 
   it("lets developers publish their profile", async () => {

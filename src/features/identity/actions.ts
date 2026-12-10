@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { getSiteUrl } from "@/lib/env/public";
 import { createClient } from "@/lib/supabase/server";
-import { TERMS_VERSION } from "./constants";
+import { TERMS_VERSION, type AccountRole } from "./constants";
 import { safeNext } from "./safe-redirect";
 import {
   fieldErrorsFrom,
+  companySchema,
   forgotPasswordSchema,
   professionalSchema,
   profileSchema,
@@ -61,6 +62,59 @@ function professionalColumns(data: z.infer<typeof professionalSchema>) {
     work_mode: data.workMode,
     linkedin_url: data.linkedinUrl,
     website_url: data.websiteUrl,
+  };
+}
+
+const COMPANY_FIELDS = [
+  "sector",
+  "foundedYear",
+  "companySize",
+  "location",
+  "websiteUrl",
+  "linkedinUrl",
+  "contactEmail",
+  "contactPhone",
+] as const;
+
+type RolePart = {
+  /** Raw values to repopulate the form. */
+  values: Record<string, string>;
+  errors: Record<string, string[]> | null;
+  /** Extra columns for the profile update. */
+  columns: Record<string, unknown>;
+  /** Business contact, written through its own function. Companies only. */
+  contact?: { email: string | null; phone: string | null; isPublic: boolean };
+};
+
+/** Validates the optional fields that belong to the account role: professional for developers, company for clients. */
+function readRolePart(role: AccountRole, formData: FormData): RolePart {
+  if (role === "developer") {
+    const values = Object.fromEntries(PROFESSIONAL_FIELDS.map((key) => [key, text(formData, key)]));
+    const result = professionalSchema.safeParse(values);
+    return {
+      values,
+      errors: result.success ? null : fieldErrorsFrom(result.error),
+      columns: result.success ? professionalColumns(result.data) : {},
+    };
+  }
+  const fields = Object.fromEntries(COMPANY_FIELDS.map((key) => [key, text(formData, key)]));
+  const contactPublic = checked(formData, "contactPublic");
+  const values = { ...fields, contactPublic: contactPublic ? "on" : "" };
+  const result = companySchema.safeParse({ ...fields, contactPublic });
+  if (!result.success) return { values, errors: fieldErrorsFrom(result.error), columns: {} };
+  const { data } = result;
+  return {
+    values,
+    errors: null,
+    columns: {
+      sector: data.sector,
+      founded_year: data.foundedYear,
+      company_size: data.companySize,
+      location: data.location,
+      website_url: data.websiteUrl,
+      linkedin_url: data.linkedinUrl,
+    },
+    contact: { email: data.contactEmail, phone: data.contactPhone, isPublic: data.contactPublic },
   };
 }
 
@@ -278,52 +332,46 @@ export async function updateProfileAction(
     return { status: "error", message: "Sua sessão expirou. Entre novamente." };
   }
 
-  const raw = {
-    displayName: text(formData, "displayName"),
-    bio: text(formData, "bio"),
-    isPublic: checked(formData, "isPublic"),
-    githubUrl: text(formData, "githubUrl"),
-  };
-  const rawProfessional = Object.fromEntries(PROFESSIONAL_FIELDS.map((key) => [key, text(formData, key)]));
-  const values = { displayName: raw.displayName, bio: raw.bio, githubUrl: raw.githubUrl, ...rawProfessional };
-
-  const parsed = profileSchema.safeParse(raw);
-  const professional = professionalSchema.safeParse(rawProfessional);
-  if (!parsed.success || !professional.success) {
-    return {
-      status: "error",
-      message: "Revise os campos destacados.",
-      fieldErrors: {
-        ...(parsed.success ? {} : fieldErrorsFrom(parsed.error)),
-        ...(professional.success ? {} : fieldErrorsFrom(professional.error)),
-      },
-      values,
-    };
-  }
-
   const supabase = await createClient();
 
+  // The role decides which optional fields exist, so it is read before validating.
   const { data: current } = await supabase
     .from("profiles")
     .select("role")
     .eq("id", user.id)
     .maybeSingle();
   if (!current) {
-    return { status: "error", message: "Perfil não encontrado.", values };
+    return { status: "error", message: "Perfil não encontrado." };
   }
 
-  // Only developer profiles can be public. The database enforces this too.
-  const isPublic = current.role === "developer" ? parsed.data.isPublic : false;
+  const raw = {
+    displayName: text(formData, "displayName"),
+    bio: text(formData, "bio"),
+    isPublic: checked(formData, "isPublic"),
+    githubUrl: text(formData, "githubUrl"),
+  };
+  const part = readRolePart(current.role as AccountRole, formData);
+  const values = { displayName: raw.displayName, bio: raw.bio, githubUrl: raw.githubUrl, ...part.values };
+
+  const parsed = profileSchema.safeParse(raw);
+  if (!parsed.success || part.errors) {
+    return {
+      status: "error",
+      message: "Revise os campos destacados.",
+      fieldErrors: { ...(parsed.success ? {} : fieldErrorsFrom(parsed.error)), ...part.errors },
+      values,
+    };
+  }
 
   const { data: updated, error } = await supabase
     .from("profiles")
     .update({
       display_name: parsed.data.displayName,
       bio: parsed.data.bio,
-      is_public: isPublic,
+      // D-85: companies may publish their profile too. The database allows it for both roles.
+      is_public: parsed.data.isPublic,
       github_url: parsed.data.githubUrl,
-      // Only developers have these; for other roles they are left untouched (the database refuses them too).
-      ...(current.role === "developer" ? professionalColumns(professional.data) : {}),
+      ...part.columns,
     })
     .eq("id", user.id)
     .select("id")
@@ -331,6 +379,15 @@ export async function updateProfileAction(
 
   if (error || !updated) {
     return { status: "error", message: GENERIC_ERROR, values };
+  }
+
+  if (part.contact) {
+    const { error: contactError } = await supabase.rpc("set_company_contact", {
+      p_email: part.contact.email,
+      p_phone: part.contact.phone,
+      p_public: part.contact.isPublic,
+    });
+    if (contactError) return { status: "error", message: GENERIC_ERROR, values };
   }
 
   return { status: "success", message: "Perfil salvo.", values };

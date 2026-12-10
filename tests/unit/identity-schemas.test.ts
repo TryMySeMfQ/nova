@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  companySchema,
   fieldErrorsFrom,
+  normalizeLinkedinCompanyUrl,
   normalizeLinkedinUrl,
   normalizeWebsiteUrl,
   professionalSchema,
@@ -162,5 +164,43 @@ describe("professionalSchema", () => {
     const result = professionalSchema.safeParse({ experienceLevel: "x", availability: "y", workMode: "z" });
     expect(result.success).toBe(false);
     expect(result.error && Object.keys(fieldErrorsFrom(result.error)).sort()).toEqual(["availability", "experienceLevel", "workMode"]);
+  });
+});
+
+describe("normalizeLinkedinCompanyUrl", () => {
+  it.each([
+    ["empresa-x", "https://www.linkedin.com/company/empresa-x"],
+    ["linkedin.com/company/empresa-x/", "https://www.linkedin.com/company/empresa-x"],
+    ["https://br.linkedin.com/company/empresa-x", "https://www.linkedin.com/company/empresa-x"],
+    ["", null],
+  ])("accepts %j", (input, expected) => expect(normalizeLinkedinCompanyUrl(input)).toBe(expected));
+
+  it.each(["linkedin.com/in/alguem", "https://evil.example/company/x1y2", "ab", "linkedin.com/company/a/b"])(
+    "refuses %j (a person page or another host is not a company)",
+    (input) => expect(normalizeLinkedinCompanyUrl(input)).toBeUndefined(),
+  );
+});
+
+describe("companySchema", () => {
+  it("treats an empty form as nothing informed and the contact as private", () => {
+    const result = companySchema.parse({});
+    expect(result.contactPublic).toBe(false);
+    expect(Object.entries(result).filter(([key]) => key !== "contactPublic").every(([, value]) => value === null)).toBe(true);
+  });
+
+  it("limits the founding year to 1800 until this year", () => {
+    expect(companySchema.safeParse({ foundedYear: "1799" }).success).toBe(false);
+    expect(companySchema.safeParse({ foundedYear: String(new Date().getFullYear() + 1) }).success).toBe(false);
+    expect(companySchema.safeParse({ foundedYear: "20x5" }).success).toBe(false);
+    expect(companySchema.parse({ foundedYear: String(new Date().getFullYear()) }).foundedYear).toBe(new Date().getFullYear());
+  });
+
+  it("validates the contact", () => {
+    expect(companySchema.safeParse({ contactEmail: "sem-arroba" }).success).toBe(false);
+    expect(companySchema.safeParse({ contactPhone: "123" }).success).toBe(false);
+    expect(companySchema.parse({ contactEmail: " A@B.com ", contactPhone: "+55 (71) 3000-0000" })).toMatchObject({
+      contactEmail: "a@b.com",
+      contactPhone: "+55 (71) 3000-0000",
+    });
   });
 });

@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { AccountRole, Availability, ExperienceLevel, WorkMode } from "../constants";
+import type { AccountRole, Availability, CompanySize, ExperienceLevel, WorkMode } from "../constants";
 import { profileIdSchema } from "../schemas";
 
 export type Profile = {
@@ -91,4 +91,64 @@ export async function getProfessionalProfile(id: string): Promise<ProfessionalPr
     return null;
   }
   return (data as ProfessionalProfile | null) ?? null;
+}
+
+export type CompanyProfile = {
+  sector: string | null;
+  founded_year: number | null;
+  company_size: CompanySize | null;
+  location: string | null;
+  website_url: string | null;
+  linkedin_url: string | null;
+};
+
+/** Company fields of a client profile (RLS decides who may read the row). Separate query, like the professional one. */
+export async function getCompanyProfile(id: string): Promise<CompanyProfile | null> {
+  if (!profileIdSchema.safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("sector, founded_year, company_size, location, website_url, linkedin_url")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    console.error("[perfil] could not read the company profile");
+    return null;
+  }
+  return (data as CompanyProfile | null) ?? null;
+}
+
+export type CompanyContact = { email: string | null; phone: string | null; is_public: boolean };
+
+/**
+ * The business contact. RLS returns it to the owner, or to anyone only when the company published it.
+ * null = there is none (or it is not visible); undefined = the read failed, so callers must not assume it is empty.
+ */
+export async function getCompanyContact(id: string): Promise<CompanyContact | null | undefined> {
+  if (!profileIdSchema.safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("company_contacts")
+    .select("email, phone, is_public")
+    .eq("profile_id", id)
+    .maybeSingle();
+  if (error) {
+    console.error("[perfil] could not read the company contact");
+    return undefined;
+  }
+  return (data as CompanyContact | null) ?? null;
+}
+
+export type CompanyStats = { published_projects: number; completed_projects: number };
+
+/** Counters of a public company page; null when the profile is private or the call failed. */
+export async function getCompanyStats(id: string): Promise<CompanyStats | null> {
+  if (!profileIdSchema.safeParse(id).success) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("company_public_stats", { p_company: id });
+  if (error) {
+    console.error("[empresa] could not read the company stats");
+    return null;
+  }
+  return ((data ?? []) as CompanyStats[])[0] ?? null;
 }

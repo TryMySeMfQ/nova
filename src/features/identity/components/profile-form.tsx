@@ -11,6 +11,8 @@ import { updateProfileAction } from "../actions";
 import {
   AVAILABILITIES,
   AVAILABILITY_LABELS,
+  COMPANY_SIZE_LABELS,
+  COMPANY_SIZES,
   EXPERIENCE_LABELS,
   EXPERIENCE_LEVELS,
   WORK_MODE_LABELS,
@@ -28,7 +30,21 @@ type ProfileFormProps = {
     githubUrl: string;
     /** Developer-only fields; omitted when they could not be read. */
     professional?: Professional;
+    /** Client-only fields; omitted when they could not be read. */
+    company?: Company;
   };
+};
+
+type Company = {
+  sector: string;
+  foundedYear: string;
+  companySize: string;
+  location: string;
+  websiteUrl: string;
+  linkedinUrl: string;
+  contactEmail: string;
+  contactPhone: string;
+  contactPublic: boolean;
 };
 
 type Professional = {
@@ -92,7 +108,7 @@ const toOptions = (values: readonly string[], labels: Record<string, string>) =>
 export function ProfileForm({ role, initial }: ProfileFormProps) {
   const [state, formAction, pending] = useActionState(updateProfileAction, idleState);
   const errors = state.fieldErrors ?? {};
-  const canBePublic = role === "developer";
+  const isDeveloper = role === "developer";
   const [bioLength, setBioLength] = useState((state.values?.bio ?? initial.bio).length);
 
   return (
@@ -136,7 +152,7 @@ export function ProfileForm({ role, initial }: ProfileFormProps) {
         ) : null}
       </div>
 
-      {canBePublic ? (
+      {isDeveloper ? (
         <TextField
           id="githubUrl"
           name="githubUrl"
@@ -151,7 +167,7 @@ export function ProfileForm({ role, initial }: ProfileFormProps) {
         />
       ) : null}
 
-      {canBePublic && initial.professional ? (
+      {isDeveloper && initial.professional ? (
         <fieldset className="grid gap-6 border-t border-border pt-8">
           <legend className="font-heading text-lg font-semibold">Perfil profissional</legend>
           <p className="text-sm text-muted-foreground">
@@ -171,28 +187,59 @@ export function ProfileForm({ role, initial }: ProfileFormProps) {
         </fieldset>
       ) : null}
 
-      {canBePublic ? (
-        <div className="flex items-start gap-3 panel p-4">
-          <Checkbox
-            id="isPublic"
-            name="isPublic"
-            defaultChecked={initial.isPublic}
-            className="mt-0.5"
-            aria-describedby="isPublic-hint"
-          />
-          <div className="grid gap-1">
-            <Label htmlFor="isPublic">Perfil público</Label>
-            <p id="isPublic-hint" className="text-sm text-muted-foreground">
-              Quando ativado, qualquer pessoa com o link vê seu nome e sua bio. Desative
-              para que só você veja o perfil.
-            </p>
+      {!isDeveloper && initial.company ? (
+        <fieldset className="grid gap-6 border-t border-border pt-8">
+          <legend className="font-heading text-lg font-semibold">Perfil da empresa</legend>
+          <p className="text-sm text-muted-foreground">
+            Tudo é opcional. O nome acima é o da empresa e a bio é a descrição institucional. Só aparece para outras pessoas se o perfil estiver público.
+          </p>
+          <TextField id="sector" name="sector" label="Setor de atuação" placeholder="Logística" maxLength={60} defaultValue={state.values?.sector ?? initial.company.sector} error={errors.sector?.[0]} />
+          <div className="grid gap-6 sm:grid-cols-2">
+            <TextField id="foundedYear" name="foundedYear" label="Ano de fundação" placeholder="2015" inputMode="numeric" maxLength={4} defaultValue={state.values?.foundedYear ?? initial.company.foundedYear} error={errors.foundedYear?.[0]} />
+            <SelectField id="companySize" label="Tamanho da empresa" options={toOptions(COMPANY_SIZES, COMPANY_SIZE_LABELS)} defaultValue={state.values?.companySize ?? initial.company.companySize} error={errors.companySize?.[0]} />
           </div>
+          <TextField id="location" name="location" label="Localização" placeholder="Salvador, BA" maxLength={80} defaultValue={state.values?.location ?? initial.company.location} error={errors.location?.[0]} />
+          <TextField id="websiteUrl" name="websiteUrl" label="Site oficial" placeholder="suaempresa.com.br" maxLength={200} inputMode="url" autoComplete="off" defaultValue={state.values?.websiteUrl ?? initial.company.websiteUrl} error={errors.websiteUrl?.[0]} />
+          <TextField id="linkedinUrl" name="linkedinUrl" label="LinkedIn da empresa" placeholder="linkedin.com/company/sua-empresa" maxLength={140} inputMode="url" autoComplete="off" hint="Ajuda a confirmar que a empresa existe. Use a página da empresa, não um perfil pessoal." defaultValue={state.values?.linkedinUrl ?? initial.company.linkedinUrl} error={errors.linkedinUrl?.[0]} />
+          <div className="grid gap-6 sm:grid-cols-2">
+            <TextField id="contactEmail" name="contactEmail" label="E-mail comercial" type="email" maxLength={254} autoComplete="off" defaultValue={state.values?.contactEmail ?? initial.company.contactEmail} error={errors.contactEmail?.[0]} />
+            <TextField id="contactPhone" name="contactPhone" label="Telefone comercial" type="tel" maxLength={20} autoComplete="off" defaultValue={state.values?.contactPhone ?? initial.company.contactPhone} error={errors.contactPhone?.[0]} />
+          </div>
+          <div className="flex items-start gap-3 panel p-4">
+            <Checkbox
+              id="contactPublic"
+              name="contactPublic"
+              defaultChecked={state.values ? state.values.contactPublic === "on" : initial.company.contactPublic}
+              className="mt-0.5"
+              aria-describedby="contactPublic-hint"
+            />
+            <div className="grid gap-1">
+              <Label htmlFor="contactPublic">Mostrar o contato no perfil público</Label>
+              <p id="contactPublic-hint" className="text-sm text-muted-foreground">
+                Desmarcado, o e-mail e o telefone ficam só para você, mesmo com o perfil público.
+              </p>
+            </div>
+          </div>
+        </fieldset>
+      ) : null}
+
+      <div className="flex items-start gap-3 panel p-4">
+        <Checkbox
+          id="isPublic"
+          name="isPublic"
+          defaultChecked={initial.isPublic}
+          className="mt-0.5"
+          aria-describedby="isPublic-hint"
+        />
+        <div className="grid gap-1">
+          <Label htmlFor="isPublic">Perfil público</Label>
+          <p id="isPublic-hint" className="text-sm text-muted-foreground">
+            {isDeveloper
+              ? "Quando ativado, qualquer pessoa com o link vê seu nome e sua bio. Desative para que só você veja o perfil."
+              : "Quando ativado, qualquer pessoa com o link vê o perfil da empresa e os projetos publicados. Os dados dos responsáveis e o e-mail de login nunca aparecem."}
+          </p>
         </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          Perfis de contratante não são públicos nesta versão.
-        </p>
-      )}
+      </div>
 
       <Button
         type="submit"

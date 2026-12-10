@@ -10,7 +10,7 @@ import { ProgressBar } from "@/features/gamification/components/progress-bar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ProfileForm } from "@/features/identity/components/profile-form";
 import { ROLE_LABELS } from "@/features/identity/constants";
-import { getOwnProfile, getProfessionalProfile } from "@/features/identity/server/queries";
+import { getCompanyContact, getCompanyProfile, getOwnProfile, getProfessionalProfile } from "@/features/identity/server/queries";
 import { requireUser } from "@/features/identity/server/session";
 import { SkillPicker } from "@/features/skills/components/skill-picker";
 import { listProfileSkills, listSkillCatalog } from "@/features/skills/server/queries";
@@ -64,7 +64,10 @@ async function ProfileContent() {
     );
   }
 
-  const professional = profile.role === "developer" ? await getProfessionalProfile(profile.id) : null;
+  const [professional, company, contact] =
+    profile.role === "developer"
+      ? [await getProfessionalProfile(profile.id), null, null]
+      : [null, await getCompanyProfile(profile.id), await getCompanyContact(profile.id)];
 
   return (
     <div className="grid gap-8">
@@ -104,6 +107,20 @@ async function ProfileContent() {
             linkedinUrl: professional.linkedin_url ?? "",
             websiteUrl: professional.website_url ?? "",
           } : undefined,
+          // If the company row or the contact could not be read the section is hidden, so saving cannot erase them.
+          company: company && contact !== undefined
+            ? {
+                sector: company.sector ?? "",
+                foundedYear: company.founded_year ? String(company.founded_year) : "",
+                companySize: company.company_size ?? "",
+                location: company.location ?? "",
+                websiteUrl: company.website_url ?? "",
+                linkedinUrl: company.linkedin_url ?? "",
+                contactEmail: contact?.email ?? "",
+                contactPhone: contact?.phone ?? "",
+                contactPublic: contact?.is_public ?? false,
+              }
+            : undefined,
         }}
       />
 
@@ -115,11 +132,11 @@ async function ProfileContent() {
         </div>
       ) : null}
 
-      {profile.role === "developer" && profile.is_public ? (
+      {profile.is_public ? (
         <p className="text-sm text-muted-foreground">
           Seu perfil público:{" "}
           <Link
-            href={`/desenvolvedores/${profile.id}`}
+            href={`${profile.role === "developer" ? "/desenvolvedores" : "/empresas"}/${profile.id}`}
             className="text-primary-text underline underline-offset-4"
           >
             ver como visitante
