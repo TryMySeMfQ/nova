@@ -2,7 +2,9 @@
 
 ## 2026-12-10 — Merge do main (tags de habilidades) na branch de gamificação
 - Conflitos resolvidos em `desenvolvedores/[id]/page.tsx` (projetos concluídos + tags) e `auth-nav.tsx` (link "Desenvolvedores" mantido; "Projetos" só para desenvolvedor).
-- Migration das tags renomeada para `20261210100000_profile_skills.sql`: o timestamp `20261209100000` colidia com `avatar.sql`. Ainda não aplicada ao banco remoto, então o rename é seguro.
+- Migration das tags renomeada para `20261210100000_profile_skills.sql`: o timestamp `20261209100000` colidia com `avatar.sql`. Aplicada ao `nova-dev` pelo SQL Editor (fora do histórico do CLI: rode `supabase migration repair --status applied 20261210100000` antes do próximo `db push`).
+- E2E das tags executado contra o `nova-dev`: 7/7 passando (chromium). Corrigidos dois defeitos do teste da equipe: esperar o aceite do convite terminar e usar `reload()` (o `goto` para a mesma URL não recarrega).
+- `test:rls`: 61/63. Falham `gamification.rls` (badges extras do usuário de teste) e `phase3-6.rls` › reviews (espera zero avaliações públicas, mas o banco compartilhado já tem uma): dependem do estado dos dados, não das tags.
 
 ## 2026-12-09 — Avatar do desenvolvedor ligado à gamificação
 - **Avatar:** iniciais em degradê. O desenvolvedor escolhe uma cor e uma moldura em "Meu perfil". Cores: Aurora e Mar livres; Brasa, Mata e Ouro vêm das medalhas "Contratado(a)", "Primeira entrega" e "Cinco estrelas". Molduras: Anel (nível 2), Duplo (3), Brilho (4) e Coroa (5). Aparece no perfil público e no menu da conta.

@@ -260,11 +260,13 @@ test.describe("skill tags: profile, directory and team search", () => {
     await other.goto("/equipes");
     await expect(other.getByText(/convidou você para a equipe/)).toBeVisible();
     await other.getByRole("button", { name: "Aceitar" }).click();
+    // The invitation text already links to the team, so wait for the answer to be recorded.
+    await expect(other.getByRole("button", { name: "Aceitar" })).toBeHidden();
     await expect(other.getByRole("link", { name: `Equipe ${runId}` })).toBeVisible();
     await other.close();
 
     // Now the leader sees them as a member.
-    await page.goto(`${teamUrl}?tag=react#buscar`);
+    await page.reload(); // same URL as before, so a goto would not refetch
     await expect(cardOf(page, peer1.name).getByText("Já é integrante da equipe.")).toBeVisible();
   });
 
