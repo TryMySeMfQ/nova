@@ -11,6 +11,7 @@ export function messageForDbError(error: { message?: string; code?: string } | n
   if (text.includes("forbidden") || error?.code === "42501") {
     return "Você não tem permissão para esta ação.";
   }
+  if (text.includes("incomplete_team_profile")) return "Para publicar a equipe, escreva uma descrição de pelo menos 20 caracteres.";
   if (text.includes("avatar_locked")) return "Esta cor ou moldura ainda não foi desbloqueada.";
   if (text.includes("team_full")) return "A equipe já tem o número máximo de integrantes (10).";
   if (text.includes("cannot_remove_leader")) return "A liderança da equipe não pode ser removida.";

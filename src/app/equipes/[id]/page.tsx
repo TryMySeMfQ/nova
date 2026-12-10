@@ -6,12 +6,24 @@ import { ConfirmActionForm } from "@/components/form/confirm-action-form";
 import { FormSkeleton } from "@/components/layout/form-skeleton";
 import { Avatar } from "@/components/layout/avatar";
 import { PageShell } from "@/components/layout/page-shell";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { Badge } from "@/components/ui/badge";
-import { requireDeveloper } from "@/features/identity/server/viewer";
-import { cancelInvitationAction, inviteToTeamAction, removeMemberAction } from "@/features/teams/actions";
+import { getViewer } from "@/features/identity/server/viewer";
+import { listSkillCatalog } from "@/features/skills/server/queries";
+import { SkillPicker } from "@/features/skills/components/skill-picker";
+import {
+  cancelInvitationAction,
+  inviteToTeamAction,
+  removeMemberAction,
+  setMyTeamVisibilityAction,
+  setTeamSkillsAction,
+  updateTeamProfileAction,
+} from "@/features/teams/actions";
+import { PublicTeamProfile } from "@/features/teams/components/public-team";
+import { TeamProfileForm } from "@/features/teams/components/team-profile-form";
 import { TeamCandidates } from "@/features/teams/components/team-candidates";
 import { InviteForm } from "@/features/teams/components/team-forms";
-import { getTeam } from "@/features/teams/server/queries";
+import { getPublicTeam, getTeam, getTeamProfile, listPublicTeamMembers, listPublicTeamSkills } from "@/features/teams/server/queries";
 
 export const metadata: Metadata = { title: "Equipe", robots: { index: false } };
 
@@ -20,7 +32,7 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "sh
 
 export default function TeamPage({ params, searchParams }: PageProps<"/equipes/[id]">) {
   return (
-    <PageShell breadcrumbs={[{ label: "Equipes", href: "/equipes" }, { label: "Equipe" }]} title="Equipe" width="wide">
+    <PageShell title="Equipe" width="wide">
       <Suspense fallback={<FormSkeleton fields={3} />}>
         <Team params={params} searchParams={searchParams} />
       </Suspense>
@@ -36,14 +48,23 @@ async function Team({
   searchParams: PageProps<"/equipes/[id]">["searchParams"];
 }) {
   const { id } = await params;
-  const viewer = await requireDeveloper(`/equipes/${id}`);
-  const detail = await getTeam(id);
-  if (!detail) notFound();
+  const viewer = await getViewer();
+  // Members and the leadership get the management view (RLS only returns teams they belong to).
+  // Everyone else, signed in or not, gets the public profile when the team published one.
+  const detail = viewer?.role === "developer" ? await getTeam(id) : null;
+  if (!viewer || !detail) {
+    const publicTeam = await getPublicTeam(id);
+    if (!publicTeam) notFound();
+    const [skills, members] = await Promise.all([listPublicTeamSkills(id), listPublicTeamMembers(id)]);
+    return <PublicTeamProfile team={publicTeam} skills={skills} members={members} />;
+  }
   const { team, members, invitations } = detail;
   const isLeader = team.leader_id === viewer.id;
+  const [profile, catalog] = await Promise.all([getTeamProfile(id, viewer.id), isLeader ? listSkillCatalog() : null]);
 
   return (
     <div className="grid gap-8">
+      <Breadcrumbs items={[{ label: "Equipes", href: "/equipes" }, { label: "Equipe" }]} />
       <header className="flex flex-wrap items-center gap-5 panel p-6">
         <Avatar name={team.name} className="size-16 text-2xl" />
         <div className="grid min-w-0 flex-1 gap-2">
@@ -153,6 +174,57 @@ async function Team({
                 ))}
               </ul>
             </section>
+          ) : null}
+        </>
+      ) : null}
+
+      {profile ? (
+        <section className="grid gap-3 panel p-4" aria-labelledby="visibilidade">
+          <h3 id="visibilidade" className="text-lg font-semibold">
+            Seu nome no perfil público
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            {profile.is_public ? "A equipe está pública." : "A equipe ainda é privada."} Seu nome só aparece se você escolher
+            e se a equipe estiver pública. Por padrão, ninguém aparece.
+          </p>
+          <div className="max-w-xs">
+            <ConfirmActionForm
+              action={setMyTeamVisibilityAction.bind(null, team.id, !profile.show_public)}
+              label={profile.show_public ? "Ocultar meu nome" : "Mostrar meu nome"}
+              pendingLabel="Salvando…"
+              variant={profile.show_public ? "outline" : "default"}
+            />
+          </div>
+          {profile.is_public ? (
+            <p className="text-sm text-muted-foreground">
+              O endereço desta página também é o endereço público: quem não é da equipe vê o perfil público.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
+      {isLeader && profile ? (
+        <>
+          <TeamProfileForm
+            action={updateTeamProfileAction.bind(null, team.id)}
+            initial={{
+              description: profile.description ?? "",
+              specialties: (profile.specialties ?? []).join(", "),
+              availability: profile.availability ?? "",
+              workMode: profile.work_mode ?? "",
+              location: profile.location ?? "",
+              isPublic: profile.is_public,
+            }}
+          />
+          {catalog && catalog.length > 0 ? (
+            <SkillPicker
+              catalog={catalog}
+              initialIds={profile.skills.map((skill) => skill.id)}
+              action={setTeamSkillsAction.bind(null, team.id)}
+              heading="Tecnologias da equipe"
+              hint="Escolha até 15 tecnologias que a equipe domina. São informadas por vocês e a Nova não as verifica. Aparecem no perfil público quando a equipe estiver pública."
+              submitLabel="Salvar tecnologias"
+            />
           ) : null}
         </>
       ) : null}

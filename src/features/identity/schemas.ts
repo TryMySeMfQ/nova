@@ -104,16 +104,27 @@ export function normalizeWebsiteUrl(input: string): string | null | undefined {
   }
 }
 
-const optionalText = (max: number, label: string) =>
+export const optionalText = (max: number, label: string, min = 2) =>
   z
     .string()
     .optional()
     .default("")
     .transform((value) => value.trim())
-    .refine((value) => value === "" || (value.length >= 2 && value.length <= max), `${label}: use de 2 a ${max} caracteres.`)
+    .refine((value) => value === "" || (value.length >= min && value.length <= max), `${label}: use de ${min} a ${max} caracteres.`)
     .transform((value) => (value === "" ? null : value));
 
-const optionalChoice = <T extends readonly [string, ...string[]]>(values: T, message: string) =>
+/** A comma separated list: trimmed, without repeats, at most `maxItems` items of `maxLength` characters; null when empty. */
+export const commaList = (maxItems: number, maxLength: number, label: string) =>
+  z
+    .string()
+    .optional()
+    .default("")
+    .transform((value) => [...new Set(value.split(",").map((item) => item.trim()).filter(Boolean))])
+    .refine((list) => list.length <= maxItems, `Informe no máximo ${maxItems} ${label}.`)
+    .refine((list) => list.every((item) => item.length <= maxLength), `Cada item deve ter no máximo ${maxLength} caracteres.`)
+    .transform((list) => (list.length === 0 ? null : list));
+
+export const optionalChoice = <T extends readonly [string, ...string[]]>(values: T, message: string) =>
   z
     .string()
     .optional()
@@ -127,14 +138,7 @@ export const professionalSchema = z.object({
   specialty: optionalText(60, "Especialidade"),
   experienceLevel: optionalChoice(EXPERIENCE_LEVELS, "Escolha um nível da lista."),
   location: optionalText(80, "Localização"),
-  languages: z
-    .string()
-    .optional()
-    .default("")
-    .transform((value) => [...new Set(value.split(",").map((item) => item.trim()).filter(Boolean))])
-    .refine((list) => list.length <= MAX_LANGUAGES, `Informe no máximo ${MAX_LANGUAGES} idiomas.`)
-    .refine((list) => list.every((item) => item.length <= 30), "Cada idioma deve ter no máximo 30 caracteres.")
-    .transform((list) => (list.length === 0 ? null : list)),
+  languages: commaList(MAX_LANGUAGES, 30, "idiomas"),
   availability: optionalChoice(AVAILABILITIES, "Escolha uma opção da lista."),
   workMode: optionalChoice(WORK_MODES, "Escolha uma opção da lista."),
   linkedinUrl: z

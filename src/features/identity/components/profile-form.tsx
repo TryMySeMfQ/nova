@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/form/form-message";
+import { SelectField, toOptions } from "@/components/form/select-field";
 import { TextField } from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -59,51 +60,6 @@ type Professional = {
   websiteUrl: string;
 };
 
-const selectClass =
-  "h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
-
-function SelectField({
-  id,
-  label,
-  options,
-  defaultValue,
-  error,
-}: {
-  id: string;
-  label: string;
-  options: readonly { value: string; label: string }[];
-  defaultValue: string;
-  error?: string;
-}) {
-  return (
-    <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
-      <select
-        id={id}
-        name={id}
-        defaultValue={defaultValue}
-        className={selectClass}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-      >
-        <option value="">Não informar</option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      {error ? (
-        <p id={`${id}-error`} className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-const toOptions = (values: readonly string[], labels: Record<string, string>) =>
-  values.map((value) => ({ value, label: labels[value] }));
 
 export function ProfileForm({ role, initial }: ProfileFormProps) {
   const [state, formAction, pending] = useActionState(updateProfileAction, idleState);

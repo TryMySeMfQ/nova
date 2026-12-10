@@ -284,7 +284,9 @@ test.describe("skill tags: profile, directory and team search", () => {
     const contractor = await browser.newPage();
     await signIn(contractor, client.email);
     await contractor.goto(teamUrl);
-    await expect(contractor).toHaveURL(/\/meus-projetos/);
+    // D-86: someone outside the team gets the public page, or a 404 while the team is private. Never the management view.
+    await expect(contractor.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+    await expect(contractor.getByRole("heading", { name: "Buscar por habilidade" })).toHaveCount(0);
     await contractor.close();
   });
 });

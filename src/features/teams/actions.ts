@@ -8,7 +8,7 @@ import { getViewer } from "@/features/identity/server/viewer";
 import type { ActionState } from "@/features/identity/types";
 import { messageForDbError } from "@/features/projects/errors";
 import { proposalSchema, uuidSchema } from "@/features/projects/schemas";
-import { createTeamSchema, inviteSchema } from "./schemas";
+import { createTeamSchema, inviteSchema, teamProfileSchema, teamSkillsSchema } from "./schemas";
 
 const NOT_ALLOWED: ActionState = { status: "error", message: "Você não tem permissão para esta ação." };
 
@@ -146,4 +146,66 @@ export async function sendTeamProposalAction(
   if (error) return { status: "error", message: messageForDbError(error), values: raw };
   refresh();
   return { status: "success", message: "Proposta da equipe enviada. O contratante poderá ler a mensagem." };
+}
+
+const TEAM_PROFILE_FIELDS = ["description", "specialties", "availability", "workMode", "location"] as const;
+
+/** Leadership only: the public profile of the team. Publishing needs a description (schema and database). */
+export async function updateTeamProfileAction(teamId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const viewer = await getViewer();
+  if (!viewer || viewer.role !== "developer" || !uuidSchema.safeParse(teamId).success) return NOT_ALLOWED;
+
+  const raw = Object.fromEntries(TEAM_PROFILE_FIELDS.map((key) => [key, text(formData, key)]));
+  const isPublic = formData.get("isPublic") === "on";
+  const values = { ...raw, isPublic: isPublic ? "on" : "" };
+  const parsed = teamProfileSchema.safeParse({ ...raw, isPublic });
+  if (!parsed.success) {
+    return { status: "error", message: "Revise os campos destacados.", fieldErrors: fieldErrorsFrom(parsed.error), values };
+  }
+  const { description, specialties, availability, workMode, location } = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("update_team_profile", {
+    p_team: teamId,
+    p_description: description,
+    p_specialties: specialties,
+    p_availability: availability,
+    p_work_mode: workMode,
+    p_location: location,
+    p_public: parsed.data.isPublic,
+  });
+  if (error) return { status: "error", message: messageForDbError(error), values };
+  refresh();
+  return {
+    status: "success",
+    message: parsed.data.isPublic ? "Perfil salvo. A equipe está pública." : "Perfil salvo. A equipe continua privada.",
+    values,
+  };
+}
+
+/** Leadership only: replaces the technologies of the team. */
+export async function setTeamSkillsAction(teamId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  const viewer = await getViewer();
+  if (!viewer || viewer.role !== "developer" || !uuidSchema.safeParse(teamId).success) return NOT_ALLOWED;
+
+  const skillIds = formData.getAll("skillIds").filter((v): v is string => typeof v === "string");
+  const parsed = teamSkillsSchema.safeParse({ skillIds });
+  if (!parsed.success) {
+    return { status: "error", message: "Revise as habilidades escolhidas.", fieldErrors: fieldErrorsFrom(parsed.error) };
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_team_skills", { p_team: teamId, p_skill_ids: parsed.data.skillIds });
+  if (error) return { status: "error", message: messageForDbError(error) };
+  refresh();
+  return { status: "success", message: "Tecnologias salvas." };
+}
+
+/** A member chooses whether their name shows on the public team page. Only their own row changes. */
+export async function setMyTeamVisibilityAction(teamId: string, show: boolean): Promise<ActionState> {
+  const viewer = await getViewer();
+  if (!viewer || viewer.role !== "developer" || !uuidSchema.safeParse(teamId).success) return NOT_ALLOWED;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_my_team_visibility", { p_team: teamId, p_show: show });
+  if (error) return { status: "error", message: messageForDbError(error) };
+  refresh();
+  return { status: "success", message: show ? "Seu nome aparece no perfil público." : "Seu nome não aparece mais no perfil público." };
 }
