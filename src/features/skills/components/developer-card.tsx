@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AVAILABILITY_LABELS, EXPERIENCE_LABELS, WORK_MODE_LABELS } from "@/features/identity/constants";
 import type { DeveloperRow } from "../server/search";
 
 const sinceFormat = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
@@ -14,6 +15,13 @@ export function DeveloperCard({ developer, footer }: { developer: DeveloperRow; 
   const bio = developer.bio ?? "";
   const snippet = bio.length > 160 ? `${bio.slice(0, 160).trimEnd()}…` : bio;
 
+  const facts = [
+    developer.availability ? AVAILABILITY_LABELS[developer.availability] : null,
+    developer.experience_level ? EXPERIENCE_LABELS[developer.experience_level] : null,
+    developer.work_mode ? WORK_MODE_LABELS[developer.work_mode] : null,
+    developer.location,
+  ].filter(Boolean);
+
   return (
     <Card className="h-full transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:border-ring">
       <CardHeader>
@@ -25,6 +33,8 @@ export function DeveloperCard({ developer, footer }: { developer: DeveloperRow; 
         <CardDescription>Na Nova desde {sinceFormat.format(new Date(developer.created_at))}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
+        {developer.headline ? <p className="font-medium">{developer.headline}</p> : null}
+        {facts.length > 0 ? <p className="text-sm text-muted-foreground">{facts.join(" · ")}</p> : null}
         {snippet ? (
           <p className="text-sm text-muted-foreground">{snippet}</p>
         ) : (

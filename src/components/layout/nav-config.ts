@@ -16,7 +16,11 @@ const BY_ROLE: Record<AccountRole, readonly NavItem[]> = {
     { href: "/equipes", label: "Equipes" },
     { href: "/progresso", label: "Progresso" },
   ],
-  client: [{ href: "/meus-projetos", label: "Meus projetos" }],
+  client: [
+    { href: "/meus-projetos", label: "Meus projetos" },
+    { href: "/equipes/explorar", label: "Equipes" },
+    { href: "/favoritos", label: "Favoritos" },
+  ],
 };
 
 /** Only routes that exist and work: nothing here is a placeholder. */

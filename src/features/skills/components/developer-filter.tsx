@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { MAX_FILTER_TAGS } from "../filter";
 import type { Skill } from "../server/queries";
@@ -13,6 +14,10 @@ type DeveloperFilterProps = {
   /** Where "Limpar filtros" goes. Defaults to `action`. */
   clearHref?: string;
   ariaLabel?: string;
+  /** More filters, rendered before the buttons (profile filters of the marketplace). */
+  extra?: ReactNode;
+  /** True when something besides tags is filtered, so "Limpar filtros" shows. */
+  filtered?: boolean;
 };
 
 /**
@@ -26,6 +31,8 @@ export function DeveloperFilter({
   action = "/desenvolvedores",
   clearHref = action,
   ariaLabel = "Filtrar desenvolvedores por habilidade",
+  extra,
+  filtered = false,
 }: DeveloperFilterProps) {
   const chosen = new Set(selected);
   const categories = new Map<string, Skill[]>();
@@ -74,9 +81,11 @@ export function DeveloperFilter({
         })}
       </div>
 
+      {extra}
+
       <div className="flex flex-wrap gap-2">
         <Button type="submit">Filtrar</Button>
-        {selected.length > 0 ? (
+        {selected.length > 0 || filtered ? (
           <Button asChild variant="outline">
             <Link href={clearHref}>Limpar filtros</Link>
           </Button>

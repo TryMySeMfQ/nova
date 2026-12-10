@@ -9,12 +9,15 @@ export function SelectField({
   options,
   defaultValue,
   error,
+  emptyLabel = "Não informar",
 }: {
   id: string;
   label: string;
   options: readonly { value: string; label: string }[];
   defaultValue: string;
   error?: string;
+  /** Text of the option that means "no value" (a filter says "Qualquer"). */
+  emptyLabel?: string;
 }) {
   return (
     <div className="grid gap-2">
@@ -27,7 +30,7 @@ export function SelectField({
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
       >
-        <option value="">Não informar</option>
+        <option value="">{emptyLabel}</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
