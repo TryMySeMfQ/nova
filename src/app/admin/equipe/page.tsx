@@ -39,7 +39,7 @@ async function StaffAdmin() {
         </h2>
         <ul className="grid gap-3">
           {staff.map((member) => (
-            <li key={member.user_id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4">
+            <li key={member.user_id} className="flex flex-wrap items-center justify-between gap-3 panel p-4">
               <div className="grid gap-1">
                 <span className="font-medium">{member.display_name ?? "Sem nome"}</span>
                 <span className="text-sm text-muted-foreground">{member.email}</span>

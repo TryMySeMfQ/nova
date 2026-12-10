@@ -80,7 +80,7 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
           </Alert>
         ) : null}
 
-        <dl className="grid gap-4 rounded-xl border border-border p-5 sm:grid-cols-3">
+        <dl className="grid gap-4 panel p-5 sm:grid-cols-3">
           <div className="grid gap-1">
             <dt className="text-sm text-muted-foreground">Remuneração</dt>
             <dd className="font-medium">{formatRange(project.remuneration_min_cents, project.remuneration_max_cents)}</dd>
@@ -152,7 +152,7 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
         ) : (
           <ul className="grid gap-4">
             {proposals.map((proposal) => (
-              <li key={proposal.id} className="grid gap-2 rounded-xl border border-border p-5">
+              <li key={proposal.id} className="grid gap-2 panel p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="font-medium">
                     {proposal.team ? <span>Equipe {proposal.team.name} · liderança: </span> : null}

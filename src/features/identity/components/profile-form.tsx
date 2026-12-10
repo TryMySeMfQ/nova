@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { FormMessage } from "@/components/form/form-message";
 import { TextField } from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
@@ -13,17 +13,20 @@ import { idleState } from "../types";
 
 type ProfileFormProps = {
   role: AccountRole;
-  initial: { displayName: string; bio: string; isPublic: boolean };
+  initial: { displayName: string; bio: string; isPublic: boolean; githubUrl: string };
 };
 
 export function ProfileForm({ role, initial }: ProfileFormProps) {
   const [state, formAction, pending] = useActionState(updateProfileAction, idleState);
   const errors = state.fieldErrors ?? {};
   const canBePublic = role === "developer";
+  const [bioLength, setBioLength] = useState((state.values?.bio ?? initial.bio).length);
 
   return (
-    <form action={formAction} className="grid gap-6" noValidate>
+    <form action={formAction} className="grid gap-8" noValidate>
       <FormMessage state={state} />
+
+      <h2 className="font-heading text-2xl font-semibold">Editar perfil</h2>
 
       <TextField
         id="displayName"
@@ -42,14 +45,16 @@ export function ProfileForm({ role, initial }: ProfileFormProps) {
           name="bio"
           rows={5}
           maxLength={500}
+          onChange={(event) => setBioLength(event.target.value.length)}
           defaultValue={state.values?.bio ?? initial.bio}
           aria-describedby={["bio-hint", errors.bio ? "bio-error" : null]
             .filter(Boolean)
             .join(" ")}
           aria-invalid={errors.bio ? true : undefined}
         />
-        <p id="bio-hint" className="text-sm text-muted-foreground">
-          Até 500 caracteres. Conte, em poucas palavras, quem você é.
+        <p id="bio-hint" className="flex justify-between gap-4 text-sm text-muted-foreground">
+          <span>Conte, em poucas palavras, quem você é.</span>
+          <span aria-hidden="true">{bioLength} / 500</span>
         </p>
         {errors.bio ? (
           <p id="bio-error" className="text-sm text-destructive">
@@ -59,7 +64,22 @@ export function ProfileForm({ role, initial }: ProfileFormProps) {
       </div>
 
       {canBePublic ? (
-        <div className="flex items-start gap-3">
+        <TextField
+          id="githubUrl"
+          name="githubUrl"
+          label="GitHub"
+          placeholder="github.com/seu-usuario"
+          maxLength={80}
+          inputMode="url"
+          autoComplete="off"
+          defaultValue={state.values?.githubUrl ?? initial.githubUrl}
+          hint="Opcional. Aparece no seu perfil público."
+          error={errors.githubUrl?.[0]}
+        />
+      ) : null}
+
+      {canBePublic ? (
+        <div className="flex items-start gap-3 panel p-4">
           <Checkbox
             id="isPublic"
             name="isPublic"

@@ -5,6 +5,7 @@ import { MISSIONS } from "../constants";
 /** First steps. A mission is done when its badge has been earned. */
 export function MissionsList({ earnedBadges }: { earnedBadges: Set<string> }) {
   const done = MISSIONS.filter((mission) => earnedBadges.has(mission.badge)).length;
+  const current = MISSIONS.find((mission) => !earnedBadges.has(mission.badge))?.badge;
 
   return (
     <section aria-labelledby="missoes" className="grid gap-3">
@@ -15,8 +16,12 @@ export function MissionsList({ earnedBadges }: { earnedBadges: Set<string> }) {
         {MISSIONS.map((mission) => {
           const complete = earnedBadges.has(mission.badge);
           const Icon = complete ? Check : Circle;
+          const isCurrent = mission.badge === current;
           return (
-            <li key={mission.badge} className="flex items-start gap-3 rounded-xl border border-border p-4">
+            <li
+              key={mission.badge}
+              className={`flex items-start gap-3 panel p-4 ${isCurrent ? "border-primary bg-primary/10" : ""} ${complete ? "opacity-80" : ""}`}
+            >
               <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${complete ? "text-success" : "text-muted-foreground"}`} />
               <div className="grid gap-1">
                 <p className="font-medium">
@@ -24,7 +29,14 @@ export function MissionsList({ earnedBadges }: { earnedBadges: Set<string> }) {
                 </p>
                 <p className="text-sm text-muted-foreground">{mission.hint}</p>
                 {complete ? null : (
-                  <Link href={mission.href} className="text-sm text-primary-text underline underline-offset-4">
+                  <Link
+                    href={mission.href}
+                    className={
+                      isCurrent
+                        ? "mt-1 inline-flex h-9 w-fit items-center rounded-xl bg-primary px-3 text-sm font-medium text-primary-foreground"
+                        : "text-sm text-primary-text underline underline-offset-4"
+                    }
+                  >
                     Ir agora
                   </Link>
                 )}

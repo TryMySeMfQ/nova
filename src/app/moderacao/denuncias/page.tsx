@@ -40,7 +40,7 @@ async function Reports() {
       ) : (
         <ul className="grid gap-3">
           {reports.map((report) => (
-            <li key={report.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-5">
+            <li key={report.id} className="flex flex-wrap items-center justify-between gap-3 panel p-5">
               <div className="grid gap-1">
                 <p className="font-medium">
                   {REPORT_TARGET_LABEL[report.target_type]} · {REPORT_REASON_LABEL[report.reason]}

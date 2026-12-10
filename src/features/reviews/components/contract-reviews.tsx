@@ -55,7 +55,7 @@ export function ContractReviews({
           return (
             <div key={reviewee.id} className="grid gap-3">
               {mine ? (
-                <div className="grid gap-2 rounded-xl border border-border p-5">
+                <div className="grid gap-2 panel p-5">
                   <p className="text-sm text-muted-foreground">Sua avaliação de {reviewee.name}</p>
                   <StarRating rating={mine.rating} />
                   {mine.comment ? <p className="whitespace-pre-line">{mine.comment}</p> : null}
@@ -85,7 +85,7 @@ export function ContractReviews({
         ) : (
           <ul className="grid gap-3">
             {received.map((review) => (
-              <li key={review.id} className="grid gap-2 rounded-xl border border-border p-5">
+              <li key={review.id} className="grid gap-2 panel p-5">
                 <p className="text-sm text-muted-foreground">
                   {review.reviewer?.display_name ?? "Alguém"} · {dateFormat.format(new Date(review.created_at))}
                 </p>

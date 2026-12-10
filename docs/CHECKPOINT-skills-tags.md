@@ -16,7 +16,7 @@
 
 **O que o Claude precisa saber (não está na conversa antiga)**
 - Preferências de trabalho da pessoa: conversa em português do Brasil; **explicar e pedir aprovação antes de ações que saem da máquina** (push, pull request, aplicar migration); a pessoa costuma responder "pode seguir" por etapa. Commits e código em inglês, interface e docs em português.
-- Respeite o `CLAUDE.md`: explicar o que entendeu e listar os arquivos antes de editar; não editar migration já aplicada (a `20261209100000_profile_skills.sql` **ainda pode** ser editada, pois nunca foi aplicada; depois de aplicada, só com nova migration); não afirmar que testes passaram sem rodá-los.
+- Respeite o `CLAUDE.md`: explicar o que entendeu e listar os arquivos antes de editar; não editar migration já aplicada (a `20261210100000_profile_skills.sql` **ainda pode** ser editada, pois nunca foi aplicada; depois de aplicada, só com nova migration); não afirmar que testes passaram sem rodá-los.
 - Decisões já tomadas: D-73 a D-82 em `docs/product/DECISIONS.md`. Não reabrir sem pedir.
 - Roteiro sugerido: ler `CLAUDE.md`, `AGENTS.md` e este arquivo; conferir o estado do PR #3; seguir a seção 3 (aplicar a migration), depois 4 (testes de RLS), 5b a 5e (conferência manual e E2E) e a revisão final.
 
@@ -38,7 +38,7 @@ As tags são as habilidades do catálogo `skills`, escolhidas por cada desenvolv
 
 ## 3. Tarefa pendente 1: aplicar a migration (precisa de acesso ao Supabase)
 
-Arquivo: `supabase/migrations/20261209100000_profile_skills.sql`. Ele cria a tabela `profile_skills` e quatro funções (`set_profile_skills`, `search_developers`, `search_developers_for_team`, `invite_to_team_by_profile`). **Não altera nenhuma tabela existente.**
+Arquivo: `supabase/migrations/20261210100000_profile_skills.sql`. Ele cria a tabela `profile_skills` e quatro funções (`set_profile_skills`, `search_developers`, `search_developers_for_team`, `invite_to_team_by_profile`). **Não altera nenhuma tabela existente.**
 
 **Antes de aplicar**
 1. Confirme que a migration está no seu repositório (veja a seção 7: o trabalho pode ainda não ter sido enviado ao GitHub).
@@ -49,7 +49,7 @@ Arquivo: `supabase/migrations/20261209100000_profile_skills.sql`. Ele cria a tab
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/apply-migrations.ps1
 ```
-Ele faz `supabase login`, pede a senha do banco (Project Settings > Database), faz `link` com o projeto `wpcfntjzihsnhcgzaowq`, mostra com `db push --dry-run` o que será aplicado e pergunta antes de aplicar. **Confira que só aparece `20261209100000_profile_skills.sql`.** Se aparecer outra, pare e investigue antes de responder "s".
+Ele faz `supabase login`, pede a senha do banco (Project Settings > Database), faz `link` com o projeto `wpcfntjzihsnhcgzaowq`, mostra com `db push --dry-run` o que será aplicado e pergunta antes de aplicar. **Confira que só aparece `20261210100000_profile_skills.sql`.** Se aparecer outra, pare e investigue antes de responder "s".
 
 Observação do histórico do projeto: a conexão direta ao banco é só IPv6. Em redes sem IPv6, use o pooler (porta 6543) com `--db-url`.
 
@@ -126,9 +126,9 @@ Os Passos 2 a 4 (telas) podem ser desenvolvidos e testados localmente (testes un
 Por isso: **não declare os Passos 2 a 5 concluídos antes de aplicar a migration e rodar `npm run check` e `npm run e2e`.**
 
 ## 7. Estado do código ao escrever este checkpoint
-- Branch: `main`. O trabalho listado abaixo estava **só na máquina de quem o criou, sem commit e sem push** quando este arquivo foi escrito. Se o seu clone não tem `supabase/migrations/20261209100000_profile_skills.sql`, o trabalho ainda não foi compartilhado: peça a quem criou que faça commit e push (de preferência em uma branch, por exemplo `feat/skills-tags`).
+- Branch: `main`. O trabalho listado abaixo estava **só na máquina de quem o criou, sem commit e sem push** quando este arquivo foi escrito. Se o seu clone não tem `supabase/migrations/20261210100000_profile_skills.sql`, o trabalho ainda não foi compartilhado: peça a quem criou que faça commit e push (de preferência em uma branch, por exemplo `feat/skills-tags`).
 - Branch com o trabalho: `feat/skills-tags` (já enviada ao GitHub).
-- Passo 1 (banco): `supabase/migrations/20261209100000_profile_skills.sql`, `tests/db/profile-skills.db.test.ts`, spec, ADR e decisões.
+- Passo 1 (banco): `supabase/migrations/20261210100000_profile_skills.sql`, `tests/db/profile-skills.db.test.ts`, spec, ADR e decisões.
 - Passo 2 (perfil): `src/features/skills/` (`constants.ts`, `schemas.ts`, `actions.ts`, `server/queries.ts`, `components/skill-picker.tsx`, `components/skill-tags.tsx`); editados `src/app/perfil/page.tsx`, `src/app/desenvolvedores/[id]/page.tsx` e `src/features/projects/errors.ts`; testes `tests/unit/skills-*.test.*`.
 - Passo 3 (listagem): `src/app/desenvolvedores/page.tsx` (novo); `src/features/skills/filter.ts`, `server/search.ts`, `components/developer-card.tsx`, `components/developer-filter.tsx` (novos); link no menu em `src/components/layout/auth-nav.tsx`; testes `tests/unit/skills-filter.test.ts`, `skills-search.test.ts`, `skills-directory-ui.test.tsx`.
 - Passo 4 (equipe): `src/features/teams/components/team-candidates.tsx` (novo); editados `src/features/teams/actions.ts` (`inviteToTeamByProfileAction`), `src/app/equipes/[id]/page.tsx`, `src/features/skills/filter.ts` (`searchHref`), `server/search.ts` (`searchDevelopersForTeam`), `components/developer-filter.tsx` e `developer-card.tsx`; testes `tests/unit/teams-invite-by-profile.test.ts`, `team-candidates.test.tsx` e ampliados `skills-filter`/`skills-search`.
@@ -145,4 +145,4 @@ Por isso: **não declare os Passos 2 a 5 concluídos antes de aplicar a migratio
 - Antes de editar, explique o que entendeu e liste os arquivos (`CLAUDE.md`, diretriz 1).
 
 ## 9. Prompt sugerido para o Claude de quem tem acesso
-> Leia `CLAUDE.md`, `AGENTS.md` e `docs/CHECKPOINT-skills-tags.md`. Confirme que a migration `20261209100000_profile_skills.sql` existe no repositório, rode `npx vitest run tests/db/profile-skills.db.test.ts` e me guie na seção 3 (aplicar a migration; eu rodo o script interativo). Depois escreva e rode os testes de RLS da seção 4, atualize a documentação da seção 5 e só então siga para o Passo 2 da spec `docs/specs/skills-tags.md`.
+> Leia `CLAUDE.md`, `AGENTS.md` e `docs/CHECKPOINT-skills-tags.md`. Confirme que a migration `20261210100000_profile_skills.sql` existe no repositório, rode `npx vitest run tests/db/profile-skills.db.test.ts` e me guie na seção 3 (aplicar a migration; eu rodo o script interativo). Depois escreva e rode os testes de RLS da seção 4, atualize a documentação da seção 5 e só então siga para o Passo 2 da spec `docs/specs/skills-tags.md`.

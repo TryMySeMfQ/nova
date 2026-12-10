@@ -254,8 +254,9 @@ export async function updateProfileAction(
     displayName: text(formData, "displayName"),
     bio: text(formData, "bio"),
     isPublic: checked(formData, "isPublic"),
+    githubUrl: text(formData, "githubUrl"),
   };
-  const values = { displayName: raw.displayName, bio: raw.bio };
+  const values = { displayName: raw.displayName, bio: raw.bio, githubUrl: raw.githubUrl };
 
   const parsed = profileSchema.safeParse(raw);
   if (!parsed.success) {
@@ -287,6 +288,7 @@ export async function updateProfileAction(
       display_name: parsed.data.displayName,
       bio: parsed.data.bio,
       is_public: isPublic,
+      github_url: parsed.data.githubUrl,
     })
     .eq("id", user.id)
     .select("id")

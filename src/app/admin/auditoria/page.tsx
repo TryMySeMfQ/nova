@@ -34,7 +34,7 @@ async function Audit() {
       {rows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center">Nenhum registro ainda.</div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border">
+        <div className="overflow-x-auto panel">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Registro de auditoria</caption>
             <thead className="bg-muted">

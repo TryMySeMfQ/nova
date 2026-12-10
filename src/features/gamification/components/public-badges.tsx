@@ -14,7 +14,7 @@ export function PublicBadges({ badges }: { badges: BadgeDef[] }) {
         {badges.map((badge) => {
           const Icon = iconFor(badge.icon);
           return (
-            <li key={badge.code} className="flex items-center gap-2 rounded-xl border border-border px-3 py-2" title={badge.description}>
+            <li key={badge.code} className="flex items-center gap-2 panel px-3 py-2" title={badge.description}>
               <Icon aria-hidden="true" className="size-5 text-success" />
               <span className="grid">
                 <span className="font-medium">{badge.name}</span>

@@ -26,7 +26,7 @@ export function ChallengesList({ challenges }: { challenges: ChallengeView[] }) 
           {challenges.map((challenge) => {
             const status = statusOf(challenge);
             return (
-              <li key={challenge.id} className="grid gap-2 rounded-xl border border-border p-4">
+              <li key={challenge.id} className="grid gap-2 panel p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-medium">{challenge.title}</h3>
                   <Badge variant="outline" className={challenge.done ? "border-success text-success" : "text-muted-foreground"}>

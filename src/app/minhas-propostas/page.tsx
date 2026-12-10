@@ -50,7 +50,7 @@ async function MyProposals() {
   return (
     <ul className="grid gap-4">
       {proposals.map((proposal) => (
-        <li key={proposal.id} className="grid gap-3 rounded-xl border border-border p-5">
+        <li key={proposal.id} className="grid gap-3 panel p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-medium">
               {proposal.project ? (

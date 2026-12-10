@@ -20,6 +20,22 @@ const text = (formData: FormData, key: string) => {
 
 /* ---------------------------- The signed-in developer ---------------------------- */
 
+/** Saves the avatar choice. What is unlocked is decided by the database, never by this form. */
+export async function updateAvatarAction(_previous: ActionState, formData: FormData): Promise<ActionState> {
+  const viewer = await getViewer();
+  if (!viewer || viewer.role !== "developer") return NOT_ALLOWED;
+  const choice = (key: string) => {
+    const value = text(formData, key);
+    return /^[a-z]{3,10}$/.test(value) ? value : null;
+  };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_my_avatar", { p_color: choice("color"), p_frame: choice("frame") });
+  if (error) return { status: "error", message: messageForDbError(error) };
+  refresh();
+  return { status: "success", message: "Avatar salvo." };
+}
+
+
 export async function setBadgeVisibilityAction(badge: string, show: boolean): Promise<ActionState> {
   const viewer = await getViewer();
   if (!viewer || viewer.role !== "developer" || !BADGE_CODE.test(badge)) return NOT_ALLOWED;

@@ -14,14 +14,16 @@ export function BadgeCatalog({ catalog, mine }: { catalog: BadgeDef[]; mine: MyB
       <h2 id="medalhas" className="text-lg font-medium">
         Medalhas ({earned.size} de {catalog.length})
       </h2>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {catalog.map((badge) => {
           const own = earned.get(badge.code);
           const Icon = own ? iconFor(badge.icon) : Lock;
           return (
-            <li key={badge.code} className={`grid gap-2 rounded-xl border p-4 ${own ? "border-success" : "border-border"}`}>
+            <li key={badge.code} className={`grid content-start gap-3 rounded-2xl border p-4 ${own ? "border-success bg-success/10 shadow-[0_0_28px_-12px_var(--success)]" : "border-border bg-card/40"}`}>
               <div className="flex items-start gap-3">
-                <Icon aria-hidden="true" className={`mt-0.5 size-6 shrink-0 ${own ? "text-success" : "text-muted-foreground"}`} />
+                <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl ${own ? "bg-success/20 text-success" : "bg-muted text-muted-foreground"}`}>
+                  <Icon className="size-6" />
+                </span>
                 <div className="grid gap-1">
                   <p className="flex flex-wrap items-center gap-2 font-medium">
                     {badge.name}

@@ -93,7 +93,7 @@ scripts/            utilitários (aplicar migrations)
 | Item | Situação |
 |---|---|
 | Código das fases 0 a 6, avaliações e assistente | Pronto; testes automáticos passando |
-| Migrations (13 de 13) | Aplicadas ao projeto de desenvolvimento em 2026-12-07; testes de RLS remotos passando |
+| Migrations (15 de 15) | Aplicadas ao projeto de desenvolvimento em 2026-12-07; testes de RLS remotos passando |
 | Assistente com modelo real | **Não verificado** (evals usam modelo simulado); roteiro na spec |
 | Deploy público | **Não feito** ([`docs/DEPLOY.md`](docs/DEPLOY.md)) |
 | Notificações | Banco pronto, sem tela nem decisão aprovada |

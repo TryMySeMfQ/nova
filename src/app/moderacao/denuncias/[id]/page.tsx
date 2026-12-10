@@ -39,7 +39,7 @@ async function Report({ params }: { params: PageProps<"/moderacao/denuncias/[id]
 
   return (
     <div className="grid gap-6">
-      <dl className="grid gap-3 rounded-xl border border-border p-5 sm:grid-cols-2">
+      <dl className="grid gap-3 panel p-5 sm:grid-cols-2">
         <div>
           <dt className="text-sm text-muted-foreground">Alvo</dt>
           <dd className="font-medium">{REPORT_TARGET_LABEL[report.target_type]}</dd>
@@ -80,7 +80,7 @@ async function Report({ params }: { params: PageProps<"/moderacao/denuncias/[id]
       ) : null}
 
       {comment ? (
-        <section className="grid gap-2 rounded-xl border border-border p-5" aria-label="Comentário denunciado">
+        <section className="grid gap-2 panel p-5" aria-label="Comentário denunciado">
           <p className="text-sm text-muted-foreground">
             {comment.author?.display_name ?? "Autor"} · {dateFormat.format(new Date(comment.created_at))}
           </p>
@@ -89,7 +89,7 @@ async function Report({ params }: { params: PageProps<"/moderacao/denuncias/[id]
       ) : null}
 
       {review ? (
-        <section className="grid gap-2 rounded-xl border border-border p-5" aria-label="Avaliação denunciada">
+        <section className="grid gap-2 panel p-5" aria-label="Avaliação denunciada">
           <p className="text-sm text-muted-foreground">
             {review.rating} de 5 estrelas · {dateFormat.format(new Date(review.created_at))}
             {review.hidden_at ? " · já oculta" : null}

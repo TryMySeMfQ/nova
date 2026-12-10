@@ -43,7 +43,7 @@ async function MyProjects() {
           {projects.map((project) => {
             const count = project.proposals?.[0]?.count ?? 0;
             return (
-              <li key={project.id} className="grid gap-2 rounded-xl border border-border p-5">
+              <li key={project.id} className="grid gap-2 panel p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-lg font-medium">
                     <Link href={`/meus-projetos/${project.id}`} className="underline-offset-4 hover:underline">

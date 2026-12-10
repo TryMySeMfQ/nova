@@ -98,4 +98,20 @@ describe("profileSchema", () => {
     expect(profileSchema.safeParse({ displayName: "Ana", bio: "x".repeat(500), isPublic: true }).success).toBe(true);
     expect(profileSchema.safeParse({ displayName: "Ana", bio: "x".repeat(501), isPublic: true }).success).toBe(false);
   });
+
+  it("normalises the GitHub field to the account address, or null when empty", () => {
+    const parse = (githubUrl?: string) => profileSchema.parse({ displayName: "Ana", bio: "", isPublic: true, githubUrl }).githubUrl;
+    expect(parse()).toBeNull();
+    expect(parse("  ")).toBeNull();
+    for (const ok of ["TryMySeMfQ", "@TryMySeMfQ", "github.com/TryMySeMfQ", "https://github.com/TryMySeMfQ/", "https://www.github.com/TryMySeMfQ"]) {
+      expect(parse(ok)).toBe("https://github.com/TryMySeMfQ");
+    }
+  });
+
+  it("refuses other hosts, repository paths and unsafe values in the GitHub field", () => {
+    for (const bad of ["https://gitlab.com/ana", "github.com/ana/repo", "http://github.com/ana", "javascript:alert(1)", "-ana", "ana-", "a b", "x".repeat(40)]) {
+      const result = profileSchema.safeParse({ displayName: "Ana", bio: "", isPublic: true, githubUrl: bad });
+      expect(result.success, bad).toBe(false);
+    }
+  });
 });

@@ -48,3 +48,22 @@ export async function conversationIdsByProposal(proposalIds: string[]): Promise<
   const { data } = await supabase.from("conversations").select("id, proposal_id").in("proposal_id", proposalIds);
   return new Map((data ?? []).map((row) => [row.proposal_id as string, row.id as string]));
 }
+
+export type LastMessage = { conversation_id: string; sender_id: string; body: string; created_at: string };
+
+/** The latest message of each conversation, for the list. One query, newest first, first one per conversation wins. */
+export async function lastMessagesByConversation(conversationIds: string[]): Promise<Map<string, LastMessage>> {
+  if (conversationIds.length === 0) return new Map();
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("messages")
+    .select("conversation_id, sender_id, body, created_at")
+    .in("conversation_id", conversationIds)
+    .order("created_at", { ascending: false })
+    .limit(Math.max(200, conversationIds.length * 5));
+  const latest = new Map<string, LastMessage>();
+  for (const message of (data ?? []) as LastMessage[]) {
+    if (!latest.has(message.conversation_id)) latest.set(message.conversation_id, message);
+  }
+  return latest;
+}

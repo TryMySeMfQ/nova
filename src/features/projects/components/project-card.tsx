@@ -10,9 +10,9 @@ export function ProjectCard({ project }: { project: ProjectRow }) {
     project.description.length > 180 ? `${project.description.slice(0, 180).trimEnd()}…` : project.description;
 
   return (
-    <Card className="h-full transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:border-ring">
+    <Card className="group/project relative h-full transition-all hover:-translate-y-0.5 hover:ring-primary/60 focus-within:ring-3 focus-within:ring-ring/50">
       <CardHeader>
-        <CardTitle className="text-lg">
+        <CardTitle className="font-heading text-xl leading-snug">
           <Link href={`/projetos/${project.id}`} className="outline-none after:absolute after:inset-0">
             {project.title}
           </Link>
@@ -21,16 +21,18 @@ export function ProjectCard({ project }: { project: ProjectRow }) {
           {project.published_at ? `Publicado em ${dateFormat.format(new Date(project.published_at))}` : null}
         </CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-3">
-        <p className="text-sm text-muted-foreground">{snippet}</p>
-        <dl className="grid gap-1 text-sm">
-          <div className="flex gap-2">
-            <dt className="text-muted-foreground">Remuneração:</dt>
-            <dd className="font-medium">{formatRange(project.remuneration_min_cents, project.remuneration_max_cents)}</dd>
+      <CardContent className="grid flex-1 content-between gap-5">
+        <p className="text-muted-foreground">{snippet}</p>
+        <dl className="flex items-end justify-between gap-4 border-t border-border pt-4">
+          <div className="grid gap-0.5">
+            <dt className="text-xs text-muted-foreground">Remuneração</dt>
+            <dd className="font-heading text-lg font-semibold text-foreground">
+              {formatRange(project.remuneration_min_cents, project.remuneration_max_cents)}
+            </dd>
           </div>
-          <div className="flex gap-2">
-            <dt className="text-muted-foreground">Vagas:</dt>
-            <dd>{project.slots}</dd>
+          <div className="grid gap-0.5 text-right">
+            <dt className="text-xs text-muted-foreground">{project.slots === 1 ? "Vaga" : "Vagas"}</dt>
+            <dd className="font-medium">{project.slots}</dd>
           </div>
         </dl>
       </CardContent>

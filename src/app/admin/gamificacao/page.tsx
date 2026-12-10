@@ -92,7 +92,7 @@ async function GamificationAdmin({ searchParams }: { searchParams: PageProps<"/a
             {challenges.map((challenge) => {
               const status = PHASE_LABEL[challenge.phase];
               return (
-                <li key={challenge.id} className="grid gap-2 rounded-xl border border-border p-4">
+                <li key={challenge.id} className="grid gap-2 panel p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-medium">{challenge.title}</h3>
                     <Badge variant="outline">{status}</Badge>
@@ -181,7 +181,7 @@ async function AccountPanel({ userId }: { userId: string }) {
       {events.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border p-5 text-sm text-muted-foreground">Esta conta ainda não tem eventos de XP.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border">
+        <div className="overflow-x-auto panel">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Eventos de XP da conta</caption>
             <thead className="bg-muted">

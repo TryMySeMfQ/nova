@@ -1,6 +1,6 @@
 # ADR 0008: Tags de habilidades no perfil
 
-**Status:** aceito (decisões D-73 a D-82). Migration `20261209100000_profile_skills.sql` criada e testada localmente; **ainda não aplicada** ao projeto remoto.  
+**Status:** aceito (decisões D-73 a D-82). Migration `20261210100000_profile_skills.sql` criada e testada localmente; **ainda não aplicada** ao projeto remoto.  
 **Data:** 2026-12-09  
 Referências: `docs/specs/skills-tags.md`, `docs/architecture/DATABASE.md`, `docs/adr/0005-teams-moderation-chat.md`, `docs/adr/0007-gamification.md`.
 

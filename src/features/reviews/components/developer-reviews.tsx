@@ -24,7 +24,7 @@ export function DeveloperReviews({ rating, reviews }: { rating: DeveloperRating;
           </p>
           <ul className="grid gap-3">
             {reviews.map((review) => (
-              <li key={review.id} className="grid gap-2 rounded-xl border border-border p-5">
+              <li key={review.id} className="grid gap-2 panel p-5">
                 <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                   <StarRating rating={review.rating} />
                   <span>{dateFormat.format(new Date(review.created_at))}</span>

@@ -62,7 +62,7 @@ async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="grid gap-6">
-      <form method="get" role="search" aria-label="Filtrar projetos" className="grid gap-4 rounded-xl border border-border p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
+      <form method="get" role="search" aria-label="Filtrar projetos" className="grid gap-4 panel p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
         <div className="grid gap-2">
           <Label htmlFor="q">Buscar</Label>
           <Input id="q" name="q" type="search" defaultValue={q} placeholder="Ex.: aplicativo, site, loja" maxLength={100} />

@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/layout/form-skeleton";
+import { Avatar } from "@/components/layout/avatar";
 import { PageShell } from "@/components/layout/page-shell";
+import { AvatarPicker } from "@/features/gamification/components/avatar-picker";
+import { getAvatarUnlocks } from "@/features/gamification/server/queries";
+import { ProgressBar } from "@/features/gamification/components/progress-bar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ProfileForm } from "@/features/identity/components/profile-form";
 import { ROLE_LABELS } from "@/features/identity/constants";
@@ -62,16 +66,23 @@ async function ProfileContent() {
 
   return (
     <div className="grid gap-8">
-      <dl className="grid gap-4 rounded-xl border border-border p-5 sm:grid-cols-2">
-        <div className="grid gap-1">
-          <dt className="text-sm text-muted-foreground">E-mail</dt>
-          <dd className="break-all">{user.email ?? "Não informado"}</dd>
+      <div className="flex flex-wrap items-center gap-4 panel p-5">
+        <Avatar name={profile.display_name} color={profile.avatar_color} frame={profile.avatar_frame} className="size-16 text-2xl" />
+        <div className="grid min-w-0 gap-0.5">
+          <p className="font-heading text-xl font-semibold">{profile.display_name}</p>
+          <p className="break-all text-sm text-muted-foreground">{user.email ?? "E-mail não informado"}</p>
         </div>
-        <div className="grid gap-1">
-          <dt className="text-sm text-muted-foreground">Tipo de conta</dt>
-          <dd>{ROLE_LABELS[profile.role]}</dd>
-        </div>
-      </dl>
+        <span className="ml-auto rounded-full bg-primary/15 px-3 py-1 text-sm font-medium text-primary-text">{ROLE_LABELS[profile.role]}</span>
+      </div>
+
+      {profile.role === "developer" ? <Completeness profile={profile} /> : null}
+      {profile.role === "developer" ? (
+        <AvatarPicker
+          name={profile.display_name}
+          current={{ color: profile.avatar_color, frame: profile.avatar_frame }}
+          unlocks={await getAvatarUnlocks()}
+        />
+      ) : null}
 
       <ProfileForm
         role={profile.role}
@@ -79,6 +90,7 @@ async function ProfileContent() {
           displayName: profile.display_name,
           bio: profile.bio ?? "",
           isPublic: profile.is_public,
+          githubUrl: profile.github_url ?? "",
         }}
       />
 
@@ -102,5 +114,34 @@ async function ProfileContent() {
         </p>
       ) : null}
     </div>
+  );
+}
+
+type OwnProfile = NonNullable<Awaited<ReturnType<typeof getOwnProfile>>>;
+
+/** What makes a developer profile worth opening: a bio, a GitHub link and being visible. Tells what is missing. */
+function Completeness({ profile }: { profile: OwnProfile }) {
+  const steps = [
+    { done: (profile.bio ?? "").trim().length >= 20, todo: "Escreva uma bio com pelo menos 20 caracteres" },
+    { done: Boolean(profile.github_url), todo: "Adicione o link do seu GitHub" },
+    { done: profile.is_public, todo: "Deixe o perfil público para os contratantes verem" },
+  ];
+  const done = steps.filter((step) => step.done).length;
+  const missing = steps.filter((step) => !step.done);
+
+  return (
+    <section aria-labelledby="completo" className="grid gap-3 panel p-5">
+      <h2 id="completo" className="font-heading text-lg font-semibold">
+        {missing.length === 0 ? "Seu perfil está completo" : `Seu perfil está ${done} de ${steps.length} completo`}
+      </h2>
+      <ProgressBar value={done} max={steps.length} label="Perfil completo" />
+      {missing.length > 0 ? (
+        <ul className="list-disc pl-5 text-sm text-muted-foreground">
+          {missing.map((step) => (
+            <li key={step.todo}>{step.todo}</li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
   );
 }

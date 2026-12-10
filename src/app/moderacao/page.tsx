@@ -60,7 +60,7 @@ async function Queue() {
       ) : (
         <ul className="grid gap-6">
           {queue.map((project) => (
-            <li key={project.id} className="grid gap-4 rounded-xl border border-border p-5">
+            <li key={project.id} className="grid gap-4 panel p-5">
               <div className="grid gap-1">
                 <h2 className="text-xl font-semibold">{project.title}</h2>
                 <p className="text-sm text-muted-foreground">

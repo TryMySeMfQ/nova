@@ -1,7 +1,29 @@
 # Changelog
 
+## 2026-12-10 — Merge do main (tags de habilidades) na branch de gamificação
+- Conflitos resolvidos em `desenvolvedores/[id]/page.tsx` (projetos concluídos + tags) e `auth-nav.tsx` (link "Desenvolvedores" mantido; "Projetos" só para desenvolvedor).
+- Migration das tags renomeada para `20261210100000_profile_skills.sql`: o timestamp `20261209100000` colidia com `avatar.sql`. Aplicada ao `nova-dev` pelo SQL Editor (fora do histórico do CLI: rode `supabase migration repair --status applied 20261210100000` antes do próximo `db push`).
+- E2E das tags executado contra o `nova-dev`: 7/7 passando (chromium). Corrigidos dois defeitos do teste da equipe: esperar o aceite do convite terminar e usar `reload()` (o `goto` para a mesma URL não recarrega).
+- `test:rls`: 61/63. Falham `gamification.rls` (badges extras do usuário de teste) e `phase3-6.rls` › reviews (espera zero avaliações públicas, mas o banco compartilhado já tem uma): dependem do estado dos dados, não das tags.
+
+## 2026-12-09 — Avatar do desenvolvedor ligado à gamificação
+- **Avatar:** iniciais em degradê. O desenvolvedor escolhe uma cor e uma moldura em "Meu perfil". Cores: Aurora e Mar livres; Brasa, Mata e Ouro vêm das medalhas "Contratado(a)", "Primeira entrega" e "Cinco estrelas". Molduras: Anel (nível 2), Duplo (3), Brilho (4) e Coroa (5). Aparece no perfil público e no menu da conta.
+- **Segurança:** a regra de desbloqueio fica no banco. Migration `20261209100000_avatar.sql`: colunas `avatar_color` e `avatar_frame` (sem permissão de escrita direta), `my_avatar_unlocks()` e `set_my_avatar()`. Uma moldura escolhida é pública, então revela que a pessoa chegou àquele nível; é uma escolha dela, como a das medalhas (D-67).
+- **Progresso:** mostra a próxima moldura a desbloquear.
+- **Menu da conta:** o círculo com o avatar substitui "Meu perfil" e "Sair" na barra. O item "Projetos" saiu do menu do contratante.
+- Testes: `tests/db/avatar.db.test.ts` (8) e `tests/unit/avatar-picker.test.tsx` (6).
+- Pendente: foto de perfil de verdade (exige Storage e migration).
+
+## 2026-12-08 — Novo visual da home, GitHub e projetos concluídos no perfil
+- **Home:** hero com cena Three.js (`src/components/home/nova-burst.tsx`): a Nova é uma estrela que explode e os pontos (desenvolvedores, projetos, equipes) se assentam em três órbitas nas cores da marca. `three` carregado sob demanda; `prefers-reduced-motion` mostra um quadro estático; sem WebGL, o fundo estático permanece. Seção "Do projeto à avaliação" (sequência real), conteúdo de "disponível" atualizado.
+- **Tipografia:** títulos em Bricolage Grotesque, corpo em Geist. Redução de movimento respeitada globalmente.
+- **Perfil do desenvolvedor:** campo GitHub (aceita `usuario`, `github.com/usuario` ou a URL; sempre salvo como `https://github.com/usuario`) e lista "Projetos concluídos na Nova" (título, mês e nota publicada).
+- **Migration `20261208100000_profile_links.sql`** (aplicada ao `nova-dev`): `profiles.github_url` com validação no banco e `developer_completed_projects(uuid)`, que só devolve título, data e nota de contratos concluídos de perfis públicos.
+- Dependência nova: `three` (+ `@types/three`). Testes: `tests/db/profile-links.db.test.ts` (7), mais casos em `identity-schemas`, `identity-forms` e `identity-actions`.
+- Fora desta entrega: redesenho das demais telas (herdam só a tipografia).
+
 ## 2026-12-09 — Tags de habilidades: roteiro E2E (Passo 5, parcial)
-- Novo `tests/e2e/skills-tags-flow.spec.ts` (7 testes, só desktop, com axe WCAG): tags no perfil e no perfil público; limite de 15; contratante sem a seção; listagem só para logados; filtro por todas as tags (perfil privado e tag desconhecida); busca e convite pela liderança com aceite; membro comum e contratante sem a busca. Pulado sem Supabase ou sem a migration `20261209100000_profile_skills.sql`.
+- Novo `tests/e2e/skills-tags-flow.spec.ts` (7 testes, só desktop, com axe WCAG): tags no perfil e no perfil público; limite de 15; contratante sem a seção; listagem só para logados; filtro por todas as tags (perfil privado e tag desconhecida); busca e convite pela liderança com aceite; membro comum e contratante sem a busca. Pulado sem Supabase ou sem a migration `20261210100000_profile_skills.sql`.
 - **Nunca foi executado contra o banco real** (a migration não está aplicada). Passa por lint, typecheck e `playwright --list`; sem Supabase os 7 são pulados sem erro.
 - Achado e corrigido: `public-site.spec.ts` › "a malformed developer id shows the not-found page" falhava **sem** `.env.local`, também com a página original da `main` (a página chamava `getViewer()` antes de validar o id). Agora `/desenvolvedores/[id]` valida o id antes de tocar na sessão ou no banco. E2E completo sem Supabase: 33 passando, 75 pulados, 0 falhas.
 - Pendente: executar o E2E, ajustar o que a primeira execução revelar e fazer a revisão final.
@@ -27,7 +49,7 @@
 
 ## 2026-12-09 — Tags de habilidades: banco (Passo 1)
 - Decisões D-76 a D-82 (limite de 15 tags, filtro E, listagem só para logados, busca só pela liderança, mais recentes primeiro, D-70 inalterada, catálogo por migration).
-- Migration `20261209100000_profile_skills.sql` (**não aplicada ao banco remoto**): tabela `profile_skills` com RLS (leitura segue a privacidade do perfil, sem escrita pela API) e funções `set_profile_skills`, `search_developers`, `search_developers_for_team` e `invite_to_team_by_profile`.
+- Migration `20261210100000_profile_skills.sql` (**não aplicada ao banco remoto**): tabela `profile_skills` com RLS (leitura segue a privacidade do perfil, sem escrita pela API) e funções `set_profile_skills`, `search_developers`, `search_developers_for_team` e `invite_to_team_by_profile`.
 - Testes: 31 novos em `tests/db/profile-skills.db.test.ts` (limite, duplicatas, privacidade, filtro E, paginação, busca e convite da liderança, cascatas). Suíte completa: 550 testes passando. Um teste achou um erro real na migration (`require_role` dentro de função `SECURITY INVOKER`), corrigido antes de entregar.
 - Pendente: aplicar a migration ao `nova-dev`, testes de RLS remotos, telas (Passos 2 a 4).
 

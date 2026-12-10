@@ -123,7 +123,7 @@ describe("SignInForm", () => {
 });
 
 describe("ProfileForm", () => {
-  const initial = { displayName: "Ana", bio: "Oi", isPublic: true };
+  const initial = { displayName: "Ana", bio: "Oi", isPublic: true, githubUrl: "https://github.com/ana" };
 
   it("offers the public-profile switch to developers", () => {
     render(<ProfileForm role="developer" initial={initial} />);
@@ -143,6 +143,14 @@ describe("ProfileForm", () => {
     expect(screen.getByLabelText("Nome de exibição")).toHaveValue("Ana");
     expect(screen.getByLabelText("Bio")).toHaveValue("Oi");
     expect(screen.getByLabelText("Bio")).toHaveAttribute("maxlength", "500");
+  });
+
+  it("offers the GitHub field to developers only, pre-filled", () => {
+    const { unmount } = render(<ProfileForm role="developer" initial={initial} />);
+    expect(screen.getByLabelText("GitHub")).toHaveValue("https://github.com/ana");
+    unmount();
+    render(<ProfileForm role="client" initial={{ ...initial, isPublic: false }} />);
+    expect(screen.queryByLabelText("GitHub")).not.toBeInTheDocument();
   });
 
   it("confirms a saved profile with a status message", async () => {
