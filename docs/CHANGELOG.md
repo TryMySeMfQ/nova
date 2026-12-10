@@ -1,9 +1,10 @@
 # Changelog
 
 ## 2026-12-10 — Perfil profissional do programador (Fase 3A.1, spec 4.2)
-- Migration `20261211100000_profile_professional.sql` (**NÃO aplicada ao `nova-dev`**): colunas opcionais em `profiles` (título, especialidade, experiência em níveis Iniciante/Júnior/Pleno/Sênior, localização, idiomas, disponibilidade, preferência de trabalho, LinkedIn, site), checks de formato, constraint que só permite preenchê-las a `developer` e `grant update` por coluna (mesmo padrão do GitHub). Nível e disponibilidade são **autodeclarados**, sem verificação.
+- Migration `20261211100000_profile_professional.sql` (aplicada ao `nova-dev` pelo SQL Editor em 2026-12-10, a pedido da pessoa responsável; a senha do banco no `.env.local` estava desatualizada, então o CLI não conseguiu aplicar): colunas opcionais em `profiles` (título, especialidade, experiência em níveis Iniciante/Júnior/Pleno/Sênior, localização, idiomas, disponibilidade, preferência de trabalho, LinkedIn, site), checks de formato, constraint que só permite preenchê-las a `developer` e `grant update` por coluna (mesmo padrão do GitHub). Nível e disponibilidade são **autodeclarados**, sem verificação.
 - App: `professionalSchema` (normaliza LinkedIn e site, limita idiomas a 8), `updateProfileAction` grava os campos só para desenvolvedor, seção "Perfil profissional" em `/perfil` e `ProfessionalSummary` no perfil público. A leitura é uma consulta separada (`getProfessionalProfile`): sem a migration, o resto do perfil continua funcionando e a seção some.
-- **Antes de usar no remoto:** aplicar a migration. Sem ela, salvar o perfil de um desenvolvedor falha (a ação grava as colunas novas). Por isso o E2E não foi reexecutado nesta entrega.
+- Sem a migration, salvar o perfil de um desenvolvedor falha (a ação grava as colunas novas).
+- **E2E contra o `nova-dev`:** novo `tests/e2e/profile-professional-flow.spec.ts` (4, com axe WCAG): preencher e normalizar, perfil público para visitante, valores inválidos recusados, contratante sem a seção. Suíte chromium completa: 52 passando e 1 falha no convite de equipe (`skills-tags-flow`), que passou 7/7 ao reexecutar (flaky). `test:rls`: 61/63, as mesmas 2 falhas já conhecidas. Mobile não executado.
 - Fora desta entrega: faixa de orçamento (a spec não define a unidade) e "solicitar verificação" (sem critério). A regra de "perfil completo" (D-70, D-81) não mudou.
 - Testes: `tests/db/profile-professional.db.test.ts` (17), mais casos em schemas, ações e `profile-professional-ui.test.tsx`. Suíte: 704 passando; lint, typecheck e build passam.
 
