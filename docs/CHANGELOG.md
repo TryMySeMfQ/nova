@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 — Content-Security-Policy (sem nonce)
+- `next.config.ts` envia CSP: `default-src 'self'`, scripts e estilos `'self' 'unsafe-inline'` (`'unsafe-eval'` só em desenvolvimento), imagens e conexões só do site e do host do Supabase (lido de `NEXT_PUBLIC_SUPABASE_URL`), `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'` e `upgrade-insecure-requests` em produção.
+- **Nonce não foi feito**: a documentação do Next exige renderização dinâmica e declara o PPR incompatível; o app usa `cacheComponents`. Então XSS por script inline não é bloqueado pela CSP. Registrado como pendente em `docs/quality/SECURITY.md`.
+- Verificado: build de produção sem violações no console em `/`, `/entrar`, `/projetos` e `/perfil` (logado); E2E de marketplace, convites e perfil: 29 passaram e 1 falhou por compilação a frio (a mesma asserção passa 3/3 isolada).
+
 ## 2026-12-11 — Rate limit persistente do assistente de IA
 - Migration `20261216100000_rate_limits.sql` (**não aplicada**): tabela `rate_limits` (sem policy; anon e authenticated não leem nem escrevem) e função `consume_rate_limit(chave, máximo, janela em segundos)`, atômica, que devolve 0 quando permitido ou os segundos de espera. Só o `service_role` executa.
 - App: `features/ai/server/persistent-rate-limit.ts` usa a função e cai para o limitador em memória se o banco falhar (nunca abre o orçamento por completo, nem bloqueia todos). `chatLimiter` e `confirmLimiter` passaram a ser assíncronos nas 3 rotas do assistente. Os nonces de confirmação continuam por instância.

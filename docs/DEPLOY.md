@@ -28,4 +28,4 @@ Vercel (Next.js) + o projeto Supabase já existente. Qualquer host com Node.js 2
 - Nenhum segredo aparece no código do navegador (abrir as ferramentas do navegador e procurar pelas chaves).
 
 ## Pendências conhecidas antes de abrir ao público
-Termos de uso e privacidade definitivos (revisão jurídica e LGPD), CSP com nonce, retenção de logs e definição de um canal de denúncia. Ver o *Gate para o beta aberto* em `docs/roadmap/ROADMAP.md`.
+Termos de uso e privacidade definitivos (revisão jurídica e LGPD), CSP com nonce (hoje há CSP sem nonce), retenção de logs e definição de um canal de denúncia. Ver o *Gate para o beta aberto* em `docs/roadmap/ROADMAP.md`.
