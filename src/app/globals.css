@@ -5,46 +5,61 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Nova design tokens. Reference: docs/design/DESIGN-SYSTEM.md
+ * Nova design tokens (direction C). Reference: docs/design/DESIGN-SYSTEM.md
  *
- * Brand colors (CLAUDE.md): navy #101326, purple #7657F6, blue #3995FF,
- * green #32C98A, ice #F4F5FA, gray #9298AD.
- * Derived (not brand colors), all checked for WCAG 2.2 AA in
- * tests/unit/design-tokens.test.ts:
- *   - surfaces: navy mixed with ice (card, muted, border)
- *   - input border: navy mixed with gray (>= 3:1 on background and card)
- *   - primary-text #8B73FF: lighter purple for TEXT on dark (Q17)
- *   - destructive: shadcn dark default, not in the brand palette (pending)
+ * Brand colors (CLAUDE.md): navy #101326 (ink), purple #7657F6, blue #3995FF,
+ * green #32C98A, ice #F4F5FA, gray #9298AD. Direction C adds lime #C6F432 as the highlight.
  *
- * Dark is the main theme. A light theme is future work; when it exists it
- * goes under :root and the dark values stay under .dark.
+ * Two registers share these tokens:
+ *   - "vitrine" (home, sign-up, public pages): graphic, with ink borders and hard shadows
+ *     (the `sticker` utilities below) and the cream --cream background.
+ *   - "trabalho" (chat, proposals, moderation, profile): calm, with hairline borders and no
+ *     hard shadows, on the warm off-white --background.
+ *
+ * Brand colors that fail WCAG 2.2 AA as TEXT on the light background have a darker text twin,
+ * all checked in tests/unit/design-tokens.test.ts:
+ *   - --primary-text (#5B3FE0) for purple text
+ *   - --info (#1B64C8) and --success (#12794F) are the text/label-safe blue and green; the
+ *     original brand blue and green stay available as --brand-blue and --brand-green for
+ *     non-text marks (dots, bars, decoration).
+ *   - --input: field border, >= 3:1 on background and card (the decorative --border is not).
+ *
+ * The light theme is the default. A dark theme is future work; it would go under .dark.
  */
-:root,
-.dark {
-  --background: #101326;
-  --foreground: #f4f5fa;
-  --card: #1e2133;
-  --card-foreground: #f4f5fa;
-  --popover: #1e2133;
-  --popover-foreground: #f4f5fa;
+:root {
+  --background: #fbf8f1;
+  --foreground: #101326;
+  --card: #ffffff;
+  --card-foreground: #101326;
+  --popover: #ffffff;
+  --popover-foreground: #101326;
   --primary: #7657f6;
   --primary-foreground: #ffffff;
-  --primary-text: #8b73ff;
-  --secondary: #272a3b;
-  --secondary-foreground: #f4f5fa;
-  --muted: #272a3b;
-  --muted-foreground: #9298ad;
-  --accent: #272a3b;
-  --accent-foreground: #f4f5fa;
-  --info: #3995ff;
-  --info-foreground: #101326;
-  --success: #32c98a;
-  --success-foreground: #101326;
-  --destructive: #ff6467;
-  --border: #424555;
-  --input: #6b7085;
-  --ring: #3995ff;
-  --radius: 0.625rem;
+  --primary-text: #5b3fe0;
+  --secondary: #f1ecdf;
+  --secondary-foreground: #101326;
+  --muted: #f1ecdf;
+  --muted-foreground: #5b5e78;
+  --accent: #f1ecdf;
+  --accent-foreground: #101326;
+  --info: #1b64c8;
+  --info-foreground: #ffffff;
+  --success: #12794f;
+  --success-foreground: #ffffff;
+  --destructive: #c4262e;
+  --border: #e3ddcf;
+  --input: #7f8296;
+  --ring: #5b3fe0;
+  --radius: 0.5rem;
+
+  /* Direction C identity */
+  --ink: #101326;
+  --lime: #c6f432;
+  --lime-foreground: #101326;
+  --cream: #fff8e7;
+  --brand-purple: #7657f6;
+  --brand-blue: #3995ff;
+  --brand-green: #32c98a;
 }
 
 @theme inline {
@@ -74,6 +89,13 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-lime: var(--lime);
+  --color-lime-foreground: var(--lime-foreground);
+  --color-cream: var(--cream);
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-green: var(--brand-green);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -89,11 +111,32 @@
   }
 }
 
-/* One surface for grouped content, instead of a different box on every page. */
+/* "Trabalho" register: one calm surface for grouped content, instead of a different box on every page. */
 @utility panel {
   border-radius: var(--radius-2xl);
   border: 1px solid var(--border);
-  background-color: color-mix(in oklab, var(--card) 65%, transparent);
+  background-color: var(--card);
+}
+
+/* "Vitrine" register: ink border and a hard offset shadow. Use on a few elements per screen, not on dense lists. */
+@utility sticker {
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+@utility sticker-sm {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+/* The highlighter mark behind a key word in a headline. */
+@utility marker {
+  background-color: var(--lime);
+  color: var(--lime-foreground);
+  border-radius: 0.375rem;
+  padding-inline: 0.3em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 @layer base {
@@ -102,9 +145,6 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* A faint glow at the top of every page: the same star the home page starts from. */
-    background-image: radial-gradient(60% 28rem at 50% -8rem, color-mix(in oklab, var(--primary) 16%, transparent), transparent);
-    background-repeat: no-repeat;
   }
   html {
     @apply font-sans;
@@ -113,7 +153,8 @@
   h2,
   h3 {
     font-family: var(--font-display), var(--font-sans), sans-serif;
-    letter-spacing: -0.02em;
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
   @media (prefers-reduced-motion: reduce) {
     *,

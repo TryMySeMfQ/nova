@@ -1,5 +1,6 @@
+import { Check } from "lucide-react";
 import Link from "next/link";
-import { NovaBurst } from "@/components/home/nova-burst";
+import { HeroArt } from "@/components/home/hero-art";
 import { Button } from "@/components/ui/button";
 
 const AVAILABLE = [
@@ -30,63 +31,46 @@ const PRINCIPLES = [
   {
     title: "Sem promessa de emprego ou renda",
     text: "A Nova abre caminhos de oportunidade para quem está começando, mas não garante contratação nem ganhos.",
+    tone: "bg-brand-purple",
   },
   {
     title: "Sem pagamentos na plataforma",
     text: "No lançamento a Nova não processa pagamentos. Qualquer acordo financeiro acontece entre as partes.",
+    tone: "bg-brand-blue",
   },
   {
     title: "Gratuita no lançamento",
     text: "Criar conta e usar a plataforma não tem custo durante o lançamento.",
+    tone: "bg-lime",
   },
-];
-
-const LEGEND = [
-  { label: "Desenvolvedores", dot: "bg-primary-text" },
-  { label: "Projetos", dot: "bg-info" },
-  { label: "Equipes", dot: "bg-success" },
 ];
 
 export default function HomePage() {
   return (
     <main id="conteudo" className="flex-1">
-      {/* Hero: Nova is a star that goes off; the people and projects it joins settle into orbit. */}
-      <section className="relative isolate overflow-hidden border-b border-border">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(60%_70%_at_75%_45%,color-mix(in_oklab,var(--primary)_26%,transparent),transparent),radial-gradient(35%_40%_at_90%_95%,color-mix(in_oklab,var(--info)_16%,transparent),transparent)]"
-        />
-        <NovaBurst className="pointer-events-none absolute inset-0 -z-10 opacity-60 sm:opacity-80 lg:left-[34%] lg:opacity-100" />
-
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-20 sm:px-6 sm:py-28 lg:min-h-[34rem] lg:items-center lg:py-32">
-          <div className="grid max-w-2xl gap-6">
-            <h1 className="text-5xl leading-[1.02] font-semibold sm:text-6xl lg:text-7xl">
-              Seu talento merece uma oportunidade.
+      {/* Hero (vitrine register): ink borders, hard shadows, the key word highlighted. */}
+      <section className="relative overflow-hidden border-b-2 border-ink bg-cream">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="grid gap-6">
+            <h1 className="text-5xl leading-[0.98] sm:text-6xl lg:text-7xl">
+              Seu talento merece uma <span className="marker">oportunidade.</span>
             </h1>
-            <p className="max-w-xl text-lg text-muted-foreground">
+            <p className="max-w-xl text-lg text-foreground">
               A Nova conecta jovens talentos de tecnologia a projetos e equipes de verdade. Para quem
               está começando, para quem já tem experiência e para quem precisa desenvolver um produto
               digital.
             </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button asChild size="lg">
+            <div className="flex flex-wrap items-center gap-4">
+              <Button asChild size="lg" variant="bold">
                 <Link href="/cadastro">Criar conta</Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
+              <Button asChild size="lg" variant="bold-outline">
                 <Link href="/entrar">Entrar</Link>
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">Gratuita no lançamento. Cadastro para maiores de 18 anos.</p>
           </div>
-
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground lg:absolute lg:right-8 lg:bottom-6 lg:justify-end" aria-label="Legenda da ilustração">
-            {LEGEND.map((item) => (
-              <li key={item.label} className="flex items-center gap-2">
-                <span aria-hidden="true" className={`size-2.5 rounded-full ${item.dot}`} />
-                {item.label}
-              </li>
-            ))}
-          </ul>
+          <HeroArt />
         </div>
       </section>
 
@@ -94,21 +78,24 @@ export default function HomePage() {
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" aria-labelledby="como-funciona">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div className="grid content-start gap-3">
-            <h2 id="como-funciona" className="text-3xl font-semibold sm:text-4xl">
+            <h2 id="como-funciona" className="text-3xl sm:text-5xl">
               Do projeto à avaliação
             </h2>
             <p className="max-w-sm text-muted-foreground">
               Cada etapa deixa um registro que protege as duas partes.
             </p>
           </div>
-          <ol className="grid gap-0">
+          <ol className="grid gap-4">
             {STEPS.map((step, index) => (
-              <li key={step.title} className="grid grid-cols-[3rem_1fr] gap-4 border-t border-border py-6 first:border-t-0 first:pt-0">
-                <span aria-hidden="true" className="font-heading text-3xl font-semibold text-primary-text">
+              <li key={step.title} className="grid grid-cols-[3rem_1fr] items-start gap-4 rounded-2xl border border-border bg-card p-4">
+                <span
+                  aria-hidden="true"
+                  className="sticker-sm grid size-12 place-items-center rounded-full bg-lime font-heading text-xl font-bold text-lime-foreground"
+                >
                   {index + 1}
                 </span>
                 <div className="grid gap-1">
-                  <h3 className="text-xl font-medium">{step.title}</h3>
+                  <h3 className="text-xl">{step.title}</h3>
                   <p className="max-w-prose text-muted-foreground">{step.text}</p>
                 </div>
               </li>
@@ -118,28 +105,28 @@ export default function HomePage() {
       </section>
 
       {/* Audience: two paths, side by side. */}
-      <section className="border-y border-border bg-card" aria-labelledby="para-quem">
-        <div className="mx-auto grid w-full max-w-6xl gap-px px-4 sm:px-6 md:grid-cols-2">
+      <section className="border-y-2 border-ink bg-cream" aria-labelledby="para-quem">
+        <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-16 sm:px-6 md:grid-cols-2">
           <h2 id="para-quem" className="sr-only">
             Para quem é a Nova
           </h2>
-          <div className="grid content-start gap-4 py-14 md:pr-12">
-            <h3 className="text-3xl font-semibold">Para quem desenvolve</h3>
-            <p className="max-w-md text-muted-foreground">
+          <div className="sticker grid content-start gap-4 rounded-3xl bg-brand-purple p-8 text-white">
+            <h3 className="text-3xl">Para quem desenvolve</h3>
+            <p className="max-w-md">
               Iniciantes e experientes. Mostre suas habilidades, construa reputação com entregas e
               avaliações reais e encontre projetos e equipes.
             </p>
-            <Button asChild variant="outline" className="justify-self-start">
+            <Button asChild variant="bold-outline" className="justify-self-start">
               <Link href="/cadastro">Criar conta de desenvolvedor</Link>
             </Button>
           </div>
-          <div className="grid content-start gap-4 border-border py-14 md:border-l md:pl-12">
-            <h3 className="text-3xl font-semibold">Para quem contrata</h3>
-            <p className="max-w-md text-muted-foreground">
+          <div className="sticker grid content-start gap-4 rounded-3xl bg-lime p-8 text-lime-foreground">
+            <h3 className="text-3xl">Para quem contrata</h3>
+            <p className="max-w-md">
               Pessoas empreendedoras e empresas. Descreva a ideia sozinho ou com o assistente e
               encontre profissionais e equipes para tirá-la do papel.
             </p>
-            <Button asChild variant="outline" className="justify-self-start">
+            <Button asChild variant="bold" className="justify-self-start">
               <Link href="/cadastro">Criar conta de contratante</Link>
             </Button>
           </div>
@@ -150,26 +137,28 @@ export default function HomePage() {
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" aria-labelledby="estado-atual">
         <div className="grid gap-12 md:grid-cols-[1.3fr_0.7fr]">
           <div className="grid content-start gap-3">
-            <h2 id="estado-atual" className="text-3xl font-semibold sm:text-4xl">
+            <h2 id="estado-atual" className="text-3xl sm:text-5xl">
               O que já está disponível
             </h2>
             <p className="text-muted-foreground">A Nova está em desenvolvimento. Este é o ponto em que estamos.</p>
             <ul className="mt-3 grid gap-x-8 gap-y-3 sm:grid-cols-2">
               {AVAILABLE.map((item) => (
                 <li key={item} className="flex items-start gap-3">
-                  <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full bg-success" />
+                  <span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 border-ink bg-lime text-ink">
+                    <Check className="size-3.5" strokeWidth={3} />
+                  </span>
                   <span>{item}</span>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="grid content-start gap-3">
-            <h2 className="text-3xl font-semibold sm:text-4xl">Em breve</h2>
+          <div className="grid content-start gap-3 self-start rounded-2xl border-2 border-dashed border-ink p-6">
+            <h2 className="text-3xl">Em breve</h2>
             <p className="text-muted-foreground">Faz parte do produto e ainda está sendo construído.</p>
-            <ul className="mt-3 grid gap-3">
+            <ul className="mt-2 grid gap-3">
               {COMING_SOON.map((item) => (
                 <li key={item} className="flex items-start gap-3">
-                  <span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full border border-input" />
+                  <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full border-2 border-ink" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -181,13 +170,14 @@ export default function HomePage() {
       {/* Principles */}
       <section className="border-t border-border" aria-labelledby="principios">
         <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
-          <h2 id="principios" className="text-2xl font-semibold">
+          <h2 id="principios" className="text-2xl sm:text-3xl">
             O que você precisa saber
           </h2>
-          <ul className="mt-8 grid gap-10 md:grid-cols-3">
+          <ul className="mt-8 grid gap-6 md:grid-cols-3">
             {PRINCIPLES.map((principle) => (
-              <li key={principle.title} className="grid content-start gap-2 border-t-2 border-primary pt-4">
-                <h3 className="text-lg font-medium">{principle.title}</h3>
+              <li key={principle.title} className="grid content-start gap-3 rounded-2xl border-2 border-ink bg-card p-6">
+                <span aria-hidden="true" className={`size-4 rounded-full border-2 border-ink ${principle.tone}`} />
+                <h3 className="text-lg">{principle.title}</h3>
                 <p className="text-muted-foreground">{principle.text}</p>
               </li>
             ))}
@@ -196,13 +186,13 @@ export default function HomePage() {
       </section>
 
       {/* Final call to action */}
-      <section className="border-t border-border bg-card">
+      <section className="border-t-2 border-ink bg-brand-purple text-white">
         <div className="mx-auto grid w-full max-w-6xl justify-items-start gap-4 px-4 py-16 sm:px-6">
-          <h2 className="text-3xl font-semibold sm:text-4xl">Comece pelo seu perfil</h2>
-          <p className="max-w-xl text-muted-foreground">
+          <h2 className="text-3xl sm:text-5xl">Comece pelo seu perfil</h2>
+          <p className="max-w-xl">
             Crie sua conta, escolha como vai usar a Nova e monte seu perfil. O resto acontece a partir dele.
           </p>
-          <Button asChild size="lg">
+          <Button asChild size="lg" variant="highlight">
             <Link href="/cadastro">Criar conta</Link>
           </Button>
         </div>

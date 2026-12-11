@@ -12,9 +12,8 @@ export function ProgressSummary({ progress }: { progress: Progress }) {
   const percent = next === null ? 100 : Math.round(((xp - floor) / Math.max(next - floor, 1)) * 100);
 
   return (
-    <section aria-labelledby="nivel" className="relative grid gap-5 overflow-hidden panel p-6 sm:p-8">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full bg-primary/20 blur-3xl" />
-      <div className="relative flex flex-wrap items-center gap-x-6 gap-y-4">
+    <section aria-labelledby="nivel" className="grid gap-5 panel p-6 sm:p-8">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
         <div
           aria-hidden="true"
           className="grid size-24 shrink-0 place-items-center rounded-full p-1.5"

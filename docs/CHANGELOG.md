@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-11 — Redesign, direção C (vivo e gráfico)
+- **Tema claro como padrão** (D-83), com dois registros: *vitrine* (home e páginas públicas: bordas de tinta, sombra dura, destaque limão) e *trabalho* (telas de uso diário: calmo, sem sombra dura). A classe `dark` saiu do `<html>`; o tema escuro fica para depois.
+- **Tokens** (`src/app/globals.css`): fundo `#FBF8F1`, tinta `#101326`, cartão branco, creme da vitrine `#FFF8E7`, limão `#C6F432`. Para texto sobre fundo claro: `primary-text` `#5B3FE0`, `info` `#1B64C8`, `success` `#12794F`, `destructive` `#C4262E`. O azul e o verde da marca seguem como `brand-blue`/`brand-green` para marcas que não são texto. Novos utilitários `sticker`, `sticker-sm` e `marker`; `panel` passou a ser sólido.
+- **Logo provisória**: `NovaMark` com três variantes (`tile`, `shadow`, `symbol`) e `src/app/icon.svg` no lugar do `favicon.ico`. A identidade ainda precisa de validação (CLAUDE.md).
+- **Componentes**: `Button` ganha as variantes `bold`, `bold-outline` e `highlight` (vitrine); o botão padrão perdeu o brilho roxo; campos têm fundo branco; links usam `primary-text`.
+- **Home** refeita (cartões em adesivo no lugar da cena Three.js). Removidos `nova-burst.tsx` e as dependências `three` e `@types/three`. Os textos e os títulos da home não mudaram.
+- Teste de tokens recalibrado para a paleta clara (35 casos, incluindo pares novos). Lint, typecheck e testes unitários (667) passam. `build`, e2e e telas logadas **não** foram executados.
+- **Telas internas (registro trabalho):** campos, caixa de seleção, opção e área de texto com fundo branco; alerta de erro com borda; título de página menor (`PageShell`); resumo de progresso sem o brilho desfocado e barra de progresso em cor chapada; medalhas sem brilho verde; iniciais do avatar "Ouro" em tinta (branco sobre amarelo era ilegível). Conferido no navegador, em desktop e mobile, com uma página temporária de exemplo (removida): cartões de projeto e de desenvolvedor, progresso, medalhas, status, avatares, formulário, chat e lista.
+- Pendente: telas logadas reais não foram vistas (exigem Supabase); decidir o tema escuro; o menu do topo ainda quebra em duas linhas no celular quando deslogado; iniciais brancas sobre os degradês "Aurora" e "Brasa" têm contraste baixo (já era assim).
+
 ## 2026-12-10 — Merge do main (tags de habilidades) na branch de gamificação
 - Conflitos resolvidos em `desenvolvedores/[id]/page.tsx` (projetos concluídos + tags) e `auth-nav.tsx` (link "Desenvolvedores" mantido; "Projetos" só para desenvolvedor).
 - Migration das tags renomeada para `20261210100000_profile_skills.sql`: o timestamp `20261209100000` colidia com `avatar.sql`. Aplicada ao `nova-dev` pelo SQL Editor (fora do histórico do CLI: rode `supabase migration repair --status applied 20261210100000` antes do próximo `db push`).

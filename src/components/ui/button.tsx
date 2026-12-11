@@ -8,17 +8,25 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground shadow-[0_8px_22px_-10px_color-mix(in_oklab,var(--primary)_90%,transparent)] hover:bg-primary/90",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        // Vitrine register: ink border and hard shadow that "presses" on click. Use for the one or two
+        // main calls to action on a screen, not on dense work screens.
+        bold:
+          "border-2 border-ink bg-primary text-primary-foreground shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_var(--ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
+        highlight:
+          "border-2 border-ink bg-lime text-lime-foreground shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_var(--ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
+        // Vitrine secondary: same ink border, white fill.
+        "bold-outline":
+          "border-2 border-ink bg-card text-foreground shadow-[3px_3px_0_var(--ink)] hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_var(--ink)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
         outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-input bg-card hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-primary-text underline-offset-4 hover:underline",
       },
       size: {
         default:

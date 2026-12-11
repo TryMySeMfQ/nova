@@ -10,10 +10,10 @@ export function SiteHeader() {
       <div className="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-x-6 gap-y-2 px-4 py-2 sm:px-6">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-md font-heading text-2xl font-semibold tracking-tight text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex items-center gap-2 rounded-md font-heading text-2xl font-bold tracking-tight text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           aria-label="Nova, página inicial"
         >
-          <NovaMark className="size-7" />
+          <NovaMark className="size-8" />
           Nova
         </Link>
         <nav aria-label="Principal" className="flex flex-wrap items-center justify-end gap-1">

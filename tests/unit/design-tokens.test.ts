@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 // Reads the real tokens from globals.css so the test fails if a color changes
 // and drops below WCAG 2.2 AA (docs/requirements/NON-FUNCTIONAL.md, D-19).
 const css = readFileSync("src/app/globals.css", "utf8");
-const block = css.match(/:root,\s*\.dark\s*\{([^}]*)\}/)?.[1] ?? "";
+const block = css.match(/:root\s*\{([^}]*)\}/)?.[1] ?? "";
 
 function token(name: string): string {
   const pattern = String.raw`--${name}:\s*(#[0-9a-fA-F]{6})\s*;`;
@@ -44,6 +44,19 @@ const text: [string, string, string][] = [
   ["primary-text", "card", "purple text on card"],
   ["destructive", "background", "error text on background"],
   ["destructive", "card", "error text on card"],
+  // Direction C
+  ["primary-text", "muted", "purple text on muted surface"],
+  ["info", "background", "info text (status badges) on background"],
+  ["info", "card", "info text on card"],
+  ["info", "muted", "info text on muted surface"],
+  ["success", "background", "success text (status badges) on background"],
+  ["success", "card", "success text on card"],
+  ["success", "muted", "success text on muted surface"],
+  ["destructive", "muted", "error text on muted surface"],
+  ["lime-foreground", "lime", "text on the lime highlight"],
+  ["foreground", "cream", "body text on the vitrine background"],
+  ["muted-foreground", "cream", "secondary text on the vitrine background"],
+  ["primary-text", "cream", "purple text on the vitrine background"],
 ];
 
 const ui: [string, string, string][] = [
@@ -65,11 +78,15 @@ describe("design tokens meet WCAG 2.2 AA", () => {
   });
 
   it("keeps the approved brand colors", () => {
-    expect(token("background").toLowerCase()).toBe("#101326");
+    expect(token("ink").toLowerCase()).toBe("#101326");
     expect(token("primary").toLowerCase()).toBe("#7657f6");
-    expect(token("ring").toLowerCase()).toBe("#3995ff");
-    expect(token("success").toLowerCase()).toBe("#32c98a");
-    expect(token("muted-foreground").toLowerCase()).toBe("#9298ad");
-    expect(token("foreground").toLowerCase()).toBe("#f4f5fa");
+    expect(token("brand-purple").toLowerCase()).toBe("#7657f6");
+    expect(token("brand-blue").toLowerCase()).toBe("#3995ff");
+    expect(token("brand-green").toLowerCase()).toBe("#32c98a");
+  });
+
+  it("uses the direction C highlight and keeps ink as the text color", () => {
+    expect(token("lime").toLowerCase()).toBe("#c6f432");
+    expect(token("foreground").toLowerCase()).toBe(token("ink").toLowerCase());
   });
 });

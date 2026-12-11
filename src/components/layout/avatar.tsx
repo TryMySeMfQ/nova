@@ -28,12 +28,14 @@ type AvatarProps = { name: string; color?: string | null; frame?: string | null;
 export function Avatar({ name, color, frame, className = "size-20 text-3xl" }: AvatarProps) {
   const seed = [...name].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const chosen = AVATAR_COLORS.find((option) => option.code === color)?.gradient;
+  // Ink on the gold gradient: white on yellow is unreadable.
+  const labelTone = color === "ouro" ? "text-ink" : "text-white";
   const fallback = `linear-gradient(135deg, ${PALETTE[seed % PALETTE.length]}, ${PALETTE[(seed + 1) % PALETTE.length]})`;
 
   return (
     <span
       aria-hidden="true"
-      className={`relative grid shrink-0 place-items-center rounded-full font-heading font-semibold text-white ${className}`}
+      className={`relative grid shrink-0 place-items-center rounded-full font-heading font-semibold ${labelTone} ${className}`}
       style={{ background: chosen ?? fallback, boxShadow: frame ? FRAMES[frame] : undefined }}
     >
       {initialsOf(name)}

@@ -33,7 +33,6 @@ test.describe("public site", () => {
   test("navigates from home to the sign-up page", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Criar conta" }).first().click();
-    // The home hero renders WebGL in software here, so the click can take a while to be served.
     await expect(page).toHaveURL(/\/cadastro$/, { timeout: 20_000 });
     await expect(page.getByRole("heading", { level: 1, name: "Criar conta" })).toBeVisible();
   });

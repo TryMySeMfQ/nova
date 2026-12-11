@@ -19,7 +19,7 @@ export function PageShell({ title, description, children, width = "narrow", lead
         <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
           {leading}
           <div className="grid min-w-0 flex-1 gap-3">
-            <h1 className="text-4xl leading-[1.05] font-semibold sm:text-5xl">{title}</h1>
+            <h1 className="text-3xl leading-[1.05] sm:text-4xl">{title}</h1>
             {description ? <p className="max-w-prose text-lg text-muted-foreground">{description}</p> : null}
           </div>
         </header>

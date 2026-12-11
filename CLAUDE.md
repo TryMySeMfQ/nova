@@ -35,8 +35,8 @@ Não assuma versões de pacotes. Use versões estáveis atuais compatíveis e re
 14. Não faça deploy, não apague dados e não execute comandos destrutivos sem autorização explícita.
 
 ## Design Nova
-- Tema escuro como direção principal, com suporte futuro a tema claro.
-- Navy `#101326`, roxo `#7657F6`, azul `#3995FF`, verde `#32C98A`, branco gelo `#F4F5FA`, cinza `#9298AD`.
+- Direção C (D-83): tema claro como padrão, com dois registros. *Vitrine* (home, páginas públicas): bordas de tinta, sombra dura, destaque limão. *Trabalho* (chat, propostas, moderação, perfil): calmo, sem sombra dura. Tema escuro fica como trabalho futuro.
+- Navy/tinta `#101326`, roxo `#7657F6`, azul `#3995FF`, verde `#32C98A`, limão `#C6F432` (destaque), branco gelo `#F4F5FA`, cinza `#9298AD`. Tokens em `src/app/globals.css`; contraste coberto por `tests/unit/design-tokens.test.ts`.
 - Visual jovem, profissional, acessível e não genérico.
 - Responsivo e acessível por teclado.
 - Não inventar logotipo final; nome e identidade ainda precisam de validação.

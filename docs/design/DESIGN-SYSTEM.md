@@ -1,56 +1,74 @@
-# Design System — Nova (direção inicial)
+# Design System — Nova (direção C, "vivo e gráfico")
 
-Referências: `docs/product/PRD.md` (direção visual, D-20), `docs/requirements/NON-FUNCTIONAL.md`.
+Referências: `docs/product/PRD.md` (direção visual, D-20), `docs/product/DECISIONS.md` (D-83), `docs/requirements/NON-FUNCTIONAL.md`.
 
 ## Marca
 Nome de trabalho: Nova  
 Slogan: Seu talento merece uma oportunidade.
 
-A marca, o logotipo final e a disponibilidade jurídica do nome ainda precisam ser validados.
+A marca, o logotipo final e a disponibilidade jurídica do nome ainda precisam ser validados. O símbolo atual (`src/components/layout/nova-mark.tsx`) é uma **adaptação provisória** do símbolo anterior: uma estrela roxa com órbita e um ponto azul, com contorno de tinta, num quadrado limão. Variantes: `tile` (cabeçalho), `shadow` (vitrine, com sombra dura) e `symbol` (sem o quadrado). O favicon é `src/app/icon.svg` (versão simplificada, sem a órbita).
+
+## Dois registros
+O mesmo visual em duas intensidades (D-83).
+
+| | Vitrine | Trabalho |
+|---|---|---|
+| Onde | home, cadastro, páginas públicas | chat, propostas, moderação, perfil, painel de staff |
+| Fundo | creme `#FFF8E7` (`bg-cream`) | quase branco quente `#FBF8F1` (`bg-background`) |
+| Bordas | 2 px de tinta, com sombra dura (`sticker`, `sticker-sm`) | 1 px suave (`border-border`), sem sombra dura |
+| Títulos | grandes e pesados | médios, legíveis |
+| Limão | destaque (`marker`, selos, botão `highlight`) | só como marcador de item ativo |
+| Roxo | blocos e botões grandes | só no botão principal |
+| Cantos | bem arredondados | raio base de 0,5 rem |
+
+Regra de uso: sombra dura, blocos de cor e inclinações ficam na vitrine. Em listas, tabelas e telas de uso diário use `panel`, `Card` e `Button` padrão.
 
 ## Cores
-- Navy: `#101326`
-- Purple: `#7657F6`
-- Blue: `#3995FF`
-- Green: `#32C98A`
-- Ice: `#F4F5FA`
-- Gray: `#9298AD`
+- Tinta (navy): `#101326`
+- Roxo: `#7657F6`
+- Azul: `#3995FF`
+- Verde: `#32C98A`
+- Limão (destaque da direção C): `#C6F432`
+- Gelo: `#F4F5FA` e cinza `#9298AD` (marca; hoje sem uso direto no tema claro)
 
 ### Contraste e WCAG 2.2 AA (D-19, D-21)
-Razões calculadas (fórmula WCAG) sobre as cores da marca:
+As cores da marca nem sempre passam como **texto** sobre fundo claro. Por isso há tokens de texto próprios, todos verificados por `tests/unit/design-tokens.test.ts`, que lê os valores reais de `src/app/globals.css`:
 
-| Combinação | Razão | Resultado |
+| Token | Valor | Uso |
 |---|---|---|
-| Ice sobre Navy | 16,87 | passa |
-| Gray sobre Navy | 6,40 | passa |
-| Green sobre Navy | 8,62 | passa |
-| Blue sobre Navy (texto/link) | 6,05 | passa |
-| Purple sobre Navy | 3,91 | só elemento de interface; **falha como texto** |
-| Texto Ice sobre Purple | 4,32 | **falha** |
-| Texto branco `#FFFFFF` sobre Purple | 4,70 | passa |
-| Texto Ice sobre Blue | 2,79 | **falha** |
-| Texto Navy sobre Blue | 6,05 | passa |
+| `foreground` | `#101326` | texto principal (17 a 18:1) |
+| `muted-foreground` | `#5B5E78` | texto secundário (≥ 5,4:1 em fundo, cartão e superfície muted) |
+| `primary` / `primary-foreground` | `#7657F6` / `#FFFFFF` | botão roxo (4,70:1) |
+| `primary-text` | `#5B3FE0` | roxo usado como **texto** |
+| `info` | `#1B64C8` | azul de texto/status (≥ 4,8:1); rótulo branco |
+| `success` | `#12794F` | verde de texto/status (≥ 4,6:1); rótulo branco |
+| `destructive` | `#C4262E` | erro; **não existe cor de erro na marca**, aprovação pendente |
+| `lime` / `lime-foreground` | `#C6F432` / `#101326` | destaque (14,3:1) |
+| `input` | `#7F8296` | borda de campos (≥ 3:1 sobre fundo e cartão, WCAG 1.4.11) |
+| `ring` | `#5B3FE0` | foco |
+| `border` | `#E3DDCF` | divisória decorativa (**não** usar para delimitar campos) |
 
-**Variantes aprovadas (D-21)**, que mantêm as cores da marca:
-- Botão roxo: fundo `#7657F6` com texto `#FFFFFF`.
-- Botão azul (`info`): texto Navy.
-- Roxo usado como **texto** sobre fundo escuro: `#8B73FF` (token `primary-text`, 5,24:1 sobre Navy).
-- Azul, verde, cinza, navy e ice não mudam.
+O azul e o verde da marca continuam disponíveis como `brand-blue` e `brand-green`, **só para marcas que não são texto** (pontos, barras, decoração). O limão **nunca** é usado como texto sobre fundo claro (1,2:1).
 
-**Tokens derivados** (não são cores de marca; implementados em `src/app/globals.css`):
-- Superfícies `card`/`popover` (`#1E2133`), `secondary`/`muted`/`accent` (`#272A3B`) e `border` (`#424555`): Navy misturado com Ice.
-- `input` (`#6B7085`): borda de campos, Navy misturado com Gray, para atingir 3:1 (WCAG 1.4.11) sobre fundo e cartão. A `border` decorativa (≈1,7 a 1,9:1) **não** deve ser usada para delimitar campos de formulário.
-- `destructive` (`#FF6467`): padrão escuro do shadcn/ui. **Não existe cor de erro na marca**; aprovação pendente.
-- `ring` (foco): Blue.
+Outros tokens: superfícies `card`/`popover` `#FFFFFF`, `secondary`/`muted`/`accent` `#F1ECDF`, `ink`, `cream`, `brand-purple`.
 
-O teste `tests/unit/design-tokens.test.ts` lê os tokens reais e falha se um par cair abaixo de AA.
+**Limite:** o tema escuro não existe mais como padrão (a classe `dark` saiu do `<html>`); voltar a ele é trabalho futuro e exige novos tokens e novo teste de contraste.
 
-**Limite:** o tema claro ainda não existe, e os tokens atuais cobrem só o tema escuro.
+## Tipografia
+- Títulos (`h1`–`h3`, `font-heading`): Bricolage Grotesque, peso 700, `letter-spacing` -0,03 em.
+- Corpo: Geist. Código: Geist Mono.
+- Palavra-chave de um título: utilitário `marker` (fundo limão).
+
+## Utilitários e variantes
+- `sticker`, `sticker-sm`: borda de tinta de 2 px e sombra dura de 4 px / 3 px (vitrine).
+- `marker`: destaque limão atrás de uma palavra.
+- `panel`: superfície calma para conteúdo agrupado (trabalho).
+- `Button`: `default` (trabalho), `bold`, `bold-outline` e `highlight` (vitrine, com sombra dura que "afunda" ao clicar), além de `outline`, `secondary`, `ghost`, `destructive` e `link`.
 
 ## Direção
 - Profissional, jovem e moderna (D-20), também acolhedora.
-- Tema escuro padrão; tema claro futuro.
-- Evitar excesso de gradientes, brilho e efeitos.
+- Tema claro padrão; escuro é trabalho futuro.
+- Vitrine ousada, trabalho calmo: nada de sombra dura em tabelas, chat ou formulários longos.
 - Contraste e foco visível (WCAG 2.2 AA).
 - Layout responsivo; alvos de toque adequados.
 - Componentes consistentes.
@@ -69,4 +87,4 @@ Necessários pelas decisões aprovadas:
 Loading, empty, error, success, disabled, focus, hover.
 
 ## Tokens pendentes
-Tipografia final, escala de espaçamento, radius, sombras, breakpoints e motion.
+Escala de espaçamento, sombras além da dura, breakpoints e motion. Pendências desta direção: tema escuro, menu do topo no celular e contraste das iniciais nos degradês de avatar "Aurora" e "Brasa".

@@ -19,7 +19,7 @@ export function BadgeCatalog({ catalog, mine }: { catalog: BadgeDef[]; mine: MyB
           const own = earned.get(badge.code);
           const Icon = own ? iconFor(badge.icon) : Lock;
           return (
-            <li key={badge.code} className={`grid content-start gap-3 rounded-2xl border p-4 ${own ? "border-success bg-success/10 shadow-[0_0_28px_-12px_var(--success)]" : "border-border bg-card/40"}`}>
+            <li key={badge.code} className={`grid content-start gap-3 rounded-2xl border p-4 ${own ? "border-success bg-success/10" : "border-border bg-card/40"}`}>
               <div className="flex items-start gap-3">
                 <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl ${own ? "bg-success/20 text-success" : "bg-muted text-muted-foreground"}`}>
                   <Icon className="size-6" />

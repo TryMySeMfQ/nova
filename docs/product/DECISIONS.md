@@ -96,6 +96,7 @@ Data de aprovação de todas as decisões abaixo: **2026-11-26**.
 | D-80 | Ordem dos resultados: entrada mais recente na plataforma primeiro; sem ranking por XP (D-66). | 2026-12-09 | specs/skills-tags |
 | D-81 | A regra de "perfil completo" (D-70) **não muda** com as tags; ampliá-la exige decisão própria e regra de transição para não estornar XP. | 2026-12-09 | specs/skills-tags, ADR 0007, ADR 0008 |
 | D-82 | Novas habilidades entram no catálogo por migration; administração do catálogo por tela fica para depois. | 2026-12-09 | specs/skills-tags |
+| D-83 | Direção visual C ("vivo e gráfico"): tema **claro** como padrão, com dois registros: *vitrine* (home e páginas públicas: bordas de tinta, sombra dura, destaque limão `#C6F432`) e *trabalho* (chat, propostas, moderação, perfil: calmo, sem sombra dura). Substitui o tema escuro como direção principal; o tema escuro fica para depois. Aprovada na conversa de redesign. A logo é uma adaptação **provisória** do símbolo atual. | 2026-12-11 | DESIGN-SYSTEM |
 
 ## Decisões de faseamento (F-01 a F-10)
 
