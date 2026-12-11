@@ -19,6 +19,8 @@ import {
   setTeamSkillsAction,
   updateTeamProfileAction,
 } from "@/features/teams/actions";
+import { ImageUploadField } from "@/features/images/components/image-upload-field";
+import { getOwnImages, getPublicImageUrls, imageKey } from "@/features/images/server/queries";
 import { PublicTeamProfile } from "@/features/teams/components/public-team";
 import { TeamProfileForm } from "@/features/teams/components/team-profile-form";
 import { TeamCandidates } from "@/features/teams/components/team-candidates";
@@ -55,12 +57,12 @@ async function Team({
   if (!viewer || !detail) {
     const publicTeam = await getPublicTeam(id);
     if (!publicTeam) notFound();
-    const [skills, members] = await Promise.all([listPublicTeamSkills(id), listPublicTeamMembers(id)]);
-    return <PublicTeamProfile team={publicTeam} skills={skills} members={members} />;
+    const [skills, members, images] = await Promise.all([listPublicTeamSkills(id), listPublicTeamMembers(id), getPublicImageUrls({ teams: [id] })]);
+    return <PublicTeamProfile team={publicTeam} skills={skills} members={members} logoUrl={images.get(imageKey({ teamId: id }, "logo"))} />;
   }
   const { team, members, invitations } = detail;
   const isLeader = team.leader_id === viewer.id;
-  const [profile, catalog] = await Promise.all([getTeamProfile(id, viewer.id), isLeader ? listSkillCatalog() : null]);
+  const [profile, catalog, ownImages] = await Promise.all([getTeamProfile(id, viewer.id), isLeader ? listSkillCatalog() : null, isLeader ? getOwnImages(id) : null]);
 
   return (
     <div className="grid gap-8">
@@ -205,6 +207,7 @@ async function Team({
 
       {isLeader && profile ? (
         <>
+          {ownImages ? <ImageUploadField purpose="logo" teamId={team.id} current={ownImages.find((image) => image.purpose === "logo")} hint="Mínimo 100 px de cada lado. Só aparece depois que a equipe publicar o perfil." /> : null}
           <TeamProfileForm
             action={updateTeamProfileAction.bind(null, team.id)}
             initial={{

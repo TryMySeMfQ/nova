@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-11 — Upload de imagens com prévia de moderador (ADR 0009, D-96 a D-98)
+- Migration `20261217100000_profile_images.sql` (**não aplicada**): bucket privado `images` (JPEG, PNG, WebP; 4 MB), tabela `profile_images` (uma por dono e finalidade; status `pending`/`approved`/`rejected`; leitura só do dono; sem escrita pela API), policies em `storage.objects` (dono escreve só no próprio prefixo `p/<id>/`; liderança em `t/<equipe>/`) e funções `register_profile_image`, `remove_profile_image`, `get_public_image_paths` (só aprovadas e de dono público agora, então a imagem sai do ar quando o perfil volta a ser privado), `list_pending_images` e `review_profile_image` (staff com 2FA, motivo obrigatório ao rejeitar, auditoria, notificação ao dono, ninguém revisa a própria imagem).
+- Regras: programador só `photo`; empresa `logo` e `cover`; equipe só `logo` (liderança). Foto até 2 MB, logo 2 MB, capa 4 MB. Enviar outra imagem substitui a anterior e volta a `pending`.
+- App: `features/images` com validação **pelo conteúdo** (assinatura JPEG/PNG/WebP, tamanho, dimensões 100 a 4096 px, capa com 600 px de largura mínima; SVG e demais tipos recusados; sem dependência nova), actions de envio, remoção e revisão (limite de 10 envios a cada 10 min pelo rate limit persistente), URLs assinadas de 1 h geradas no servidor, campo de envio em `/perfil` (foto do programador; logo e capa da empresa) e em `/equipes/[id]` (logo, liderança), exibição nos perfis públicos de programador, empresa e equipe, e fila em `/moderacao/imagens`.
+- Server actions aceitam corpo de até 5 MB (`next.config.ts`).
+- Fora desta entrega: imagem nos cartões das listagens, apagar arquivos ao excluir a conta (o app não tem exclusão de conta), portfólio.
+- Testes: `profile-images.db.test.ts` (17, com stub de Storage no harness), `image-rules.test.ts` (5), `profile-images.test.tsx` (16). Suíte: 881 vitest, lint, typecheck e build passam. **E2E contra o Storage real ainda não executado: exige a migration aplicada no `nova-dev`.** O harness PGlite não cobre o Storage de verdade.
+
 ## 2026-12-11 — Content-Security-Policy (sem nonce)
 - `next.config.ts` envia CSP: `default-src 'self'`, scripts e estilos `'self' 'unsafe-inline'` (`'unsafe-eval'` só em desenvolvimento), imagens e conexões só do site e do host do Supabase (lido de `NEXT_PUBLIC_SUPABASE_URL`), `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'` e `upgrade-insecure-requests` em produção.
 - **Nonce não foi feito**: a documentação do Next exige renderização dinâmica e declara o PPR incompatível; o app usa `cacheComponents`. Então XSS por script inline não é bloqueado pela CSP. Registrado como pendente em `docs/quality/SECURITY.md`.

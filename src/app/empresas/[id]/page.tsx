@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Avatar } from "@/components/layout/avatar";
 import { PageShell } from "@/components/layout/page-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { createReportAction } from "@/features/reports/actions";
@@ -14,6 +15,7 @@ import {
   getVisibleProfile,
 } from "@/features/identity/server/queries";
 import { getViewer } from "@/features/identity/server/viewer";
+import { getPublicImageUrls, imageKey } from "@/features/images/server/queries";
 import { ProjectCard } from "@/features/projects/components/project-card";
 import { listPublishedByOwner } from "@/features/projects/server/queries";
 
@@ -45,15 +47,27 @@ async function Company({ params }: { params: PageProps<"/empresas/[id]">["params
   const profile = await getVisibleProfile(id);
   if (!profile || profile.role !== "client") notFound();
   const viewer = await getViewer();
-  const [company, contact, stats, projects] = await Promise.all([
+  const [company, contact, stats, projects, images] = await Promise.all([
     getCompanyProfile(id),
     getCompanyContact(id),
     getCompanyStats(id),
     listPublishedByOwner(id),
+    getPublicImageUrls({ profiles: [id] }),
   ]);
+  const logo = images.get(imageKey({ profileId: id }, "logo"));
+  const cover = images.get(imageKey({ profileId: id }, "cover"));
 
   return (
-    <PageShell title={profile.display_name} description="Empresa na Nova" width="wide">
+    <PageShell
+      title={profile.display_name}
+      description="Empresa na Nova"
+      width="wide"
+      leading={logo ? <Avatar name={profile.display_name} imageUrl={logo} className="size-20 text-3xl" /> : undefined}
+    >
+      {cover ? (
+        // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL.
+        <img src={cover} alt={`Capa de ${profile.display_name}`} className="h-40 w-full rounded-2xl object-cover sm:h-56" />
+      ) : null}
       <CompanySummary profile={company} contact={contact} stats={stats} />
       <section aria-labelledby="sobre" className="grid gap-2">
         <h2 id="sobre" className="text-lg font-medium">

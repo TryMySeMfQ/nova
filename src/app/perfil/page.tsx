@@ -12,6 +12,8 @@ import { ProfileForm } from "@/features/identity/components/profile-form";
 import { ROLE_LABELS } from "@/features/identity/constants";
 import { getCompanyContact, getCompanyProfile, getOwnProfile, getProfessionalProfile } from "@/features/identity/server/queries";
 import { requireUser } from "@/features/identity/server/session";
+import { ImageUploadField } from "@/features/images/components/image-upload-field";
+import { getOwnImages } from "@/features/images/server/queries";
 import { SkillPicker } from "@/features/skills/components/skill-picker";
 import { listProfileSkills, listSkillCatalog } from "@/features/skills/server/queries";
 
@@ -46,6 +48,26 @@ async function SkillsSection({ profileId }: { profileId: string }) {
   }
 
   return <SkillPicker catalog={catalog} initialIds={mine.map((skill) => skill.id)} />;
+}
+
+async function ImagesSection({ role }: { role: "developer" | "client" }) {
+  const images = await getOwnImages();
+  if (!images) {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertDescription>Não foi possível carregar suas imagens agora. Tente novamente em instantes.</AlertDescription>
+      </Alert>
+    );
+  }
+  const of = (purpose: "photo" | "logo" | "cover") => images.find((image) => image.purpose === purpose);
+  return role === "developer" ? (
+    <ImageUploadField purpose="photo" current={of("photo")} hint="Opcional. Só aparece com o perfil público; sem foto vale o avatar." />
+  ) : (
+    <div className="grid gap-4 md:grid-cols-2">
+      <ImageUploadField purpose="logo" current={of("logo")} hint="Mínimo 100 px de cada lado." />
+      <ImageUploadField purpose="cover" current={of("cover")} hint="Mínimo 600 px de largura." />
+    </div>
+  );
 }
 
 async function ProfileContent() {
@@ -88,6 +110,10 @@ async function ProfileContent() {
           unlocks={await getAvatarUnlocks()}
         />
       ) : null}
+
+      <Suspense fallback={<FormSkeleton fields={2} />}>
+        <ImagesSection role={profile.role} />
+      </Suspense>
 
       <ProfileForm
         role={profile.role}

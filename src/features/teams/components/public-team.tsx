@@ -5,10 +5,10 @@ import { AVAILABILITY_LABELS, WORK_MODE_LABELS } from "@/features/identity/const
 import type { Skill } from "@/features/skills/server/queries";
 import type { PublicTeam, PublicTeamMember } from "../server/queries";
 
-type Props = { team: PublicTeam; skills: Skill[]; members: PublicTeamMember[] };
+type Props = { team: PublicTeam; skills: Skill[]; members: PublicTeamMember[]; logoUrl?: string | null };
 
 /** What a team published. Everything is declared by the leadership; Nova does not verify it. */
-export function PublicTeamProfile({ team, skills, members }: Props) {
+export function PublicTeamProfile({ team, skills, members, logoUrl }: Props) {
   const facts = [
     ["Disponibilidade", team.availability ? AVAILABILITY_LABELS[team.availability] : null],
     ["Modalidade de atendimento", team.work_mode ? WORK_MODE_LABELS[team.work_mode] : null],
@@ -19,7 +19,7 @@ export function PublicTeamProfile({ team, skills, members }: Props) {
   return (
     <div className="grid gap-8">
       <header className="flex flex-wrap items-center gap-5">
-        <Avatar name={team.name} className="size-20 text-3xl" />
+        <Avatar name={team.name} imageUrl={logoUrl} className="size-20 text-3xl" />
         <div className="grid gap-1">
           <h2 className="text-3xl font-semibold">{team.name}</h2>
           <p className="text-muted-foreground">Equipe na Nova</p>

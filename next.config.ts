@@ -42,6 +42,8 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Image uploads (up to 4 MB) go through server actions; the default body limit is 1 MB.
+  experimental: { serverActions: { bodySizeLimit: "5mb" } },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

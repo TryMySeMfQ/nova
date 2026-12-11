@@ -19,13 +19,14 @@ const initialsOf = (name: string) =>
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
 
-type AvatarProps = { name: string; color?: string | null; frame?: string | null; className?: string };
+type AvatarProps = { name: string; color?: string | null; frame?: string | null; imageUrl?: string | null; className?: string };
 
 /**
- * No photo upload: initials on a gradient. A developer can choose the color and a frame they unlocked;
- * without a choice the color comes from the name, so the same person always looks the same.
+ * Initials on a gradient, or the developer's photo when a moderator approved one (D-96, D-97). A developer
+ * can choose the color and a frame they unlocked; without a choice the color comes from the name, so the
+ * same person always looks the same.
  */
-export function Avatar({ name, color, frame, className = "size-20 text-3xl" }: AvatarProps) {
+export function Avatar({ name, color, frame, imageUrl, className = "size-20 text-3xl" }: AvatarProps) {
   const seed = [...name].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const chosen = AVATAR_COLORS.find((option) => option.code === color)?.gradient;
   const fallback = `linear-gradient(135deg, ${PALETTE[seed % PALETTE.length]}, ${PALETTE[(seed + 1) % PALETTE.length]})`;
@@ -36,7 +37,12 @@ export function Avatar({ name, color, frame, className = "size-20 text-3xl" }: A
       className={`relative grid shrink-0 place-items-center rounded-full font-heading font-semibold text-white ${className}`}
       style={{ background: chosen ?? fallback, boxShadow: frame ? FRAMES[frame] : undefined }}
     >
-      {initialsOf(name)}
+      {imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL; decorative, the name is next to it.
+        <img src={imageUrl} alt="" className="size-full rounded-full object-cover" />
+      ) : (
+        initialsOf(name)
+      )}
       {frame === "coroa" ? (
         <span className="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full text-[0.7rem] text-black" style={{ background: GOLD }}>
           ★
