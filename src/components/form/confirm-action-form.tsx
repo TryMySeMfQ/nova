@@ -13,6 +13,8 @@ type ConfirmActionFormProps = {
   variant?: React.ComponentProps<typeof Button>["variant"];
   /** When set, the browser asks for confirmation before running the action. */
   confirmMessage?: string;
+  /** A longer accessible name, when several buttons share the same label on a page. */
+  ariaLabel?: string;
 };
 
 /** A single-button form for an action on one item, with its result message. */
@@ -22,6 +24,7 @@ export function ConfirmActionForm({
   pendingLabel,
   variant = "outline",
   confirmMessage,
+  ariaLabel,
 }: ConfirmActionFormProps) {
   const [state, formAction, pending] = useActionState(async () => action(), idleState);
 
@@ -33,7 +36,7 @@ export function ConfirmActionForm({
         if (confirmMessage && !window.confirm(confirmMessage)) event.preventDefault();
       }}
     >
-      <Button type="submit" size="sm" variant={variant} disabled={pending} aria-busy={pending}>
+      <Button type="submit" size="sm" variant={variant} disabled={pending} aria-busy={pending} aria-label={ariaLabel}>
         {pending ? pendingLabel : label}
       </Button>
       <FormMessage state={state} />

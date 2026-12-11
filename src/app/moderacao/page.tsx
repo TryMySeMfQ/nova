@@ -37,6 +37,9 @@ async function Queue() {
         <Link href="/moderacao/denuncias" className="text-primary-text underline underline-offset-4">
           Denúncias
         </Link>
+        <Link href="/moderacao/imagens" className="text-primary-text underline underline-offset-4">
+          Imagens
+        </Link>
         {viewer.staffRole === "administrator" ? (
           <>
             <Link href="/admin/equipe" className="text-primary-text underline underline-offset-4">

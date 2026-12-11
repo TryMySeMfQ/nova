@@ -6,8 +6,10 @@ import { PageShell } from "@/components/layout/page-shell";
 import { ExternalLink } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { profileIdSchema } from "@/features/identity/schemas";
-import { getVisibleProfile, listCompletedProjects } from "@/features/identity/server/queries";
+import { ProfessionalSummary } from "@/features/identity/components/professional-summary";
+import { getProfessionalProfile, getVisibleProfile, listCompletedProjects } from "@/features/identity/server/queries";
 import { getViewer } from "@/features/identity/server/viewer";
+import { getPublicImageUrls, imageKey } from "@/features/images/server/queries";
 import { PublicBadges } from "@/features/gamification/components/public-badges";
 import { listPublicBadges } from "@/features/gamification/server/queries";
 import { createReportAction } from "@/features/reports/actions";
@@ -54,12 +56,14 @@ async function DeveloperProfile({
   const profile = await getVisibleProfile(id);
   if (!profile || profile.role !== "developer") notFound();
   const viewer = await getViewer();
-  const [rating, reviews, badges, projects, skills] = await Promise.all([
+  const [rating, reviews, badges, projects, skills, professional, images] = await Promise.all([
     getDeveloperRating(profile.id),
     listDeveloperReviews(profile.id),
     listPublicBadges(profile.id),
     listCompletedProjects(profile.id),
     listProfileSkills(profile.id),
+    getProfessionalProfile(profile.id),
+    getPublicImageUrls({ profiles: [profile.id] }),
   ]);
 
   const since = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(
@@ -73,7 +77,7 @@ async function DeveloperProfile({
       title={profile.display_name}
       description={`Desenvolvedor(a) na Nova desde ${since}`}
       width="wide"
-      leading={<Avatar name={profile.display_name} color={profile.avatar_color} frame={profile.avatar_frame} className="size-24 text-4xl" />}
+      leading={<Avatar name={profile.display_name} color={profile.avatar_color} frame={profile.avatar_frame} imageUrl={images.get(imageKey({ profileId: profile.id }, "photo"))} className="size-24 text-4xl" />}
     >
       <dl className="grid grid-cols-3 divide-x divide-border panel text-center">
         <div className="grid gap-1 p-4">
@@ -113,6 +117,7 @@ async function DeveloperProfile({
           <p className="text-muted-foreground">Este perfil ainda não tem uma bio.</p>
         )}
       </section>
+      <ProfessionalSummary profile={professional} />
       <SkillTags skills={skills ?? []} />
       <PublicBadges badges={badges} />
       <section aria-labelledby="projetos" className="grid gap-3">

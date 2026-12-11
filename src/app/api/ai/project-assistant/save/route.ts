@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     throw error;
   }
 
-  const limit = confirmLimiter.check(viewer.id);
+  const limit = await confirmLimiter.check(viewer.id);
   if (!limit.allowed) {
     return jsonError(429, "Muitas tentativas. Aguarde um pouco.", { "Retry-After": String(limit.retryAfterSeconds) });
   }

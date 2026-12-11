@@ -48,11 +48,11 @@ async function MyProposals() {
   }
 
   return (
-    <ul className="grid gap-4">
+    <ul className="divide-y divide-border border-y border-border">
       {proposals.map((proposal) => (
-        <li key={proposal.id} className="grid gap-3 panel p-5">
+        <li key={proposal.id} className="grid gap-3 py-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-medium">
+            <h2 className="text-lg font-semibold">
               {proposal.project ? (
                 <Link href={`/projetos/${proposal.project.id}`} className="underline-offset-4 hover:underline">
                   {proposal.project.title}

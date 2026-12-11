@@ -20,7 +20,7 @@ export function MissionsList({ earnedBadges }: { earnedBadges: Set<string> }) {
           return (
             <li
               key={mission.badge}
-              className={`flex items-start gap-3 panel p-4 ${isCurrent ? "border-primary bg-primary/10" : ""} ${complete ? "opacity-80" : ""}`}
+              className={`flex items-start gap-3 panel p-4 ${isCurrent ? "border-primary bg-primary/10" : ""} ${complete ? "bg-background" : ""}`}
             >
               <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${complete ? "text-success" : "text-muted-foreground"}`} />
               <div className="grid gap-1">

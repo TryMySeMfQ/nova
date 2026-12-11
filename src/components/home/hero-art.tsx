@@ -12,11 +12,11 @@ export function HeroArt({ className }: { className?: string }) {
         <circle cx="48" cy="238" r="9" fill="var(--brand-green)" stroke="var(--ink)" strokeWidth="3" />
       </svg>
 
-      <div className="sticker absolute top-[6%] left-[0%] w-[54%] -rotate-6 rounded-2xl bg-brand-purple p-4 text-white">
+      <div className="sticker absolute top-[6%] left-[0%] w-[54%] -rotate-6 rounded-[1.25rem] bg-brand-purple p-4 text-white">
         <p className="font-heading text-lg leading-tight font-bold sm:text-xl">Desenvolvedores</p>
         <p className="mt-1 text-sm">mostram o que sabem</p>
       </div>
-      <div className="sticker absolute right-[2%] bottom-[8%] w-[46%] rotate-3 rounded-2xl bg-brand-blue p-4 text-ink">
+      <div className="sticker absolute right-[2%] bottom-[8%] w-[46%] rotate-3 rounded-[1.25rem] bg-brand-blue p-4 text-ink">
         <p className="font-heading text-xl leading-tight font-bold">Projetos</p>
         <p className="mt-1 text-sm">publicados com revisão</p>
       </div>

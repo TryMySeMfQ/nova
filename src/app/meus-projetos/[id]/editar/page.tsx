@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Editar projeto", robots: { index: fa
 
 export default function EditProjectPage({ params }: PageProps<"/meus-projetos/[id]/editar">) {
   return (
-    <PageShell title="Editar projeto" width="wide">
+    <PageShell breadcrumbs={[{ label: "Meus projetos", href: "/meus-projetos" }, { label: "Editar projeto" }]} title="Editar projeto" width="wide">
       <Suspense fallback={<FormSkeleton fields={4} />}>
         <EditProject params={params} />
       </Suspense>

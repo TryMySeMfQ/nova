@@ -45,6 +45,14 @@ const PRINCIPLES = [
   },
 ];
 
+// The same fields a real project has in Nova. It is an example: nothing here is a real vacancy.
+const EXAMPLE_BRIEF = [
+  { label: "Remuneração", value: "R$ 1.500,00 a R$ 3.000,00" },
+  { label: "Vagas", value: "2" },
+  { label: "Pagamento", value: "Combinado entre as partes" },
+  { label: "Revisão", value: "Aprovado pela moderação" },
+];
+
 export default function HomePage() {
   return (
     <main id="conteudo" className="flex-1">
@@ -74,6 +82,37 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* An example project with the same fields a real one has. Clearly labelled: it is not a vacancy. */}
+      <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" aria-labelledby="exemplo-projeto">
+        <div className="grid items-center gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          <div className="grid content-start gap-3">
+            <h2 id="exemplo-projeto" className="text-3xl sm:text-5xl">
+              Como um projeto aparece
+            </h2>
+            <p className="max-w-sm text-muted-foreground">
+              Os mesmos campos de um projeto de verdade: quanto paga, quantas vagas e como o pagamento é combinado.
+            </p>
+          </div>
+          <article aria-labelledby="exemplo" className="brief-rise grid gap-5 panel border-t-2 border-t-primary p-6 sm:p-7">
+            <p className="text-sm text-muted-foreground">Exemplo de projeto. Não é uma vaga real.</p>
+            <h3 id="exemplo" className="text-2xl leading-tight">
+              Sistema de controle de estoque para loja
+            </h3>
+            <p className="text-muted-foreground">
+              Preciso de um sistema web para controlar a entrada e a saída de produtos, com relatórios simples.
+            </p>
+            <dl className="grid">
+              {EXAMPLE_BRIEF.map((row) => (
+                <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-border py-3">
+                  <dt className="text-sm text-muted-foreground">{row.label}</dt>
+                  <dd className="figures text-right font-medium">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        </div>
+      </section>
+
       {/* How it works: a real sequence, so numbered. */}
       <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6" aria-labelledby="como-funciona">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
@@ -87,7 +126,7 @@ export default function HomePage() {
           </div>
           <ol className="grid gap-4">
             {STEPS.map((step, index) => (
-              <li key={step.title} className="grid grid-cols-[3rem_1fr] items-start gap-4 rounded-2xl border border-border bg-card p-4">
+              <li key={step.title} className="grid grid-cols-[3rem_1fr] items-start gap-4 rounded-xl border border-border bg-card p-4">
                 <span
                   aria-hidden="true"
                   className="sticker-sm grid size-12 place-items-center rounded-full bg-lime font-heading text-xl font-bold text-lime-foreground"
@@ -110,7 +149,7 @@ export default function HomePage() {
           <h2 id="para-quem" className="sr-only">
             Para quem é a Nova
           </h2>
-          <div className="sticker grid content-start gap-4 rounded-3xl bg-brand-purple p-8 text-white">
+          <div className="sticker grid content-start gap-4 rounded-[1.5rem] bg-brand-purple p-8 text-white">
             <h3 className="text-3xl">Para quem desenvolve</h3>
             <p className="max-w-md">
               Iniciantes e experientes. Mostre suas habilidades, construa reputação com entregas e
@@ -120,7 +159,7 @@ export default function HomePage() {
               <Link href="/cadastro">Criar conta de desenvolvedor</Link>
             </Button>
           </div>
-          <div className="sticker grid content-start gap-4 rounded-3xl bg-lime p-8 text-lime-foreground">
+          <div className="sticker grid content-start gap-4 rounded-[1.5rem] bg-lime p-8 text-lime-foreground">
             <h3 className="text-3xl">Para quem contrata</h3>
             <p className="max-w-md">
               Pessoas empreendedoras e empresas. Descreva a ideia sozinho ou com o assistente e
@@ -152,7 +191,7 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <div className="grid content-start gap-3 self-start rounded-2xl border-2 border-dashed border-ink p-6">
+          <div className="grid content-start gap-3 self-start rounded-xl border-2 border-dashed border-ink p-6">
             <h2 className="text-3xl">Em breve</h2>
             <p className="text-muted-foreground">Faz parte do produto e ainda está sendo construído.</p>
             <ul className="mt-2 grid gap-3">
@@ -175,7 +214,7 @@ export default function HomePage() {
           </h2>
           <ul className="mt-8 grid gap-6 md:grid-cols-3">
             {PRINCIPLES.map((principle) => (
-              <li key={principle.title} className="grid content-start gap-3 rounded-2xl border-2 border-ink bg-card p-6">
+              <li key={principle.title} className="grid content-start gap-3 rounded-xl border-2 border-ink bg-card p-6">
                 <span aria-hidden="true" className={`size-4 rounded-full border-2 border-ink ${principle.tone}`} />
                 <h3 className="text-lg">{principle.title}</h3>
                 <p className="text-muted-foreground">{principle.text}</p>

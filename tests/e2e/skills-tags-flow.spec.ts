@@ -71,7 +71,13 @@ const cardOf = (page: Page, name: string) =>
 
 /** Opens a category of the native filter and ticks one tag. */
 async function pickFilterTag(form: ReturnType<Page["getByRole"]>, category: string, tag: string) {
-  await form.getByText(category, { exact: false }).first().click();
+  // The directory folds the tag list into one section; open it first when the category is hidden.
+  const section = form.getByText("Filtrar por tecnologia");
+  const first = form.getByText(category, { exact: false }).first();
+  // The list streams in: wait for either the folded section or the category before deciding.
+  await expect(section.or(first).first()).toBeVisible();
+  if (!(await first.isVisible())) await section.click();
+  await first.click();
   await form.getByLabel(tag, { exact: true }).check();
 }
 
@@ -260,14 +266,18 @@ test.describe("skill tags: profile, directory and team search", () => {
     await other.goto("/equipes");
     await expect(other.getByText(/convidou você para a equipe/)).toBeVisible();
     await other.getByRole("button", { name: "Aceitar" }).click();
-    // The invitation text already links to the team, so wait for the answer to be recorded.
-    await expect(other.getByRole("button", { name: "Aceitar" })).toBeHidden();
-    await expect(other.getByRole("link", { name: `Equipe ${runId}` })).toBeVisible();
+    // The button disappears as soon as the action STARTS, so it proves nothing: closing the page then
+    // aborts the request and the leader still sees a team of one. The invitation text only goes away
+    // once the server recorded the answer and the page was refreshed.
+    await expect(other.getByText(/convidou você para a equipe/)).toBeHidden({ timeout: 15_000 });
     await other.close();
 
-    // Now the leader sees them as a member.
-    await page.reload(); // same URL as before, so a goto would not refetch
-    await expect(cardOf(page, peer1.name).getByText("Já é integrante da equipe.")).toBeVisible();
+    // Now the leader sees them as a member. Reload (same URL, so a goto would not refetch) until the
+    // answer is visible, so a slow server does not make this flaky.
+    await expect(async () => {
+      await page.reload();
+      await expect(cardOf(page, peer1.name).getByText("Já é integrante da equipe.")).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
   });
 
   test("a plain member and a contractor do not get the tag search", async ({ page, browser }) => {
@@ -280,7 +290,9 @@ test.describe("skill tags: profile, directory and team search", () => {
     const contractor = await browser.newPage();
     await signIn(contractor, client.email);
     await contractor.goto(teamUrl);
-    await expect(contractor).toHaveURL(/\/meus-projetos/);
+    // D-86: someone outside the team gets the public page, or a 404 while the team is private. Never the management view.
+    await expect(contractor.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+    await expect(contractor.getByRole("heading", { name: "Buscar por habilidade" })).toHaveCount(0);
     await contractor.close();
   });
 });

@@ -46,6 +46,21 @@ export async function listPublishedProjects(filters: ListFilters) {
   return { items: (data ?? []) as ProjectRow[], total: count ?? 0 };
 }
 
+/** Published projects of one owner (RLS already limits this to published ones for others). */
+export async function listPublishedByOwner(ownerId: string, limit = 12): Promise<ProjectRow[]> {
+  if (!uuidSchema.safeParse(ownerId).success) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .select(COLUMNS)
+    .eq("owner_id", ownerId)
+    .eq("status", "published")
+    .order("published_at", { ascending: false })
+    .limit(limit);
+  if (error) return [];
+  return (data ?? []) as ProjectRow[];
+}
+
 export type ProjectWithOwner = ProjectRow & { owner: { display_name: string } | null };
 
 /** One project by id. RLS decides whether the caller can see it. */

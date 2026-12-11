@@ -7,17 +7,22 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireViewer } from "@/features/identity/server/viewer";
+import { inviteToProjectAction } from "@/features/marketplace/actions";
+import { InviteToProjectForm } from "@/features/marketplace/components/invite-to-project-form";
+import { listPublishedByOwner } from "@/features/projects/server/queries";
+import { FavoriteButton } from "@/features/marketplace/components/favorite-button";
+import { ProfileFilterFields } from "@/features/marketplace/components/profile-filter-fields";
+import { hasProfileFilters, listingHref, parseProfileFilters } from "@/features/marketplace/filters";
+import { favoriteKeys, searchDevelopersFiltered } from "@/features/marketplace/server/queries";
 import { DeveloperCard } from "@/features/skills/components/developer-card";
 import { DeveloperFilter } from "@/features/skills/components/developer-filter";
 import {
   DEVELOPERS_PAGE_SIZE,
-  developersHref,
   MAX_FILTER_TAGS,
   parsePage,
   parseTagFilter,
 } from "@/features/skills/filter";
 import { listSkillCatalog } from "@/features/skills/server/queries";
-import { searchDevelopers } from "@/features/skills/server/search";
 
 // Not indexed, like the other profile pages (Q6).
 export const metadata: Metadata = { title: "Desenvolvedores", robots: { index: false } };
@@ -59,7 +64,7 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
   // The directory is for signed-in users only (D-78). After signing in, the person comes back
   // to the same search.
   const asked = (Array.isArray(params.tag) ? params.tag : params.tag ? [params.tag] : []).slice(0, 20);
-  await requireViewer(developersHref(asked, page));
+  const viewer = await requireViewer(listingHref("/desenvolvedores", asked, parseProfileFilters(params), page));
 
   const catalog = await listSkillCatalog();
   if (!catalog || catalog.length === 0) {
@@ -71,11 +76,16 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
   }
 
   const { slugs, unknown, truncated } = parseTagFilter(params.tag, catalog);
-  const result = await searchDevelopers({ slugs, page });
+  const filters = parseProfileFilters(params);
+  const result = await searchDevelopersFiltered({ slugs, filters, page });
+  const isClient = viewer.role === "client";
+  const favorites = isClient ? await favoriteKeys() : new Set<string>();
+  const ownProjects = isClient ? await listPublishedByOwner(viewer.id, 50) : [];
+  const extra = <ProfileFilterFields filters={filters} />;
   if (!result) {
     return (
       <div className="grid gap-6">
-        <DeveloperFilter catalog={catalog} selected={slugs} />
+        <DeveloperFilter catalog={catalog} selected={slugs} collapsible extra={extra} filtered={hasProfileFilters(filters)} />
         <Alert variant="destructive" role="alert">
           <AlertDescription>Não foi possível buscar desenvolvedores agora. Tente novamente em instantes.</AlertDescription>
         </Alert>
@@ -85,15 +95,15 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
 
   const { items, total } = result;
   // A page past the end (for example, an old link) goes back to the first one.
-  if (items.length === 0 && page > 1) redirect(developersHref(slugs, 1));
+  if (items.length === 0 && page > 1) redirect(listingHref("/desenvolvedores", slugs, filters, 1));
 
   const pages = Math.max(1, Math.ceil(total / DEVELOPERS_PAGE_SIZE));
   const names = slugs.map((slug) => catalog.find((skill) => skill.slug === slug)?.name ?? slug);
-  const filtered = slugs.length > 0;
+  const filtered = slugs.length > 0 || hasProfileFilters(filters);
 
   return (
     <div className="grid gap-6">
-      <DeveloperFilter catalog={catalog} selected={slugs} />
+      <DeveloperFilter catalog={catalog} selected={slugs} collapsible extra={extra} filtered={hasProfileFilters(filters)} />
 
       {unknown > 0 ? (
         <p role="status" className="text-sm text-muted-foreground">
@@ -110,15 +120,15 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
       <p role="status" className="text-sm text-muted-foreground">
         {total === 0
           ? "Nenhum desenvolvedor encontrado."
-          : `${total} ${total === 1 ? "desenvolvedor encontrado" : "desenvolvedores encontrados"}${filtered ? ` com ${joinNames(names)}` : ""}.`}
+          : `${total} ${total === 1 ? "desenvolvedor encontrado" : "desenvolvedores encontrados"}${names.length > 0 ? ` com ${joinNames(names)}` : ""}.`}
       </p>
 
       {items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center">
-          <p className="font-medium">{filtered ? "Ninguém tem todas essas habilidades" : "Ainda não há perfis públicos por aqui"}</p>
+          <p className="font-medium">{filtered ? "Ninguém corresponde a esses filtros" : "Ainda não há perfis públicos por aqui"}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {filtered
-              ? "Tente escolher menos habilidades ou limpe os filtros."
+              ? "Tente escolher menos filtros ou limpe todos."
               : "Quando desenvolvedores ativarem o perfil público, eles aparecem nesta lista."}
           </p>
           {filtered ? (
@@ -128,10 +138,23 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
           ) : null}
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="divide-y divide-border border-y border-border">
           {items.map((developer) => (
-            <li key={developer.id} className="relative">
-              <DeveloperCard developer={developer} />
+            <li key={developer.id}>
+              <DeveloperCard
+                developer={developer}
+                footer={isClient ? (
+                  <div className="grid gap-2">
+                    <FavoriteButton kind="developer" id={developer.id} name={developer.display_name} favorite={favorites.has(`developer:${developer.id}`)} />
+                    <InviteToProjectForm
+                      action={inviteToProjectAction.bind(null, "developer", developer.id)}
+                      projects={ownProjects}
+                      targetName={developer.display_name}
+                      idPrefix={`invite-${developer.id}`}
+                    />
+                  </div>
+                ) : undefined}
+              />
             </li>
           ))}
         </ul>
@@ -141,7 +164,7 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
         <nav aria-label="Paginação" className="flex items-center justify-between gap-4">
           {page > 1 ? (
             <Button asChild variant="outline">
-              <Link href={developersHref(slugs, page - 1)} rel="prev">
+              <Link href={listingHref("/desenvolvedores", slugs, filters, page - 1)} rel="prev">
                 Anterior
               </Link>
             </Button>
@@ -153,7 +176,7 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
           </span>
           {page < pages ? (
             <Button asChild variant="outline">
-              <Link href={developersHref(slugs, page + 1)} rel="next">
+              <Link href={listingHref("/desenvolvedores", slugs, filters, page + 1)} rel="next">
                 Próxima
               </Link>
             </Button>

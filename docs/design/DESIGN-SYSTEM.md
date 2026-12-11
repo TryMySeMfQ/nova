@@ -1,6 +1,6 @@
 # Design System — Nova (direção C, "vivo e gráfico")
 
-Referências: `docs/product/PRD.md` (direção visual, D-20), `docs/product/DECISIONS.md` (D-83), `docs/requirements/NON-FUNCTIONAL.md`.
+Referências: `docs/product/PRD.md` (direção visual, D-20), `docs/product/DECISIONS.md` (D-99), `docs/requirements/NON-FUNCTIONAL.md`.
 
 ## Marca
 Nome de trabalho: Nova  
@@ -9,7 +9,7 @@ Slogan: Seu talento merece uma oportunidade.
 A marca, o logotipo final e a disponibilidade jurídica do nome ainda precisam ser validados. O símbolo atual (`src/components/layout/nova-mark.tsx`) é uma **adaptação provisória** do símbolo anterior: uma estrela roxa com órbita e um ponto azul, com contorno de tinta, num quadrado limão. Variantes: `tile` (cabeçalho), `shadow` (vitrine, com sombra dura) e `symbol` (sem o quadrado). O favicon é `src/app/icon.svg` (versão simplificada, sem a órbita).
 
 ## Dois registros
-O mesmo visual em duas intensidades (D-83).
+O mesmo visual em duas intensidades (D-99).
 
 | | Vitrine | Trabalho |
 |---|---|---|
@@ -19,7 +19,7 @@ O mesmo visual em duas intensidades (D-83).
 | Títulos | grandes e pesados | médios, legíveis |
 | Limão | destaque (`marker`, selos, botão `highlight`) | só como marcador de item ativo |
 | Roxo | blocos e botões grandes | só no botão principal |
-| Cantos | bem arredondados | raio base de 0,5 rem |
+| Cantos | bem arredondados (valores explícitos, como `rounded-[1.25rem]`) | raio pequeno e único, `--radius: 0.375rem` |
 
 Regra de uso: sombra dura, blocos de cor e inclinações ficam na vitrine. Em listas, tabelas e telas de uso diário use `panel`, `Card` e `Button` padrão.
 
@@ -55,14 +55,14 @@ Outros tokens: superfícies `card`/`popover` `#FFFFFF`, `secondary`/`muted`/`acc
 **Limite:** o tema escuro não existe mais como padrão (a classe `dark` saiu do `<html>`); voltar a ele é trabalho futuro e exige novos tokens e novo teste de contraste.
 
 ## Tipografia
-- Títulos (`h1`–`h3`, `font-heading`): Bricolage Grotesque, peso 700, `letter-spacing` -0,03 em.
-- Corpo: Geist. Código: Geist Mono.
+- Uma família só, Schibsted Grotesk (variável), para títulos e corpo: a personalidade vem de peso, tamanho e espaçamento apertado, não de uma segunda fonte. Títulos (`h1`–`h3`): peso 700, `letter-spacing` -0,03 em, `text-wrap: balance`. Código: Geist Mono.
+- Valores e contagens: utilitário `figures` (algarismos alinhados à linha de base).
 - Palavra-chave de um título: utilitário `marker` (fundo limão).
 
 ## Utilitários e variantes
 - `sticker`, `sticker-sm`: borda de tinta de 2 px e sombra dura de 4 px / 3 px (vitrine).
 - `marker`: destaque limão atrás de uma palavra.
-- `panel`: superfície calma para conteúdo agrupado (trabalho).
+- `panel`: superfície sólida para conteúdo que é um objeto próprio (um perfil, um formulário). Listas usam linhas, não painéis.
 - `Button`: `default` (trabalho), `bold`, `bold-outline` e `highlight` (vitrine, com sombra dura que "afunda" ao clicar), além de `outline`, `secondary`, `ghost`, `destructive` e `link`.
 
 ## Direção

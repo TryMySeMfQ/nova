@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Schibsted_Grotesk } from "next/font/google";
+import { Suspense } from "react";
+import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-// Display face for headings: variable, with character, clearly distinct from the body face.
-const display = Bricolage_Grotesque({
-  variable: "--font-display",
+// One family for everything: headings get their personality from weight, size and tight spacing,
+// not from a second typeface. Variable, so any weight is available without extra files.
+const sans = Schibsted_Grotesk({
+  variable: "--font-sans-nova",
   subsets: ["latin"],
 });
 
@@ -29,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased`}
+      className={`${sans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <a
@@ -39,7 +37,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Pular para o conteúdo
         </a>
         <SiteHeader />
-        {children}
+        <div className="flex flex-1">
+          <Suspense fallback={null}>
+            <AppSidebar />
+          </Suspense>
+          <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+        </div>
         <SiteFooter />
       </body>
     </html>

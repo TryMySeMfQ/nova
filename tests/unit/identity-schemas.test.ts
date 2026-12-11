@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  companySchema,
   fieldErrorsFrom,
+  normalizeLinkedinCompanyUrl,
+  normalizeLinkedinUrl,
+  normalizeWebsiteUrl,
+  professionalSchema,
   profileSchema,
   resetPasswordSchema,
   signInSchema,
@@ -113,5 +118,89 @@ describe("profileSchema", () => {
       const result = profileSchema.safeParse({ displayName: "Ana", bio: "", isPublic: true, githubUrl: bad });
       expect(result.success, bad).toBe(false);
     }
+  });
+});
+
+describe("normalizeLinkedinUrl", () => {
+  it.each([
+    ["ana-souza", "https://www.linkedin.com/in/ana-souza"],
+    ["linkedin.com/in/ana-souza/", "https://www.linkedin.com/in/ana-souza"],
+    ["https://br.linkedin.com/in/ana-souza", "https://www.linkedin.com/in/ana-souza"],
+    ["  ", null],
+  ])("accepts %j", (input, expected) => expect(normalizeLinkedinUrl(input)).toBe(expected));
+
+  it.each(["https://evil.example/in/ana", "linkedin.com/company/x", "ab", "linkedin.com/in/a/b", "javascript:alert(1)"])(
+    "refuses %j",
+    (input) => expect(normalizeLinkedinUrl(input)).toBeUndefined(),
+  );
+});
+
+describe("normalizeWebsiteUrl", () => {
+  it.each([
+    ["ana.dev.br", "https://ana.dev.br"],
+    ["http://ana.dev.br/portfolio", "http://ana.dev.br/portfolio"],
+    ["", null],
+  ])("accepts %j", (input, expected) => expect(normalizeWebsiteUrl(input)).toBe(expected));
+
+  it.each(["javascript:alert(1)", "ftp://ana.dev.br", "sem espaço.com", "localhost", `https://a.com/${"x".repeat(200)}`])(
+    "refuses %j",
+    (input) => expect(normalizeWebsiteUrl(input)).toBeUndefined(),
+  );
+});
+
+describe("professionalSchema", () => {
+  it("treats an empty form as nothing informed", () => {
+    const result = professionalSchema.parse({});
+    expect(Object.values(result).every((value) => value === null)).toBe(true);
+  });
+
+  it("limits languages to 8 and each to 30 characters", () => {
+    expect(professionalSchema.safeParse({ languages: "a1,b2,c3,d4,e5,f6,g7,h8,i9" }).success).toBe(false);
+    expect(professionalSchema.safeParse({ languages: "x".repeat(31) }).success).toBe(false);
+    expect(professionalSchema.parse({ languages: "PT, EN" }).languages).toEqual(["PT", "EN"]);
+  });
+
+  it("rejects levels, availability and work modes outside the lists", () => {
+    const result = professionalSchema.safeParse({ experienceLevel: "x", availability: "y", workMode: "z" });
+    expect(result.success).toBe(false);
+    expect(result.error && Object.keys(fieldErrorsFrom(result.error)).sort()).toEqual(["availability", "experienceLevel", "workMode"]);
+  });
+});
+
+describe("normalizeLinkedinCompanyUrl", () => {
+  it.each([
+    ["empresa-x", "https://www.linkedin.com/company/empresa-x"],
+    ["linkedin.com/company/empresa-x/", "https://www.linkedin.com/company/empresa-x"],
+    ["https://br.linkedin.com/company/empresa-x", "https://www.linkedin.com/company/empresa-x"],
+    ["", null],
+  ])("accepts %j", (input, expected) => expect(normalizeLinkedinCompanyUrl(input)).toBe(expected));
+
+  it.each(["linkedin.com/in/alguem", "https://evil.example/company/x1y2", "ab", "linkedin.com/company/a/b"])(
+    "refuses %j (a person page or another host is not a company)",
+    (input) => expect(normalizeLinkedinCompanyUrl(input)).toBeUndefined(),
+  );
+});
+
+describe("companySchema", () => {
+  it("treats an empty form as nothing informed and the contact as private", () => {
+    const result = companySchema.parse({});
+    expect(result.contactPublic).toBe(false);
+    expect(Object.entries(result).filter(([key]) => key !== "contactPublic").every(([, value]) => value === null)).toBe(true);
+  });
+
+  it("limits the founding year to 1800 until this year", () => {
+    expect(companySchema.safeParse({ foundedYear: "1799" }).success).toBe(false);
+    expect(companySchema.safeParse({ foundedYear: String(new Date().getFullYear() + 1) }).success).toBe(false);
+    expect(companySchema.safeParse({ foundedYear: "20x5" }).success).toBe(false);
+    expect(companySchema.parse({ foundedYear: String(new Date().getFullYear()) }).foundedYear).toBe(new Date().getFullYear());
+  });
+
+  it("validates the contact", () => {
+    expect(companySchema.safeParse({ contactEmail: "sem-arroba" }).success).toBe(false);
+    expect(companySchema.safeParse({ contactPhone: "123" }).success).toBe(false);
+    expect(companySchema.parse({ contactEmail: " A@B.com ", contactPhone: "+55 (71) 3000-0000" })).toMatchObject({
+      contactEmail: "a@b.com",
+      contactPhone: "+55 (71) 3000-0000",
+    });
   });
 });

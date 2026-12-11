@@ -62,7 +62,7 @@ Detalhes em `docs/specs/ai-assistant.md`.
 - Logs estruturados sem texto do usuário, sem chaves e com usuário por hash. Retenção e acesso aos logs são os da hospedagem (definir com Q18).
 - Limites por execução e por pessoa; limite de gasto configurado no provedor antes de abrir ao público.
 - Risco aceito: limite de uso e uso único do token são em memória por instância; mitigado pela checagem de duplicata no banco e pelo limite de gasto.
-- Cabeçalhos de segurança básicos em `next.config.ts`. **Pendente:** CSP com nonce.
+- Cabeçalhos de segurança em `next.config.ts`, incluindo CSP **sem nonce** (bloqueia framing, plugins, `<base>`, formulário para outra origem e script, imagem ou conexão fora do site e do Supabase; **mantém `'unsafe-inline'` nos scripts**). **Pendente:** CSP com nonce, que exige renderização dinâmica e é incompatível com Partial Prerendering (`cacheComponents`); só vale a pena junto de uma decisão sobre abandonar o PPR.
 
 ## Pagamentos e fraude
 - Sem pagamentos no lançamento (D-08). Não armazenar dados de cartão.

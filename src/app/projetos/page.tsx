@@ -97,9 +97,9 @@ async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
           ) : null}
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="divide-y divide-border border-y border-border">
           {items.map((project) => (
-            <li key={project.id} className="relative">
+            <li key={project.id}>
               <ProjectCard project={project} />
             </li>
           ))}
