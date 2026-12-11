@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/layout/form-skeleton";
@@ -65,7 +64,8 @@ async function Queue() {
                 </p>
               </div>
               {image.url ? (
-                <Image src={image.url} alt={`${PURPOSE_LABELS[image.purpose]} enviada por ${image.ownerName}`} width={480} height={320} unoptimized className="h-auto max-h-80 w-full rounded-xl object-contain" />
+                // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL, not optimizable.
+                <img src={image.url} alt={`${PURPOSE_LABELS[image.purpose]} enviada por ${image.ownerName}`} className="max-h-80 w-full rounded-xl object-contain" />
               ) : (
                 <p className="text-sm text-destructive">Não foi possível carregar a prévia.</p>
               )}

@@ -74,7 +74,9 @@ async function pickFilterTag(form: ReturnType<Page["getByRole"]>, category: stri
   // The directory folds the tag list into one section; open it first when the category is hidden.
   const section = form.getByText("Filtrar por tecnologia");
   const first = form.getByText(category, { exact: false }).first();
-  if ((await section.count()) > 0 && !(await first.isVisible())) await section.click();
+  // The list streams in: wait for either the folded section or the category before deciding.
+  await expect(section.or(first).first()).toBeVisible();
+  if (!(await first.isVisible())) await section.click();
   await first.click();
   await form.getByLabel(tag, { exact: true }).check();
 }

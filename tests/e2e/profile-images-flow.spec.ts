@@ -148,18 +148,19 @@ test.describe("profile images", () => {
     const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations).toEqual([]);
     await photo.getByRole("button", { name: "Aprovar" }).click();
-    await expect(photo.getByText("Imagem aprovada.")).toBeVisible();
+    // Once reviewed the image leaves the queue, and the card with its message goes away.
+    await expect(photo).toBeHidden();
 
     const cover = page.getByRole("listitem").filter({ hasText: `Capa de ${company.name}` });
     await cover.getByRole("button", { name: "Aprovar" }).click();
-    await expect(cover.getByText("Imagem aprovada.")).toBeVisible();
+    await expect(cover).toBeHidden();
 
     const logo = page.getByRole("listitem").filter({ hasText: `Logotipo de ${company.name}` });
     await logo.getByRole("button", { name: "Rejeitar com motivo" }).click();
     await expect(logo.getByRole("alert")).toBeVisible();
     await logo.getByLabel("Motivo (obrigatório para rejeitar)").fill("Parece conter um documento.");
     await logo.getByRole("button", { name: "Rejeitar com motivo" }).click();
-    await expect(logo.getByText("Imagem rejeitada.")).toBeVisible();
+    await expect(logo).toBeHidden();
   });
 
   test("approved images are public, the rejected one is not, and the owner reads the reason", async ({ browser, page }) => {
@@ -179,8 +180,9 @@ test.describe("profile images", () => {
   test("the photo goes offline when the profile turns private, and the owner can remove an image", async ({ browser, page }) => {
     expect((await admin!.from("profiles").update({ is_public: false }).eq("id", dev.id)).error).toBeNull();
     const anon = await browser.newPage();
-    const response = await anon.goto(`/desenvolvedores/${dev.id}`);
-    expect(response?.status()).toBe(404);
+    await anon.goto(`/desenvolvedores/${dev.id}`);
+    await expect(anon.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+    await expect(anon.locator(SIGNED_IMAGE)).toHaveCount(0);
     await anon.close();
 
     await signIn(page, company.email);

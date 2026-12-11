@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { startTransition, useActionState, useRef, useState } from "react";
 import { FormMessage } from "@/components/form/form-message";
 import { Badge } from "@/components/ui/badge";
@@ -45,12 +44,10 @@ export function ImageUploadField({ purpose, teamId, current, hint }: Props) {
       </p>
 
       {current?.url ? (
-        <Image
+        // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL, not optimizable.
+        <img
           src={current.url}
           alt={`${label} enviada`}
-          width={purpose === "cover" ? 480 : 128}
-          height={purpose === "cover" ? 160 : 128}
-          unoptimized
           className={purpose === "cover" ? "h-auto max-h-40 w-full max-w-md rounded-xl object-cover" : "size-32 rounded-xl object-cover"}
         />
       ) : null}
