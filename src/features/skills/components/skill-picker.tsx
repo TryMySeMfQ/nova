@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { idleState } from "@/features/identity/types";
+import { idleState, type ActionState } from "@/features/identity/types";
 import { setProfileSkillsAction } from "../actions";
 import { MAX_PROFILE_SKILLS } from "../constants";
 import type { Skill } from "../server/queries";
@@ -20,10 +20,18 @@ type SkillPickerProps = {
   catalog: Skill[];
   /** Ids of the skills the profile has today. */
   initialIds: string[];
+  /** Defaults to saving the signed-in developer's own tags. A team passes its own action. */
+  action?: (previous: ActionState, formData: FormData) => Promise<ActionState>;
+  /** Explanatory text under the heading. */
+  hint?: string;
+  heading?: string;
+  submitLabel?: string;
 };
 
-export function SkillPicker({ catalog, initialIds }: SkillPickerProps) {
-  const [state, formAction, pending] = useActionState(setProfileSkillsAction, idleState);
+const PROFILE_HINT = `Escolha até ${MAX_PROFILE_SKILLS} tecnologias com as quais você trabalha. São informadas por você e a Nova não as verifica. Elas aparecem no seu perfil público e ajudam equipes a encontrar você.`;
+
+export function SkillPicker({ catalog, initialIds, action = setProfileSkillsAction, hint = PROFILE_HINT, heading = "Habilidades", submitLabel = "Salvar habilidades" }: SkillPickerProps) {
+  const [state, formAction, pending] = useActionState(action, idleState);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(initialIds));
   const [query, setQuery] = useState("");
   const errors = state.fieldErrors ?? {};
@@ -54,12 +62,10 @@ export function SkillPicker({ catalog, initialIds }: SkillPickerProps) {
     <form action={formAction} className="grid gap-5" noValidate aria-labelledby="skills-heading">
       <div className="grid gap-1">
         <h2 id="skills-heading" className="text-lg font-medium">
-          Habilidades
+          {heading}
         </h2>
         <p id="skills-hint" className="text-sm text-muted-foreground">
-          Escolha até {MAX_PROFILE_SKILLS} tecnologias com as quais você trabalha. São informadas por
-          você e a Nova não as verifica. Elas aparecem no seu perfil público e ajudam equipes a
-          encontrar você.
+          {hint}
         </p>
       </div>
 
@@ -132,7 +138,7 @@ export function SkillPicker({ catalog, initialIds }: SkillPickerProps) {
       ) : null}
 
       <Button type="submit" disabled={pending} aria-busy={pending} className="justify-self-start">
-        {pending ? "Salvando…" : "Salvar habilidades"}
+        {pending ? "Salvando…" : submitLabel}
       </Button>
     </form>
   );

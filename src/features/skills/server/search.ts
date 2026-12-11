@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { Availability, ExperienceLevel, WorkMode } from "@/features/identity/constants";
 import { DEVELOPERS_PAGE_SIZE } from "../filter";
 
 export type DeveloperTag = { slug: string; name: string; category: string };
@@ -10,6 +11,12 @@ export type DeveloperRow = {
   bio: string | null;
   created_at: string;
   skills: DeveloperTag[];
+  /** Profile facts, present in the marketplace listing only. */
+  headline?: string | null;
+  availability?: Availability | null;
+  experience_level?: ExperienceLevel | null;
+  work_mode?: WorkMode | null;
+  location?: string | null;
 };
 
 /** Whether a developer can be invited to the team that searched (D-79). */

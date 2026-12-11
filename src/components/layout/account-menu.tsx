@@ -30,7 +30,7 @@ export function AccountMenu({ name, color, frame, email, signOut }: AccountMenuP
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-64 rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl"
+          className="z-50 w-64 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground"
         >
           <div className="grid gap-0.5 px-3 py-2">
             <p className="truncate font-medium">{name}</p>

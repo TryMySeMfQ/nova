@@ -25,7 +25,7 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "lo
 
 export default function ContractPage({ params }: PageProps<"/contratacoes/[id]">) {
   return (
-    <PageShell title="Contratação" width="wide">
+    <PageShell breadcrumbs={[{ label: "Contratações", href: "/contratacoes" }, { label: "Contratação" }]} title="Contratação" width="wide">
       <Suspense fallback={<FormSkeleton fields={3} />}>
         <Contract params={params} />
       </Suspense>

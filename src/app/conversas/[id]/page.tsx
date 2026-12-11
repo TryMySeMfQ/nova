@@ -35,7 +35,7 @@ const FIRST_MESSAGES = {
 
 export default function ConversationPage({ params }: PageProps<"/conversas/[id]">) {
   return (
-    <PageShell title="Conversa" width="wide">
+    <PageShell breadcrumbs={[{ label: "Conversas", href: "/conversas" }, { label: "Conversa" }]} title="Conversa" width="wide">
       <Suspense fallback={<FormSkeleton fields={3} />}>
         <Conversation params={params} />
       </Suspense>

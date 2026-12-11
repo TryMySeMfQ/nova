@@ -39,22 +39,25 @@ async function MyProjects() {
           </p>
         </div>
       ) : (
-        <ul className="grid gap-4">
+        <ul className="divide-y divide-border border-y border-border">
           {projects.map((project) => {
             const count = project.proposals?.[0]?.count ?? 0;
             return (
-              <li key={project.id} className="grid gap-2 panel p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-lg font-medium">
+              <li key={project.id} className="grid gap-3 py-5 md:grid-cols-[1fr_13rem_5rem_6rem] md:items-center md:gap-6">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 className="text-lg font-semibold">
                     <Link href={`/meus-projetos/${project.id}`} className="underline-offset-4 hover:underline">
                       {project.title}
                     </Link>
                   </h2>
                   <ProjectStatusBadge status={project.status} />
                 </div>
-                <p className="text-sm text-muted-foreground">
-                  {formatRange(project.remuneration_min_cents, project.remuneration_max_cents)} · {project.slots}{" "}
-                  {project.slots === 1 ? "vaga" : "vagas"} · {count} {count === 1 ? "proposta" : "propostas"}
+                <p className="figures md:text-right">{formatRange(project.remuneration_min_cents, project.remuneration_max_cents)}</p>
+                <p className="figures text-muted-foreground md:text-right">
+                  {project.slots} {project.slots === 1 ? "vaga" : "vagas"}
+                </p>
+                <p className="figures text-muted-foreground md:text-right">
+                  {count} {count === 1 ? "proposta" : "propostas"}
                 </p>
               </li>
             );
