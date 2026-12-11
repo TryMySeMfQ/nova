@@ -86,9 +86,9 @@ async function Company({ params }: { params: PageProps<"/empresas/[id]">["params
         {projects.length === 0 ? (
           <p className="text-muted-foreground">Nenhum projeto publicado no momento.</p>
         ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="divide-y divide-border border-y border-border">
             {projects.map((project) => (
-              <li key={project.id} className="relative">
+              <li key={project.id}>
                 <ProjectCard project={project} />
               </li>
             ))}

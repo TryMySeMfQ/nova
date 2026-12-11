@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { NovaBurst } from "@/components/home/nova-burst";
 import { Button } from "@/components/ui/button";
 
 const AVAILABLE = [
@@ -41,26 +40,21 @@ const PRINCIPLES = [
   },
 ];
 
-const LEGEND = [
-  { label: "Desenvolvedores", dot: "bg-primary-text" },
-  { label: "Projetos", dot: "bg-info" },
-  { label: "Equipes", dot: "bg-success" },
+// The same fields a real project has in Nova. It is an example: nothing here is a real vacancy.
+const EXAMPLE_BRIEF = [
+  { label: "Remuneração", value: "R$ 1.500,00 a R$ 3.000,00" },
+  { label: "Vagas", value: "2" },
+  { label: "Pagamento", value: "Combinado entre as partes" },
+  { label: "Revisão", value: "Aprovado pela moderação" },
 ];
 
 export default function HomePage() {
   return (
     <main id="conteudo" className="flex-1">
-      {/* Hero: Nova is a star that goes off; the people and projects it joins settle into orbit. */}
-      <section className="relative isolate overflow-hidden border-b border-border">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(60%_70%_at_75%_45%,color-mix(in_oklab,var(--primary)_26%,transparent),transparent),radial-gradient(35%_40%_at_90%_95%,color-mix(in_oklab,var(--info)_16%,transparent),transparent)]"
-        />
-        <NovaBurst className="pointer-events-none absolute inset-0 -z-10 opacity-60 sm:opacity-80 lg:left-[34%] lg:opacity-100" />
-
-        <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-20 sm:px-6 sm:py-28 lg:min-h-[34rem] lg:items-center lg:py-32">
-          <div className="grid max-w-2xl gap-6">
-            <h1 className="text-5xl leading-[1.02] font-semibold sm:text-6xl lg:text-7xl">
+      <section className="border-b border-border">
+        <div className="mx-auto grid w-full max-w-6xl gap-14 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+          <div className="grid gap-7">
+            <h1 className="max-w-3xl text-5xl leading-[0.98] font-bold sm:text-6xl lg:text-7xl">
               Seu talento merece uma oportunidade.
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">
@@ -79,14 +73,23 @@ export default function HomePage() {
             <p className="text-sm text-muted-foreground">Gratuita no lançamento. Cadastro para maiores de 18 anos.</p>
           </div>
 
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground lg:absolute lg:right-8 lg:bottom-6 lg:justify-end" aria-label="Legenda da ilustração">
-            {LEGEND.map((item) => (
-              <li key={item.label} className="flex items-center gap-2">
-                <span aria-hidden="true" className={`size-2.5 rounded-full ${item.dot}`} />
-                {item.label}
-              </li>
-            ))}
-          </ul>
+          <aside aria-labelledby="exemplo" className="brief-rise grid gap-5 panel border-t-2 border-t-primary p-6 sm:p-7">
+            <p className="text-sm text-muted-foreground">Exemplo de projeto. Não é uma vaga real.</p>
+            <h2 id="exemplo" className="text-2xl leading-tight font-semibold">
+              Sistema de controle de estoque para loja
+            </h2>
+            <p className="text-muted-foreground">
+              Preciso de um sistema web para controlar a entrada e a saída de produtos, com relatórios simples.
+            </p>
+            <dl className="grid">
+              {EXAMPLE_BRIEF.map((row) => (
+                <div key={row.label} className="flex items-baseline justify-between gap-4 border-t border-border py-3">
+                  <dt className="text-sm text-muted-foreground">{row.label}</dt>
+                  <dd className="figures text-right font-medium">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
         </div>
       </section>
 

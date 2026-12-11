@@ -96,7 +96,7 @@ test.describe("marketplace", () => {
     await expect(page.getByRole("link", { name: devPublic.name })).toBeVisible();
     await expect(page.getByText(devPrivate.name)).toHaveCount(0);
     await expect(page.getByText("Especialista em testes")).toBeVisible();
-    await expect(page.getByText("Disponível · Sênior · Remoto · " + place)).toBeVisible();
+    await expect(page.getByRole("list", { name: "Perfil" }).getByRole("listitem")).toHaveText(["Disponível", "Sênior", "Remoto", place]);
 
     await page.goto(`/desenvolvedores?local=${place}&nivel=junior`);
     await expect(page.getByText("Ninguém corresponde a esses filtros")).toBeVisible();

@@ -1,41 +1,40 @@
 import Link from "next/link";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatRange } from "../money";
 import type { ProjectRow } from "../server/queries";
 
 const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
 
+/**
+ * One project in a list, as a row: what it is on the left, what matters for the decision (pay and slots)
+ * lined up on the right, so a long list can be scanned down the column. The whole row is the link.
+ */
 export function ProjectCard({ project }: { project: ProjectRow }) {
   const snippet =
     project.description.length > 180 ? `${project.description.slice(0, 180).trimEnd()}…` : project.description;
 
   return (
-    <Card className="group/project relative h-full transition-all hover:-translate-y-0.5 hover:ring-primary/60 focus-within:ring-3 focus-within:ring-ring/50">
-      <CardHeader>
-        <CardTitle className="font-heading text-xl leading-snug">
-          <Link href={`/projetos/${project.id}`} className="outline-none after:absolute after:inset-0">
+    <article className="group/project relative grid gap-4 py-6 transition-colors hover:bg-muted/40 focus-within:bg-muted/40 md:grid-cols-[1fr_17rem_4.5rem] md:items-start md:gap-8">
+      <div className="grid gap-1.5">
+        <h3 className="text-xl leading-snug font-semibold">
+          <Link href={`/projetos/${project.id}`} className="outline-none after:absolute after:inset-0 focus-visible:underline group-hover/project:underline">
             {project.title}
           </Link>
-        </CardTitle>
-        <CardDescription>
-          {project.published_at ? `Publicado em ${dateFormat.format(new Date(project.published_at))}` : null}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="grid flex-1 content-between gap-5">
-        <p className="text-muted-foreground">{snippet}</p>
-        <dl className="flex items-end justify-between gap-4 border-t border-border pt-4">
-          <div className="grid gap-0.5">
-            <dt className="text-xs text-muted-foreground">Remuneração</dt>
-            <dd className="font-heading text-lg font-semibold text-foreground">
-              {formatRange(project.remuneration_min_cents, project.remuneration_max_cents)}
-            </dd>
-          </div>
-          <div className="grid gap-0.5 text-right">
-            <dt className="text-xs text-muted-foreground">{project.slots === 1 ? "Vaga" : "Vagas"}</dt>
-            <dd className="font-medium">{project.slots}</dd>
-          </div>
-        </dl>
-      </CardContent>
-    </Card>
+        </h3>
+        {project.published_at ? (
+          <p className="text-sm text-muted-foreground">Publicado em {dateFormat.format(new Date(project.published_at))}</p>
+        ) : null}
+        <p className="mt-1 max-w-prose text-muted-foreground">{snippet}</p>
+      </div>
+      <dl className="contents">
+        <div className="grid gap-0.5 md:text-right">
+          <dt className="text-sm text-muted-foreground">Remuneração</dt>
+          <dd className="figures text-lg font-semibold whitespace-nowrap">{formatRange(project.remuneration_min_cents, project.remuneration_max_cents)}</dd>
+        </div>
+        <div className="grid gap-0.5 md:text-right">
+          <dt className="text-sm text-muted-foreground">{project.slots === 1 ? "Vaga" : "Vagas"}</dt>
+          <dd className="figures text-lg font-semibold">{project.slots}</dd>
+        </div>
+      </dl>
+    </article>
   );
 }

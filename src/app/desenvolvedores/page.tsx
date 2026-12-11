@@ -138,9 +138,9 @@ async function DeveloperList({ searchParams }: { searchParams: SearchParams }) {
           ) : null}
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="divide-y divide-border border-y border-border">
           {items.map((developer) => (
-            <li key={developer.id} className="relative">
+            <li key={developer.id}>
               <DeveloperCard
                 developer={developer}
                 footer={isClient ? (

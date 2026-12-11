@@ -17,7 +17,7 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="z-50 w-60 rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-xl"
+          className="z-50 w-60 rounded-lg border border-border bg-popover p-1.5 text-popover-foreground"
         >
           {items.map((item) => (
             <DropdownMenu.Item

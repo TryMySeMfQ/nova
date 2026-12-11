@@ -99,7 +99,7 @@ async function ProfileContent() {
           <p className="font-heading text-xl font-semibold">{profile.display_name}</p>
           <p className="break-all text-sm text-muted-foreground">{user.email ?? "E-mail não informado"}</p>
         </div>
-        <span className="ml-auto rounded-full bg-primary/15 px-3 py-1 text-sm font-medium text-primary-text">{ROLE_LABELS[profile.role]}</span>
+        <span className="ml-auto rounded-full border border-primary/50 bg-background px-3 py-1 text-sm font-medium text-primary-text">{ROLE_LABELS[profile.role]}</span>
       </div>
 
       {profile.role === "developer" ? <Completeness profile={profile} /> : null}

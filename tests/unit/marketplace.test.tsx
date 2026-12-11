@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getViewer = vi.fn();
@@ -95,7 +95,8 @@ describe("marketplace UI", () => {
       />,
     );
     expect(screen.getByText("Back-end")).toBeInTheDocument();
-    expect(screen.getByText("Disponível · Sênior · Remoto · Salvador")).toBeInTheDocument();
+    const facts = within(screen.getByRole("list", { name: "Perfil" })).getAllByRole("listitem");
+    expect(facts.map((item) => item.textContent)).toEqual(["Disponível", "Sênior", "Remoto", "Salvador"]);
     render(
       <TeamCard
         team={{ id: ID, name: "Equipe Alfa", description: "d".repeat(200), specialties: null, availability: "busy", work_mode: null, location: null, created_at: "2026-01-01T00:00:00Z", member_count: 1, skills: [{ slug: "react", name: "React", category: "Front-end" }] }}

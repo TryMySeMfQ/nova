@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-11 — Reforma visual: menos cara de template
+- **Base** (`globals.css`, `layout.tsx`, `button.tsx`): uma família tipográfica (Schibsted Grotesk) no lugar de Bricolage + Geist; raio único e pequeno (`--radius` 0,375 rem); `panel` agora é superfície sólida (antes translúcida); removidos o brilho roxo no fundo de toda página, a sombra luminosa do botão principal e o degradê da barra de progresso. Cores da marca inalteradas (D-20/D-21). Novo utilitário `figures` (algarismos alinhados à linha de base).
+- **Home**: título à esquerda e um briefing de projeto de exemplo, marcado como exemplo, com os campos reais de um projeto (sem números nem depoimentos inventados); uma única animação de entrada; removidos `NovaBurst` e a legenda dele.
+- **Listas em linhas**, não em cartões: projetos (`ProjectCard`, também em `/empresas/[id]`), desenvolvedores, equipes, meus projetos e minhas propostas. O que decide (remuneração, vagas, propostas) fica alinhado em colunas à direita; fatos do perfil viram lista (`FactList`) sem "A · B · C".
+- **Contraste**: ao trocar o cartão translúcido por sólido, o selo do papel em `/perfil` e as missões concluídas (`opacity-80`) caíram abaixo de 4,5:1 no axe; corrigidos (selo com borda e fundo navy; missão concluída sem opacidade).
+- Testes: 2 asserções que liam o texto "A · B · C" passaram a ler a lista. Vitest 881; lint, typecheck e build passam. E2E chromium completo: 72 passaram e 4 falharam; 2 eram contraste (corrigidos) e 2 passam ao repetir. Os arquivos afetados passam por inteiro.
+
 ## 2026-12-11 — Upload de imagens com prévia de moderador (ADR 0009, D-96 a D-98)
 - Migration `20261217100000_profile_images.sql` (**não aplicada**): bucket privado `images` (JPEG, PNG, WebP; 4 MB), tabela `profile_images` (uma por dono e finalidade; status `pending`/`approved`/`rejected`; leitura só do dono; sem escrita pela API), policies em `storage.objects` (dono escreve só no próprio prefixo `p/<id>/`; liderança em `t/<equipe>/`) e funções `register_profile_image`, `remove_profile_image`, `get_public_image_paths` (só aprovadas e de dono público agora, então a imagem sai do ar quando o perfil volta a ser privado), `list_pending_images` e `review_profile_image` (staff com 2FA, motivo obrigatório ao rejeitar, auditoria, notificação ao dono, ninguém revisa a própria imagem).
 - Regras: programador só `photo`; empresa `logo` e `cover`; equipe só `logo` (liderança). Foto até 2 MB, logo 2 MB, capa 4 MB. Enviar outra imagem substitui a anterior e volta a `pending`.

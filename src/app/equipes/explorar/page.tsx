@@ -115,9 +115,9 @@ async function TeamList({ searchParams }: { searchParams: PageProps<"/equipes/ex
           ) : null}
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="divide-y divide-border border-y border-border">
           {items.map((team) => (
-            <li key={team.id} className="relative">
+            <li key={team.id}>
               <TeamCard
                 team={team}
                 footer={isClient ? (
