@@ -1,6 +1,6 @@
 # ADR 0009: Armazenamento de imagens (logo, capa e foto)
 
-**Status:** proposto. Nada implementado; **não aplicar migration nem criar bucket antes de revisar os pontos abertos**.  
+**Status:** aceito em 2026-12-11 (D-96, D-97, D-98). Implementação em andamento; **não aplicar a migration sem revisão**.  
 **Data:** 2026-12-11  
 Referências: `docs/specs/novadev-areas.md` (pontos abertos, "Storage"), `docs/adr/0007-gamification.md` (avatar por cor e moldura), `CLAUDE.md` (secrets, RLS, LGPD).
 
@@ -21,11 +21,15 @@ A spec pede foto do programador, logo e capa da empresa e logo da equipe. Hoje n
 - **LGPD**: aviso ao enviar ("não envie documentos nem dados de terceiros"); excluir a conta apaga os arquivos; imagem nunca é usada como critério de ranking ou de IA (D-66).
 - **Sem processamento de imagem na primeira versão**: o navegador mostra com `next/image` e tamanho fixo; redimensionar no servidor exige dependência (a justificar) e fica para depois.
 
-## Pontos abertos (precisam de decisão antes de implementar)
-1. **Moderação prévia ou posterior?** Recomendo posterior (denúncia) na primeira versão, mas isso aceita imagem imprópria visível até a denúncia.
-2. **Foto do programador pública?** Hoje o avatar não identifica rosto. Foto real muda o risco de privacidade e de discriminação na contratação.
-3. **Cota por conta** e política de retenção após exclusão.
-4. **Verificação de imagem imprópria automática**: exige serviço externo (descartado por ora).
+## Decisões (pontos abertos resolvidos)
+1. **Prévia de moderador** (D-96): a imagem só fica pública depois de aprovada. Enquanto pendente ou rejeitada, vale o avatar ou a ausência de imagem. Fila no painel de moderação.
+2. **Foto do programador** (D-97): opcional, só com o perfil público, nunca obrigatória nem usada como critério.
+3. **Cota** (D-98): uma imagem por finalidade e dono; substituir apaga a antiga e volta o status a pendente; excluir a conta apaga os arquivos.
+4. **Sem verificação automática** externa (D-98).
+
+## Ajuste de desenho na implementação
+- **Um único bucket privado** (`images`) em vez de dois públicos: como toda leitura é por URL assinada gerada no servidor, só para imagem aprovada de dono público, separar buckets não acrescenta proteção.
+- Escrita pelo dono com a própria sessão (policy em `storage.objects` no prefixo do dono); o registro e o status vivem na tabela `profile_images`, alterada só por funções `security definer`.
 
 ## Consequências
 - Primeira migration de Storage do projeto: policies em `storage.objects` precisam de teste de RLS dedicado (visitante, dono, outro usuário, liderança, moderador).

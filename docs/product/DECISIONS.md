@@ -109,6 +109,9 @@ Data de aprovação de todas as decisões abaixo: **2026-11-26**.
 | D-93 | Tarefas pertencem a um projeto contratado; candidatura a tarefa depende de decisão própria; entregas e aprovações complementam a confirmação das duas partes (D-37). | 2026-12-10 | specs/novadev-areas |
 | D-94 | Ranking, se existir, é opcional por usuário, nunca por XP bruto e nunca para quem não aderiu. | 2026-12-10 | specs/novadev-areas |
 | D-95 | **Financeiro e pagamentos não são implementados agora.** No máximo uma página de exemplo, claramente rotulada "Exemplo", sem dados no banco e sem simular transação real. D-08 mantida. Implementação real depende de ADR, provedor e parecer jurídico. | 2026-12-10 | specs/novadev-areas |
+| D-96 | Imagens enviadas (foto, logo, capa) passam por **prévia de moderador**: só ficam públicas depois de aprovadas (ADR 0009, ponto 1). | 2026-12-11 | adr/0009-image-storage |
+| D-97 | Foto real do programador é **opcional**, só aparece com o perfil público e some quando o perfil volta a ser privado; sem foto vale o avatar por cor e moldura (ADR 0009, ponto 2). | 2026-12-11 | adr/0009-image-storage |
+| D-98 | Uma imagem por finalidade e dono; enviar outra substitui a anterior e volta a pedir aprovação; sem verificação automática por serviço externo (ADR 0009, pontos 3 e 4). | 2026-12-11 | adr/0009-image-storage |
 
 ## Decisões de faseamento (F-01 a F-10)
 
