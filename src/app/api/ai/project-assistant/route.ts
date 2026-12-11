@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     throw error;
   }
 
-  const limit = chatLimiter.check(viewer.id);
+  const limit = await chatLimiter.check(viewer.id);
   if (!limit.allowed) {
     return jsonError(429, "Você já fez várias perguntas seguidas. Aguarde um pouco e tente de novo.", {
       "Retry-After": String(limit.retryAfterSeconds),

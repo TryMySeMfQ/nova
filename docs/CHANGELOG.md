@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-11 — Rate limit persistente do assistente de IA
+- Migration `20261216100000_rate_limits.sql` (**não aplicada**): tabela `rate_limits` (sem policy; anon e authenticated não leem nem escrevem) e função `consume_rate_limit(chave, máximo, janela em segundos)`, atômica, que devolve 0 quando permitido ou os segundos de espera. Só o `service_role` executa.
+- App: `features/ai/server/persistent-rate-limit.ts` usa a função e cai para o limitador em memória se o banco falhar (nunca abre o orçamento por completo, nem bloqueia todos). `chatLimiter` e `confirmLimiter` passaram a ser assíncronos nas 3 rotas do assistente. Os nonces de confirmação continuam por instância.
+- Testes: `rate-limits.db.test.ts` (5) e `persistent-rate-limit.test.ts` (4). **Sem a migration aplicada, o app usa o fallback em memória** (a chamada falha e cai no limitador local).
+
 ## 2026-12-11 — Ajustes visuais das listagens
 - A lista de tecnologias de `/desenvolvedores` e `/equipes/explorar` agora fica numa seção recolhida ("Filtrar por tecnologia"), aberta sozinha quando há tags escolhidas; os resultados aparecem logo. A dica do filtro de equipes fala em "equipes". O filtro de equipe na gestão da equipe segue como antes. Teste E2E de tags ajustado para abrir a seção.
 - Verificado: console do navegador sem erros nas listagens, em favoritos e em perfil, com dados reais. lint, typecheck, build e vitest (834) passam; E2E de tags, marketplace e perfil de equipe: 21/21.
