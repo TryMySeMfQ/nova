@@ -36,6 +36,19 @@ describe("getNavItems", () => {
     expect(getNavItems("client", null).map((i) => i.href)).not.toContain("/moderacao");
     expect(getNavItems("client", "moderator").map((i) => i.href)).toContain("/moderacao");
   });
+
+  it("staff sees only moderation, not the marketplace nav of the account underneath", () => {
+    const items = getNavItems("developer", "moderator").map((i) => i.href);
+    expect(items).not.toContain("/projetos");
+    expect(items).not.toContain("/contratacoes");
+    expect(items).toContain("/moderacao");
+    expect(items).toContain("/moderacao/denuncias");
+  });
+
+  it("admin-only items appear only for an administrator", () => {
+    expect(getNavItems("client", "moderator").map((i) => i.href)).not.toContain("/admin/auditoria");
+    expect(getNavItems("client", "administrator").map((i) => i.href)).toContain("/admin/auditoria");
+  });
 });
 
 describe("isActivePath", () => {
