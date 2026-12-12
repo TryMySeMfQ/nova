@@ -45,7 +45,9 @@ export function AccountMenu({ name, color, frame, email, signOut }: AccountMenuP
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />
           <form action={signOut}>
-            <DropdownMenu.Item asChild className={itemClass}>
+            {/* Keep the menu open on select: closing it unmounts this form before the browser
+                submits it, so the sign-out action would never run. The redirect leaves the page. */}
+            <DropdownMenu.Item asChild className={itemClass} onSelect={(event) => event.preventDefault()}>
               <button type="submit" className={`${itemClass} w-full`}>
                 <LogOut aria-hidden="true" className="size-4" />
                 Sair
