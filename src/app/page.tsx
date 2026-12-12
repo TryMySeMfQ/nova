@@ -1,7 +1,10 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 import { HeroArt } from "@/components/home/hero-art";
 import { Button } from "@/components/ui/button";
+import { getViewer } from "@/features/identity/server/viewer";
+import { EnvValidationError } from "@/lib/env/schema";
 
 const AVAILABLE = [
   "Criar conta com verificação de e-mail",
@@ -53,6 +56,35 @@ const EXAMPLE_BRIEF = [
   { label: "Revisão", value: "Aprovado pela moderação" },
 ];
 
+/** Signed in: send to their area instead of offering to sign up or sign in again. */
+async function HeroCta() {
+  let viewer = null;
+  try {
+    viewer = await getViewer();
+  } catch (error) {
+    if (!(error instanceof EnvValidationError)) throw error;
+  }
+
+  if (!viewer) {
+    return (
+      <>
+        <Button asChild size="lg" variant="bold">
+          <Link href="/cadastro">Criar conta</Link>
+        </Button>
+        <Button asChild size="lg" variant="bold-outline">
+          <Link href="/entrar">Entrar</Link>
+        </Button>
+      </>
+    );
+  }
+
+  return (
+    <Button asChild size="lg" variant="bold">
+      <Link href={viewer.role === "client" ? "/meus-projetos" : "/projetos"}>Ir para meus projetos</Link>
+    </Button>
+  );
+}
+
 export default function HomePage() {
   return (
     <main id="conteudo" className="flex-1">
@@ -69,12 +101,15 @@ export default function HomePage() {
               digital.
             </p>
             <div className="flex flex-wrap items-center gap-4">
-              <Button asChild size="lg" variant="bold">
-                <Link href="/cadastro">Criar conta</Link>
-              </Button>
-              <Button asChild size="lg" variant="bold-outline">
-                <Link href="/entrar">Entrar</Link>
-              </Button>
+              <Suspense
+                fallback={
+                  <Button size="lg" variant="bold" disabled aria-busy="true">
+                    Carregando…
+                  </Button>
+                }
+              >
+                <HeroCta />
+              </Suspense>
             </div>
             <p className="text-sm text-muted-foreground">Gratuita no lançamento. Cadastro para maiores de 18 anos.</p>
           </div>
