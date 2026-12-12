@@ -1,6 +1,6 @@
 # Especificação: Assistente Nova (IA) — criação de projetos
 
-**Status:** aprovada em 2026-12-02 (D-61 a D-64) e **implementada**. Migration `20261204100000_skills_catalog.sql` **aplicada** (2026-12-07) ao projeto remoto; o assistente **ainda não foi testado com um modelo real** (as evals usam modelo simulado). Ver `docs/adr/0006-ai-assistant.md`.
+**Status:** aprovada em 2026-12-02 (D-61 a D-64) e **implementada**. Migration `20261204100000_skills_catalog.sql` **aplicada** (2026-12-07) ao projeto remoto; o assistente foi testado com um modelo real (Gemini) em 2026-12-12 e a consulta ao catálogo foi ajustada (ver `docs/CHANGELOG.md`); as evals continuam usando modelo simulado. Ver `docs/adr/0006-ai-assistant.md`.
 Referências: `docs/product/DECISIONS.md` (D-23, D-24, D-25, D-61 a D-64), `docs/specs/projects-proposals.md`, `docs/architecture/AUTHORIZATION.md`, `docs/quality/SECURITY.md` (Assistente de IA).
 
 ## 1. Objetivo

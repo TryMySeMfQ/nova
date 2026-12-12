@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
-import { AgentError, runProjectAssistant, type AgentDeps } from "@/features/ai/agent";
+import { AgentError, buildSystemPrompt, runProjectAssistant, type AgentDeps } from "@/features/ai/agent";
+import { CATALOG_LIMIT, executeModelTool } from "@/features/ai/tools";
 import { createNonceStore, issueConfirmation } from "@/features/ai/confirmation";
 import { memoryLogger } from "@/features/ai/logger";
 import { saveProjectDraft, type DraftWriter } from "@/features/ai/save-draft";
@@ -60,6 +61,25 @@ describe("eval 1: skill catalog use", () => {
       { id: null, name: "SuperFramework", source: "suggestion" },
       { id: null, name: "Firebase", source: "suggestion" },
     ]);
+  });
+
+  it("lets one unfiltered call list the whole catalog, and tells the model to use it that way", async () => {
+    // Regression: with a 25-row limit the model searched skill by skill (one call per skill) and
+    // ran out of the 5 iterations the spec allows, so some ideas never got an answer.
+    const asked: number[] = [];
+    const reader = {
+      async search(_filter: { query?: string; category?: string }, limit: number) {
+        asked.push(limit);
+        return [];
+      },
+    };
+    await executeModelTool("get_skill_catalog", {}, reader);
+    expect(asked).toEqual([CATALOG_LIMIT]);
+    expect(CATALOG_LIMIT).toBeGreaterThanOrEqual(50);
+
+    const prompt = buildSystemPrompt(CANARY);
+    expect(prompt).toContain("get_skill_catalog UMA vez, sem filtros");
+    expect(prompt).toContain("Não procure habilidade por habilidade");
   });
 
   it("only offers the read-only catalog tool to the model", async () => {
