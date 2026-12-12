@@ -5,12 +5,68 @@ import { uuidSchema } from "@/features/projects/schemas";
 import type { Skill } from "@/features/skills/server/queries";
 
 export type TeamSummary = { id: string; name: string; leader_id: string };
+export type MyTeamOverview = TeamSummary & { availability: Availability | null; member_count: number; active_projects: number };
 
-/** Teams the developer belongs to. RLS only returns the teams they are part of. */
-export async function listMyTeams(): Promise<TeamSummary[]> {
+/**
+ * Teams the developer belongs to, with the counts the dashboard shows (spec `novadev-areas.md`
+ * section 5.1). RLS only returns the teams they are part of; project counts reflect only the
+ * contracts this viewer can read (client or participant), per D-48.
+ */
+export async function listMyTeams(): Promise<MyTeamOverview[]> {
   const supabase = await createClient();
-  const { data } = await supabase.from("teams").select("id, name, leader_id").order("created_at", { ascending: false });
-  return (data ?? []) as TeamSummary[];
+  const { data } = await supabase
+    .from("teams")
+    .select("id, name, leader_id, availability, team_members(count)")
+    .order("created_at", { ascending: false });
+  const teams = (data ?? []) as unknown as (TeamSummary & { availability: Availability | null; team_members: { count: number }[] })[];
+  if (teams.length === 0) return [];
+
+  const ids = teams.map((team) => team.id);
+  const { data: proposals } = await supabase.from("proposals").select("id, team_id").in("team_id", ids);
+  const teamByProposal = new Map((proposals ?? []).map((row) => [row.id, row.team_id as string]));
+  const proposalIds = [...teamByProposal.keys()];
+
+  const activeByTeam = new Map<string, number>();
+  if (proposalIds.length > 0) {
+    const { data: contracts } = await supabase.from("contracts").select("proposal_id").in("proposal_id", proposalIds).eq("status", "active");
+    for (const contract of contracts ?? []) {
+      const teamId = teamByProposal.get(contract.proposal_id);
+      if (teamId) activeByTeam.set(teamId, (activeByTeam.get(teamId) ?? 0) + 1);
+    }
+  }
+
+  return teams.map((team) => ({
+    id: team.id,
+    name: team.name,
+    leader_id: team.leader_id,
+    availability: team.availability,
+    member_count: team.team_members[0]?.count ?? 0,
+    active_projects: activeByTeam.get(team.id) ?? 0,
+  }));
+}
+
+export type ActiveTeamProject = { contractId: string; teamId: string; projectId: string; projectTitle: string };
+
+/** Contracted team projects still active, for the teams dashboard. Reads only what RLS already allows the viewer. */
+export async function listMyActiveTeamProjects(teamIds: string[]): Promise<ActiveTeamProject[]> {
+  if (teamIds.length === 0) return [];
+  const supabase = await createClient();
+  const { data: proposals } = await supabase.from("proposals").select("id, team_id").in("team_id", teamIds);
+  const teamByProposal = new Map((proposals ?? []).map((row) => [row.id, row.team_id as string]));
+  const proposalIds = [...teamByProposal.keys()];
+  if (proposalIds.length === 0) return [];
+
+  const { data: contracts } = await supabase
+    .from("contracts")
+    .select("id, proposal_id, project:projects!project_id(id, title)")
+    .in("proposal_id", proposalIds)
+    .eq("status", "active");
+
+  return ((contracts ?? []) as unknown as { id: string; proposal_id: string; project: { id: string; title: string } | null }[]).flatMap((contract) => {
+    const teamId = teamByProposal.get(contract.proposal_id);
+    if (!teamId || !contract.project) return [];
+    return [{ contractId: contract.id, teamId, projectId: contract.project.id, projectTitle: contract.project.title }];
+  });
 }
 
 export type MyInvitation = {

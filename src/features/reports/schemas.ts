@@ -23,6 +23,12 @@ export const REPORT_TARGET_LABEL: Record<ReportTarget, string> = {
   review: "Avaliação",
 };
 
+export const REPORT_STATUS_LABEL = {
+  open: "Pendente",
+  resolved: "Resolvida",
+  dismissed: "Arquivada",
+} as const;
+
 export const reportSchema = z.object({
   reason: z.enum(REPORT_REASONS, { error: "Escolha o motivo." }),
   details: z

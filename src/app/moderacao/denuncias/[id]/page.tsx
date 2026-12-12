@@ -6,6 +6,10 @@ import { FormSkeleton } from "@/components/layout/form-skeleton";
 import { PageShell } from "@/components/layout/page-shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { requireStaff } from "@/features/identity/server/viewer";
+import { applyMeasureAction } from "@/features/measures/actions";
+import { ApplyMeasureForm } from "@/features/measures/components/measure-forms";
+import { listMeasuresForUser } from "@/features/measures/server/queries";
+import { ADMIN_ONLY_MEASURES, MEASURE_TYPE_LABEL, MEASURE_TYPES } from "@/features/measures/schemas";
 import { resolveReportAction } from "@/features/reports/actions";
 import { ResolveReportForm } from "@/features/reports/components/report-forms";
 import { getReport, getReportedComment, getReportedReview, readReportedConversation } from "@/features/reports/server/queries";
@@ -27,7 +31,7 @@ export default function ReportPage({ params }: PageProps<"/moderacao/denuncias/[
 
 async function Report({ params }: { params: PageProps<"/moderacao/denuncias/[id]">["params"] }) {
   const { id } = await params;
-  await requireStaff(`/moderacao/denuncias/${id}`);
+  const viewer = await requireStaff(`/moderacao/denuncias/${id}`);
   const report = await getReport(id);
   if (!report) notFound();
 
@@ -36,6 +40,8 @@ async function Report({ params }: { params: PageProps<"/moderacao/denuncias/[id]
   const review = report.target_type === "review" ? await getReportedReview(report.target_id) : null;
   // Reading a reported chat is audited by the database every time this page opens it.
   const messages = isOpen && report.target_type === "message" ? await readReportedConversation(report.id) : [];
+  const priorMeasures = report.target_type === "profile" ? await listMeasuresForUser(report.target_id) : [];
+  const availableMeasures = viewer.staffRole === "administrator" ? MEASURE_TYPES : MEASURE_TYPES.filter((measure) => !ADMIN_ONLY_MEASURES.includes(measure));
 
   return (
     <div className="grid gap-6">
@@ -120,6 +126,30 @@ async function Report({ params }: { params: PageProps<"/moderacao/denuncias/[id]
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {report.target_type === "profile" ? (
+        <section className="grid gap-4 panel p-5" aria-labelledby="medidas">
+          <h2 id="medidas" className="text-lg font-semibold">
+            Medidas sobre este perfil
+          </h2>
+          {priorMeasures.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Nenhuma medida aplicada a este perfil ainda.</p>
+          ) : (
+            <ul className="grid gap-2">
+              {priorMeasures.map((measure) => (
+                <li key={measure.id} className="grid gap-0.5 rounded-lg border border-border p-3 text-sm">
+                  <p className="font-medium">
+                    {MEASURE_TYPE_LABEL[measure.measure_type]} · {dateFormat.format(new Date(measure.created_at))}
+                  </p>
+                  <p className="text-muted-foreground">{measure.justification}</p>
+                  {measure.appeal_text ? <p className="text-muted-foreground">Contestação: {measure.appeal_text}</p> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          <ApplyMeasureForm action={applyMeasureAction.bind(null, report.target_id, report.id)} measures={availableMeasures} />
         </section>
       ) : null}
 

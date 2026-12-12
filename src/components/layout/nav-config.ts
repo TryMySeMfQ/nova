@@ -24,9 +24,24 @@ const BY_ROLE: Record<AccountRole, readonly NavItem[]> = {
   ],
 };
 
+// Staff's job here is moderation, not the marketplace: the sidebar shows only that, not the
+// developer/client items of the account underneath (D-14: the staff role is separate from it).
+const STAFF_ITEMS: readonly NavItem[] = [
+  { href: "/moderacao", label: "Moderação" },
+  { href: "/moderacao/denuncias", label: "Denúncias" },
+  { href: "/moderacao/medidas", label: "Medidas" },
+  { href: "/moderacao/imagens", label: "Imagens" },
+];
+const ADMIN_ITEMS: readonly NavItem[] = [
+  { href: "/admin/equipe", label: "Equipe de staff" },
+  { href: "/admin/auditoria", label: "Auditoria" },
+  { href: "/admin/gamificacao", label: "Gamificação" },
+];
+
 /** Only routes that exist and work: nothing here is a placeholder. */
 export function getNavItems(role: AccountRole, staffRole: StaffRole | null): NavItem[] {
-  return [...BY_ROLE[role], ...COMMON, ...(staffRole ? [{ href: "/moderacao", label: "Moderação" }] : [])];
+  if (staffRole) return [...STAFF_ITEMS, ...(staffRole === "administrator" ? ADMIN_ITEMS : [])];
+  return [...BY_ROLE[role], ...COMMON];
 }
 
 /** A link is active on its own path and below it. */

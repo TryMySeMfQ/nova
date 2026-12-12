@@ -1,5 +1,6 @@
 import { getViewer, type Viewer } from "@/features/identity/server/viewer";
 import { EnvValidationError } from "@/lib/env/schema";
+import { getNavBadges } from "./nav-badges";
 import { getNavItems } from "./nav-config";
 import { NavLinks } from "./nav-links";
 
@@ -13,10 +14,11 @@ export async function AppSidebar() {
   }
   if (!viewer) return null;
 
+  const badges = await getNavBadges(viewer);
   return (
     <aside className="hidden w-56 shrink-0 border-r border-border lg:block">
       <nav aria-label="Seções" className="sticky top-16 p-4">
-        <NavLinks items={getNavItems(viewer.role, viewer.staffRole)} />
+        <NavLinks items={getNavItems(viewer.role, viewer.staffRole)} badges={badges} />
       </nav>
     </aside>
   );
