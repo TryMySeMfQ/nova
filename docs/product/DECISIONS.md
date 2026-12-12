@@ -113,6 +113,7 @@ Data de aprovação de todas as decisões abaixo: **2026-11-26**.
 | D-97 | Foto real do programador é **opcional**, só aparece com o perfil público e some quando o perfil volta a ser privado; sem foto vale o avatar por cor e moldura (ADR 0009, ponto 2). | 2026-12-11 | adr/0009-image-storage |
 | D-98 | Uma imagem por finalidade e dono; enviar outra substitui a anterior e volta a pedir aprovação; sem verificação automática por serviço externo (ADR 0009, pontos 3 e 4). | 2026-12-11 | adr/0009-image-storage |
 | D-99 | Direção visual C ("vivo e gráfico"): tema **claro** como padrão, com dois registros: *vitrine* (home e páginas públicas: bordas de tinta, sombra dura, destaque limão `#C6F432`) e *trabalho* (chat, propostas, moderação, perfil: calmo, sem sombra dura). Substitui o tema escuro como direção principal; o tema escuro fica para depois. Aprovada na conversa de redesign. A logo é uma adaptação **provisória** do símbolo atual. | 2026-12-11 | DESIGN-SYSTEM |
+| D-100 | Medidas de staff (orientação, advertência, restrição temporária, suspensão temporária, encaminhamento ao administrador): moderador aplica as três primeiras; só administrador aplica restrição e suspensão. Primeira versão só registra, mostra ao afetado e aceita contestação em texto — **não bloqueia nada de verdade** ainda (enforcement é decisão futura separada). Auditoria continua só para administrador (não alterada). | 2026-12-12 | specs/staff-measures |
 
 ## Decisões de faseamento (F-01 a F-10)
 

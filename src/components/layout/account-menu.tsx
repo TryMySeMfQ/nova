@@ -1,7 +1,7 @@
 "use client";
 
 import { DropdownMenu } from "radix-ui";
-import { LogOut, UserRound } from "lucide-react";
+import { LogOut, ShieldAlert, UserRound } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "./avatar";
 
@@ -41,6 +41,12 @@ export function AccountMenu({ name, color, frame, email, signOut }: AccountMenuP
             <Link href="/perfil">
               <UserRound aria-hidden="true" className="size-4" />
               Meu perfil e edição
+            </Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild className={itemClass}>
+            <Link href="/conta/medidas">
+              <ShieldAlert aria-hidden="true" className="size-4" />
+              Medidas recebidas
             </Link>
           </DropdownMenu.Item>
           <DropdownMenu.Separator className="my-1 h-px bg-border" />

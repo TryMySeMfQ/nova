@@ -45,7 +45,8 @@ export function messageForDbError(error: { message?: string; code?: string } | n
     text.includes("event_not_found") ||
     text.includes("challenge_not_found") ||
     text.includes("badge_not_found") ||
-    text.includes("user_not_found")
+    text.includes("user_not_found") ||
+    text.includes("measure_not_found")
   ) {
     return "Não encontramos o item solicitado.";
   }
@@ -66,6 +67,11 @@ export function messageForDbError(error: { message?: string; code?: string } | n
   if (text.includes("invalid_skills")) {
     return "Alguma habilidade escolhida não existe mais. Recarregue a página e tente de novo.";
   }
+  if (text.includes("justification_required")) return "A justificativa deve ter de 10 a 1000 caracteres.";
+  if (text.includes("expiry_required")) return "Restrição ou suspensão temporária precisa de uma data de término.";
+  if (text.includes("cannot_target_self")) return "Você não pode aplicar uma medida a si mesmo.";
+  if (text.includes("already_appealed")) return "Esta medida já foi contestada.";
+  if (text.includes("appeal_text_required")) return "Escreva a contestação com pelo menos 10 caracteres.";
   if (error?.code === "23514") return "Algum dado está fora dos limites permitidos.";
   return GENERIC;
 }
