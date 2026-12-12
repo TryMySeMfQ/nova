@@ -28,6 +28,26 @@ export async function listOpenReports(): Promise<ReportRow[]> {
   return (data ?? []) as unknown as ReportRow[];
 }
 
+/** Latest reports regardless of status, for the dashboard preview. */
+export async function listRecentReports(limit = 5): Promise<ReportRow[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("reports").select(COLUMNS).order("created_at", { ascending: false }).limit(limit);
+  return (data ?? []) as unknown as ReportRow[];
+}
+
+export type ReportCounts = { open: number; resolved: number; dismissed: number };
+
+/** Real counts for the moderation dashboard, by status. Same RLS as the queue: staff with a 2FA session. */
+export async function countReportsByStatus(): Promise<ReportCounts> {
+  const supabase = await createClient();
+  const [open, resolved, dismissed] = await Promise.all([
+    supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "open"),
+    supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "resolved"),
+    supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "dismissed"),
+  ]);
+  return { open: open.count ?? 0, resolved: resolved.count ?? 0, dismissed: dismissed.count ?? 0 };
+}
+
 export async function getReport(id: string): Promise<ReportRow | null> {
   if (!uuidSchema.safeParse(id).success) return null;
   const supabase = await createClient();
