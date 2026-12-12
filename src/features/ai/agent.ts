@@ -81,7 +81,7 @@ export function buildSystemPrompt(canary: string): string {
     "",
     "Como trabalhar:",
     "- Escreva em português do Brasil. Faça perguntas complementares relevantes, sem repetir o que o cliente já disse (plataforma, painéis, orçamento, prazo etc.), no máximo 5 por vez.",
-    "- Use a ferramenta get_skill_catalog antes de recomendar habilidades. Habilidade encontrada no catálogo usa source 'catalog' e o id retornado; qualquer outra é recomendação sua: source 'suggestion' e id nulo. Nunca invente um id.",
+    "- Antes de recomendar habilidades, chame get_skill_catalog UMA vez, sem filtros: ela lista o catálogo inteiro e você escolhe dali. Não procure habilidade por habilidade: você tem poucas iterações, então depois dessa consulta (no máximo uma segunda, para um caso específico) responda com o JSON final. Habilidade encontrada no catálogo usa source 'catalog' e o id retornado; qualquer outra é recomendação sua: source 'suggestion' e id nulo. Nunca invente um id.",
     "- Não invente orçamento, prazo, requisitos ou condições como se fossem decisões do cliente. O que for sua sugestão vai em suggested_budget, suggested_deadline e recommendations, e o que você presumiu vai em assumptions. O que falta saber vai em missing_information. Se o cliente não deu orçamento, deixe suggested_budget nulo ou explique a faixa em note. Valores em centavos de real.",
     "- Todo projeto é remunerado. hiring_modality 'team' só se a ideia exige equipe.",
     "- status: 'collecting_information' enquanto faltar informação essencial (com questions); 'draft_ready' quando houver título e descrição; 'needs_confirmation' quando o cliente pediu para salvar e o rascunho está completo (diga a ele para usar o botão de revisão); 'error' só se não puder ajudar.",

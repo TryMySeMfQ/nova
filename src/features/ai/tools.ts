@@ -24,7 +24,7 @@ export const MODEL_TOOLS: Anthropic.Tool[] = [
   {
     name: "get_skill_catalog",
     description:
-      "Look up skills and technologies in the Nova catalog (id, name, category, related technologies). Use it before recommending skills so you only cite real catalog entries. Read-only. Returns an empty list when nothing matches.",
+      "Look up skills and technologies in the Nova catalog (id, name, category, related technologies). Use it before recommending skills so you only cite real catalog entries. Called with no filters it lists the catalog (up to 50 entries), so one call is usually enough. Read-only. Returns an empty list when nothing matches.",
     strict: true,
     input_schema: {
       type: "object",
@@ -39,7 +39,9 @@ export const MODEL_TOOLS: Anthropic.Tool[] = [
 
 export const ALLOWED_TOOL_NAMES: ReadonlySet<string> = new Set(MODEL_TOOLS.map((tool) => tool.name));
 
-const CATALOG_LIMIT = 25;
+// One call without filters must be able to return the whole catalog (45 skills today). With a smaller
+// limit the model searched skill by skill and ran out of the 5 iterations the spec allows.
+export const CATALOG_LIMIT = 50;
 
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
