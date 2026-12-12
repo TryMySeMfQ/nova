@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-12 — Assistente de IA: menos tempo de resposta (raciocínio do Gemini)
+- Medido no site com modelo real: as chamadas que só pedem a ferramenta levam cerca de 1 s; a resposta final (2,6 a 4 mil tokens) leva de 15 a 29 s, e uma execução chegou a 44 s, perto do limite de 45 s do spec. O Gemini 3.6 raciocina por padrão (nível médio) e esses tokens contam como saída.
+- Nova variável opcional `GEMINI_THINKING_LEVEL` (`minimal`, `low`, `medium` ou `high`), enviada como `generationConfig.thinkingConfig.thinkingLevel`. Vazia = comportamento de antes. Documentada em `.env.example`. O valor a usar em produção sai de medição no site, não de palpite.
+
+## 2026-12-12 — Assistente de IA: uma consulta ao catálogo basta
+- Primeiro teste com modelo real (Gemini, no site publicado): para algumas ideias o assistente falhava com "não conseguiu concluir esta etapa". Nos logs, o modelo chamava `get_skill_catalog` uma vez por habilidade (`query` curta) e estourava as **5 iterações** do spec (seção 8), que não mudaram.
+- Correção sem mexer nos limites: `get_skill_catalog` sem filtros agora devolve até **50** habilidades (antes 25; o catálogo tem 45), e o prompt manda consultar **uma vez, sem filtros**, e responder. Eval novo cobre o limite e a orientação. Verificado no site: a ideia que falhava passou a levar 2 iterações e 1 consulta.
+- Ambiente: o `gemini-3.8-flash` dava 503 (sobrecarga); o deploy usa `gemini-3.6-flash`. O Groq ficou configurado, mas desligado (`llama-3.3-70b-versatile` foi descontinuado em 16/08/2026; `gpt-oss-120b` recebe 400 na segunda chamada; `qwen3.8-27b` repetia a consulta ao catálogo).
+
 ## 2026-12-11 — Redesign, direção C (vivo e gráfico)
 - **Tema claro como padrão** (D-99), com dois registros: *vitrine* (home e páginas públicas: bordas de tinta, sombra dura, destaque limão) e *trabalho* (telas de uso diário: calmo, sem sombra dura). A classe `dark` saiu do `<html>`; o tema escuro fica para depois.
 - **Tokens** (`src/app/globals.css`): fundo `#FBF8F1`, tinta `#101326`, cartão branco, creme da vitrine `#FFF8E7`, limão `#C6F432`. Para texto sobre fundo claro: `primary-text` `#5B3FE0`, `info` `#1B64C8`, `success` `#12794F`, `destructive` `#C4262E`. O azul e o verde da marca seguem como `brand-blue`/`brand-green` para marcas que não são texto. Novos utilitários `sticker`, `sticker-sm` e `marker`; `panel` passou a ser sólido.

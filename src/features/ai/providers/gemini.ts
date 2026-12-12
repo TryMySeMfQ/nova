@@ -130,7 +130,9 @@ function findRawCall(messages: Anthropic.MessageParam[], id: string): { id?: str
   return undefined;
 }
 
-export function toGeminiRequest(params: Anthropic.MessageCreateParamsNonStreaming) {
+export type GeminiThinkingLevel = "minimal" | "low" | "medium" | "high";
+
+export function toGeminiRequest(params: Anthropic.MessageCreateParamsNonStreaming, thinkingLevel?: GeminiThinkingLevel) {
   const tools = (params.tools ?? []) as Anthropic.Tool[];
   return {
     systemInstruction: { parts: [{ text: systemText(params.system) + outputInstruction(params) }] },
@@ -148,7 +150,11 @@ export function toGeminiRequest(params: Anthropic.MessageCreateParamsNonStreamin
           ],
         }
       : {}),
-    generationConfig: { maxOutputTokens: params.max_tokens },
+    generationConfig: {
+      maxOutputTokens: params.max_tokens,
+      // Reasoning tokens count as output and dominate the latency of the final answer, so it can be capped.
+      ...(thinkingLevel ? { thinkingConfig: { thinkingLevel } } : {}),
+    },
   };
 }
 
@@ -204,10 +210,10 @@ export function fromGeminiResponse(data: GeminiResponse, model: string): Anthrop
   return make(blocks, calls > 0 ? "tool_use" : "end_turn");
 }
 
-export type GeminiOptions = { apiKey: string; fetchImpl?: typeof fetch };
+export type GeminiOptions = { apiKey: string; thinkingLevel?: GeminiThinkingLevel; fetchImpl?: typeof fetch };
 
 /** The `model` of each request is chosen by the caller; the API key travels in a header. */
-export function createGeminiClient({ apiKey, fetchImpl = fetch }: GeminiOptions): LlmClient {
+export function createGeminiClient({ apiKey, thinkingLevel, fetchImpl = fetch }: GeminiOptions): LlmClient {
   return {
     async create(params, options) {
       let response: Response;
@@ -215,7 +221,7 @@ export function createGeminiClient({ apiKey, fetchImpl = fetch }: GeminiOptions)
         response = await fetchImpl(`${ENDPOINT}/${encodeURIComponent(params.model)}:generateContent`, {
           method: "POST",
           headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify(toGeminiRequest(params)),
+          body: JSON.stringify(toGeminiRequest(params, thinkingLevel)),
           signal: options?.signal,
         });
       } catch (error) {
