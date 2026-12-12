@@ -84,6 +84,29 @@ describe("Gemini request translation", () => {
     expect(request.generationConfig).toEqual({ maxOutputTokens: 100 });
   });
 
+  it("caps the reasoning only when a thinking level is configured", () => {
+    // Reasoning tokens count as output and dominated the latency of the final answer (14-29 s for a draft).
+    expect(toGeminiRequest(params(), "low").generationConfig).toEqual({ maxOutputTokens: 100, thinkingConfig: { thinkingLevel: "low" } });
+    expect("thinkingConfig" in toGeminiRequest(params()).generationConfig).toBe(false);
+  });
+
+  it("sends the configured thinking level in the real request body", async () => {
+    let body = "";
+    const fetchImpl = (async (_url: string, init: RequestInit) => {
+      body = String(init.body);
+      return new Response(JSON.stringify({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "ok" }] } }] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    await createGeminiClient({ apiKey: "g", thinkingLevel: "minimal", fetchImpl }).create(params());
+    expect(JSON.parse(body).generationConfig.thinkingConfig).toEqual({ thinkingLevel: "minimal" });
+  });
+
+  it("accepts only known GEMINI_THINKING_LEVEL values, and none by default", () => {
+    const base = { GEMINI_API_KEY: "g", GEMINI_MODEL: "gm", AI_PROVIDERS: "gemini" };
+    expect(aiEnvSchema.parse(base).GEMINI_THINKING_LEVEL).toBeUndefined();
+    expect(aiEnvSchema.parse({ ...base, GEMINI_THINKING_LEVEL: "low" }).GEMINI_THINKING_LEVEL).toBe("low");
+    expect(aiEnvSchema.safeParse({ ...base, GEMINI_THINKING_LEVEL: "turbo" }).success).toBe(false);
+  });
+
   it("omits tools when there are none", () => {
     expect("tools" in toGeminiRequest(params())).toBe(false);
   });

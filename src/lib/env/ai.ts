@@ -24,6 +24,9 @@ export const aiEnvSchema = z
     GEMINI_API_KEY: z.string().min(1).optional(),
     // No default on purpose: Gemini model names change often, so it is set from AI Studio's list.
     GEMINI_MODEL: z.string().min(1).optional(),
+    // Optional. How much the Gemini model reasons before answering: less is faster. Not every model accepts every
+    // level (see the Google docs for yours). Unset = the model's own default.
+    GEMINI_THINKING_LEVEL: z.enum(["minimal", "low", "medium", "high"]).optional(),
     GROQ_API_KEY: z.string().min(1).optional(),
     // No default on purpose: model names change; copy one that supports tools from the Groq console.
     GROQ_MODEL: z.string().min(1).optional(),
@@ -59,6 +62,7 @@ export function getAiEnv(): AiEnv {
       AI_MODEL: process.env.AI_MODEL || undefined,
       GEMINI_API_KEY: process.env.GEMINI_API_KEY || undefined,
       GEMINI_MODEL: process.env.GEMINI_MODEL || undefined,
+      GEMINI_THINKING_LEVEL: process.env.GEMINI_THINKING_LEVEL || undefined,
       GROQ_API_KEY: process.env.GROQ_API_KEY || undefined,
       GROQ_MODEL: process.env.GROQ_MODEL || undefined,
     },

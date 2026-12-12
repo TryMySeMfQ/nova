@@ -15,7 +15,7 @@ export function modelFor(env: AiEnv, provider: ProviderName): string {
 
 function entryFor(env: AiEnv, name: ProviderName): ProviderEntry {
   const model = modelFor(env, name);
-  if (name === "gemini") return { name, client: createGeminiClient({ apiKey: env.GEMINI_API_KEY! }), model };
+  if (name === "gemini") return { name, client: createGeminiClient({ apiKey: env.GEMINI_API_KEY!, thinkingLevel: env.GEMINI_THINKING_LEVEL }), model };
   if (name === "groq") return { name, client: createGroqClient({ apiKey: env.GROQ_API_KEY! }), model };
   return { name, client: createLlmClient(env.ANTHROPIC_API_KEY!), model };
 }
