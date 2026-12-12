@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { AccountMenu } from "./account-menu";
 import { MobileNav } from "./mobile-nav";
+import { getNavBadges } from "./nav-badges";
 import { getNavItems } from "./nav-config";
 import { signOutAction } from "@/features/identity/actions";
 import { getViewer, type Viewer } from "@/features/identity/server/viewer";
@@ -36,9 +37,10 @@ export async function AuthNav() {
     );
   }
 
+  const badges = await getNavBadges(viewer);
   return (
     <>
-      <MobileNav items={getNavItems(viewer.role, viewer.staffRole)} />
+      <MobileNav items={getNavItems(viewer.role, viewer.staffRole)} badges={badges} />
       <AccountMenu name={viewer.displayName} color={viewer.avatarColor} frame={viewer.avatarFrame} email={viewer.email} signOut={signOutAction} />
     </>
   );
