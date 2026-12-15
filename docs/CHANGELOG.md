@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15 — Workspace da contratação: rota própria para o quadro de tarefas
+- O quadro de tarefas sai de dentro de `/contratacoes/[id]` e ganha rota própria, `/contratacoes/[id]/tarefas`, com `ContractWorkspaceNav` (`src/features/contracts/components/workspace-nav.tsx`): "Tarefas" é o único atalho ativo; "Chat", "Arquivos" e "Calendário" ficam com o mesmo selo "Em breve" já usado em `/equipes`, como pontos de entrada futuros do workspace (issue #12).
+- `/contratacoes/[id]` passa a mostrar só um resumo do workspace (a navegação acima, com a contagem de tarefas abertas ao lado de "Tarefas"); o quadro completo mora só na rota nova.
+- Motivo: página de resumo da contratação estava ficando longa ao misturar "ficha do contrato" com "ferramenta de trabalho diário"; a rota própria também abre espaço para chat/arquivos/calendário crescerem como abas do mesmo workspace, em vez de empilhar tudo numa seção só.
+- Verificado no navegador (rota temporária com dados de exemplo, removida depois): o link de "Tarefas" no resumo leva à rota nova com a contagem certa; a navegação do workspace aparece em ambas as páginas.
+- Suíte: 938 vitest, lint, typecheck e build passam.
+
 ## 2026-12-15 — Quadro de tarefas: visual à mão (exceção pontual a D-99)
 - Decisão D-107: só esta tela usa um visual tipo Excalidraw (bordas sketchy, fonte manuscrita "Patrick Hand", arrastar e soltar), a pedido explícito do responsável do produto em conversa. Resto do app inalterado; não é uma nova direção de design.
 - Dependências novas: `roughjs` (desenha o traço à mão em SVG) e `@dnd-kit/core`/`@dnd-kit/utilities` (arrastar e soltar). Justificativa: pedido explícito, sem equivalente leve já no projeto.
