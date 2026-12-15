@@ -1,6 +1,6 @@
 # Especificação: áreas Empresa, Programador e Equipe (Novadev)
 
-**Status:** **D-83 a D-94 aprovadas e D-95 aprovada com ajuste (Financeiro só como exemplo) em 2026-12-10**; registradas em `DECISIONS.md`. Os pontos da seção 3 seguem abertos e bloqueiam os módulos que dependem deles. Nenhum código nem migration foi criado ainda.
+**Status:** **D-83 a D-94 aprovadas e D-95 aprovada com ajuste (Financeiro só como exemplo) em 2026-12-10**; **D-101 a D-104 (escopo de Match, Copilot, Team Builder e Guardian) aprovadas em 2026-12-15**; registradas em `DECISIONS.md`. Os demais pontos da seção 3 seguem abertos e bloqueiam os módulos que dependem deles. Nenhum código nem migration foi criado ainda.
 **Origem:** especificação detalhada fornecida pelo responsável do produto em 2026-12-10 (áreas Empresa, Programador e Equipe, fases 1 a 11).
 **Precedência (aprovada na conversa):** onde esta especificação contradiz uma decisão D-xx anterior, ela **substitui** a decisão. A substituição só é registrada em `DECISIONS.md` (como "substituída por D-xx") depois que as decisões propostas na seção 4 forem aprovadas. Itens com implicação jurídica (pagamentos, LGPD, verificação) exigem especificação e revisão própria antes do código.
 **Área da Equipe:** aprovada como **visão dentro da conta `developer`** (D-02 e D-03 mantidas). Não existe conta de equipe.
@@ -86,7 +86,7 @@ Cada linha vira uma decisão proposta na seção 4. Enquanto não for aprovada, 
 
 Não invento comportamento. Precisam de resposta antes de cada módulo:
 
-1. **Novadev Match, Guardian** e "cinco módulos de IA": a spec nomeia Match, Copilot, Team Builder e Guardian, e o assistente existente seria o quinto. Falta dizer o que o Guardian faz, quais dados cada um lê e se Match é por regra ou por modelo.
+1. ~~**Novadev Match, Guardian** e "cinco módulos de IA"~~ — **resolvido por D-101 a D-104** (2026-12-15): Match e Team Builder por regra determinística (sem LLM); Copilot generaliza o assistente existente (D-61 a D-64); Guardian, nesta decisão, só no escopo de moderação (workspace de equipe fica para quando a seção 5.6 existir). Dados lidos e nunca lidos de cada um estão em `DECISIONS.md`. Falta ainda detalhar a spec própria de cada módulo antes do código (item 2 da seção 7).
 2. **Pagamentos:** provedor, modelo (escrow ou direto), taxas, obrigações legais (D-08, D-15). Sem isso, a Fase 9 só pode ser registro de contratos e marcos **informativos**, nunca "pago".
 3. **Verificação** de empresa e de profissional: critério, quem aprova, documentos (D-13 deixa documentos para depois).
 4. **Empresa:** CNPJ obrigatório? Conta de empresa e de pessoa física coexistem no `client`?
@@ -116,6 +116,15 @@ Numeração a partir de D-83 (D-55 e D-56 seguem reservadas). As decisões antig
 | D-94 | Ranking, se existir, é opcional por usuário, nunca por XP bruto e nunca para quem não aderiu. | D-66 (parte) |
 | D-95 | **Financeiro e pagamentos não são implementados agora.** No máximo uma página de exemplo, rotulada "Exemplo", sem dados no banco e sem simular transação real. | D-08 mantida |
 
+Aprovadas em 2026-12-15, resposta ao item 1 da seção 3:
+
+| ID proposto | Proposta | Substitui |
+|---|---|---|
+| D-101 | Novadev Match: sugere developers/equipes compatíveis a um projeto (e o inverso), por regra determinística de tags em comum, sem LLM. | D-61 (parte, amplia o escopo de IA) |
+| D-102 | Copilot: generaliza o assistente de IA (D-61 a D-64) para rascunho de mensagem de proposta e de bio de perfil, com as mesmas garantias. | nenhuma (estende D-61 a D-64) |
+| D-103 | Team Builder: sugestão de developers para a liderança convidar, mesmo motor do Match, restrito à liderança (D-79). | nenhuma |
+| D-104 | Guardian: só escopo de moderação por ora; agrupa denúncias e sinaliza prioridade; nunca lê chat sem denúncia aberta nem decide sozinho. | nenhuma (complementa D-51, D-53, D-100) |
+
 ## 5. Ordem recomendada (mapa por fase da spec)
 
 Cada fase abaixo começa com plano, arquivos e dependências, como a especificação exige, e só avança após aprovação.
@@ -129,7 +138,7 @@ Cada fase abaixo começa com plano, arquivos e dependências, como a especifica�
 | 5 Projetos, tarefas, propostas | Etapas, tarefas, valor/prazo | Parcial | D-88, D-92, D-93 |
 | 6 Equipes | Funções, permissões, perfil público, busca | Parcial | D-86, D-87 |
 | 7 Workspace e mensagens | Kanban, arquivos, calendário, notificações | Ausente | D-91, D-93 e Storage |
-| 8 Novadev AI | Match, Copilot, Team Builder, Guardian | Parcial | Respostas do item 1 |
+| 8 Novadev AI | Match, Copilot, Team Builder, Guardian | Parcial | Escopo definido (D-101 a D-104); detalhar spec própria de cada módulo antes do código |
 | 9 Financeiro | Contratos, marcos, pagamentos | Ausente | **Adiada** (D-95): só exemplo rotulado, sem implementação |
 | 10 Portfólio, reputação, comunidade | | Parcial | Portfólio primeiro (Storage); comunidade depende do item 6 |
 | 11 Admin e segurança | Rate limit, testes, publicação | Parcial | Rate limit antes do beta aberto |

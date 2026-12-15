@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15 — Escopo dos módulos de IA (Match, Copilot, Team Builder, Guardian)
+- Decisões D-101 a D-104 aprovadas (`docs/specs/novadev-areas.md`, `DECISIONS.md`), resposta ao item 1 da seção 3: Match e Team Builder por regra determinística de tags em comum (sem LLM); Copilot generaliza o assistente existente (D-61 a D-64) para rascunho de proposta e de bio; Guardian, por ora, só no escopo de moderação (agrupa denúncias, sinaliza prioridade, nunca lê chat sem denúncia aberta nem decide sozinho) — workspace de equipe fica fora até a seção 5.6 existir. Desbloqueia #12, #14 e a seção 3.7 de moderação.
+- **Não é código.** Nenhuma migration, rota ou tela criada. Próximo passo: detalhar a spec própria de cada módulo antes de implementar.
+
 ## 2026-12-12 — Assistente de IA: menos tempo de resposta (raciocínio do Gemini)
 - Medido no site com modelo real: as chamadas que só pedem a ferramenta levam cerca de 1 s; a resposta final (2,6 a 4 mil tokens) leva de 15 a 29 s, e uma execução chegou a 44 s, perto do limite de 45 s do spec. O Gemini 3.6 raciocina por padrão (nível médio) e esses tokens contam como saída.
 - Nova variável opcional `GEMINI_THINKING_LEVEL` (`minimal`, `low`, `medium` ou `high`), enviada como `generationConfig.thinkingConfig.thinkingLevel`. Vazia = comportamento de antes. Documentada em `.env.example`. O valor a usar em produção sai de medição no site, não de palpite.
