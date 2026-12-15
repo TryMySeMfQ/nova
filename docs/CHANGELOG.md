@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-15 — Estado real das migrations no `nova-dev` (verificado direto no banco)
+- `rate_limits` e `profile_images` estavam marcadas como "não aplicada" no CHANGELOG, mas já estavam aplicadas (confirmado na lista de Migrations do painel).
+- `staff_measures` e `tasks` **já estão aplicadas de verdade** no `nova-dev` (tabela, colunas e funções conferidas por consulta direta: `to_regclass`, `pg_proc`), mas **fora do histórico do CLI** — não aparecem em `supabase_migrations.schema_migrations` nem na lista de Migrations do painel, mesmo problema já visto em `profile_skills`. Tentar reaplicar `staff_measures.sql` deu `ERROR: 42710 type "staff_measure_type" already exists`, o que denunciou o estado real antes de qualquer `DROP`.
+- **Pendência:** rodar, de uma máquina com acesso à rede do Supabase (`npx supabase` não alcança o projeto remoto desta sandbox):
+  ```
+  npx supabase migration repair --status applied 20261218100000
+  npx supabase migration repair --status applied 20261219100000
+  ```
+- Conclusão prática: o quadro de tarefas **já funciona contra o `nova-dev` real**; a dúvida anterior (registrada na conversa) sobre "sem a migration aplicada, a seção não funciona de verdade" estava desatualizada.
+
 ## 2026-12-15 — Workspace da contratação: requisitos de entregas e arquivos (issue #21)
 - Sem código. `docs/specs/workspace-entregas-arquivos.md`: requisitos (histórias de usuário, critérios de aceite, permissões) para "entregas" e "arquivos" do workspace de contratação, a parte de #21 que falta além de tarefas (já feito, D-106).
 - Nada aprovado: Q33 a Q40 (`docs/requirements/BUSINESS-RULES.md`, apêndice) ficam em aberto — modelo de entrega (ligada a tarefa ou solta), tipos e tamanho de arquivo aceitos, versionamento de reenvio, quem envia/exclui arquivo avulso, fluxo de denúncia e cota. A ADR de Storage do workspace (equivalente ao ADR 0009 de imagem) vem depois de responder o que bloqueia o primeiro recorte.
