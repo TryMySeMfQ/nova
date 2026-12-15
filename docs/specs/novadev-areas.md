@@ -1,6 +1,6 @@
 # Especificação: áreas Empresa, Programador e Equipe (Novadev)
 
-**Status:** **D-83 a D-94 aprovadas e D-95 aprovada com ajuste (Financeiro só como exemplo) em 2026-12-10**; **D-101 a D-104 (escopo de Match, Copilot, Team Builder e Guardian) aprovadas em 2026-12-15**; registradas em `DECISIONS.md`. Os demais pontos da seção 3 seguem abertos e bloqueiam os módulos que dependem deles. Nenhum código nem migration foi criado ainda.
+**Status:** **D-83 a D-94 aprovadas e D-95 aprovada com ajuste (Financeiro só como exemplo) em 2026-12-10**; **D-101 a D-105 (escopo de Match, Copilot, Team Builder, Guardian e recomendações de equipes) aprovadas em 2026-12-15**; registradas em `DECISIONS.md`. Os demais pontos da seção 3 seguem abertos e bloqueiam os módulos que dependem deles. Nenhum código nem migration foi criado ainda.
 **Origem:** especificação detalhada fornecida pelo responsável do produto em 2026-12-10 (áreas Empresa, Programador e Equipe, fases 1 a 11).
 **Precedência (aprovada na conversa):** onde esta especificação contradiz uma decisão D-xx anterior, ela **substitui** a decisão. A substituição só é registrada em `DECISIONS.md` (como "substituída por D-xx") depois que as decisões propostas na seção 4 forem aprovadas. Itens com implicação jurídica (pagamentos, LGPD, verificação) exigem especificação e revisão própria antes do código.
 **Área da Equipe:** aprovada como **visão dentro da conta `developer`** (D-02 e D-03 mantidas). Não existe conta de equipe.
@@ -124,6 +124,7 @@ Aprovadas em 2026-12-15, resposta ao item 1 da seção 3:
 | D-102 | Copilot: generaliza o assistente de IA (D-61 a D-64) para rascunho de mensagem de proposta e de bio de perfil, com as mesmas garantias. | nenhuma (estende D-61 a D-64) |
 | D-103 | Team Builder: sugestão de developers para a liderança convidar, mesmo motor do Match, restrito à liderança (D-79). | nenhuma |
 | D-104 | Guardian: só escopo de moderação por ora; agrupa denúncias e sinaliza prioridade; nunca lê chat sem denúncia aberta nem decide sozinho. | nenhuma (complementa D-51, D-53, D-100) |
+| D-105 | Recomendações de equipes (3.7 e 5.1, issue #14): estende o Match (D-101) às equipes nos dois sentidos, usando só o campo `tecnologias` curado do perfil público da equipe (D-86), nunca a tag bruta de integrante que não autorizou aparecer. | nenhuma (precisa D-101) |
 
 ## 5. Ordem recomendada (mapa por fase da spec)
 
