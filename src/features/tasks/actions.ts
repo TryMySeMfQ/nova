@@ -18,6 +18,7 @@ function text(formData: FormData, key: string): string {
 
 function refresh(contractId: string) {
   revalidatePath(`/contratacoes/${contractId}`);
+  revalidatePath(`/contratacoes/${contractId}/tarefas`);
 }
 
 function parseTaskForm(formData: FormData) {
