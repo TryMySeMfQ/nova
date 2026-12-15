@@ -26,9 +26,9 @@ describe("getNavItems", () => {
   it("shows work areas by role", () => {
     const dev = getNavItems("developer", null).map((i) => i.href);
     const client = getNavItems("client", null).map((i) => i.href);
-    expect(dev).toEqual(expect.arrayContaining(["/projetos", "/minhas-propostas", "/equipes", "/progresso"]));
+    expect(dev).toEqual(expect.arrayContaining(["/painel", "/projetos", "/minhas-propostas", "/equipes", "/progresso"]));
     expect(client).toContain("/meus-projetos");
-    for (const href of ["/projetos", "/minhas-propostas", "/equipes", "/progresso"]) expect(client).not.toContain(href);
+    for (const href of ["/painel", "/projetos", "/minhas-propostas", "/equipes", "/progresso"]) expect(client).not.toContain(href);
     expect(dev).not.toContain("/meus-projetos");
   });
 

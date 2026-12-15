@@ -11,6 +11,7 @@ const COMMON: readonly NavItem[] = [
 
 const BY_ROLE: Record<AccountRole, readonly NavItem[]> = {
   developer: [
+    { href: "/painel", label: "Painel" },
     { href: "/projetos", label: "Projetos" },
     { href: "/minhas-propostas", label: "Minhas propostas" },
     { href: "/convites", label: "Convites" },
