@@ -56,7 +56,7 @@ Legenda: **Concluída** (implementada e testada), **Parcial**, **Ausente**. Nenh
 | 5.5 Team Builder (IA) | Ausente | |
 | 5.6 Workspace | Parcial | Quadro de tarefas do contrato de equipe em `/contratacoes/[id]` (D-106). Sem chat, arquivos, calendário. |
 | 5.7 Financeiro | Ausente | |
-| 5.8 Reputação | Ausente | Avaliações são individuais. |
+| 5.8 Reputação | Parcial | Nota coletiva da equipe (D-110, issue #13): média das notas das contratações de equipe concluídas, no perfil da equipe; separada da individual e sem ranking. Faltam prazo, qualidade e comunicação (a avaliação é uma nota única). |
 | 5.9 Configurações | Ausente | |
 
 Já concluídos e reaproveitáveis: autenticação e papéis, projetos com moderação, propostas, contratações, equipes e convites, chat 1:1, comentários, denúncias e moderação, avaliações, gamificação, tags de habilidades, assistente de rascunho (multi-provedor) e auditoria.

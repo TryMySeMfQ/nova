@@ -22,10 +22,11 @@ import {
 import { ImageUploadField } from "@/features/images/components/image-upload-field";
 import { getOwnImages, getPublicImageUrls, imageKey } from "@/features/images/server/queries";
 import { PublicTeamProfile } from "@/features/teams/components/public-team";
+import { TeamReputation } from "@/features/teams/components/team-reputation";
 import { TeamProfileForm } from "@/features/teams/components/team-profile-form";
 import { TeamCandidates } from "@/features/teams/components/team-candidates";
 import { InviteForm } from "@/features/teams/components/team-forms";
-import { getPublicTeam, getTeam, getTeamProfile, listPublicTeamMembers, listPublicTeamSkills } from "@/features/teams/server/queries";
+import { getPublicTeam, getTeam, getTeamProfile, getTeamRating, listPublicTeamMembers, listPublicTeamSkills } from "@/features/teams/server/queries";
 
 export const metadata: Metadata = { title: "Equipe", robots: { index: false } };
 
@@ -57,12 +58,12 @@ async function Team({
   if (!viewer || !detail) {
     const publicTeam = await getPublicTeam(id);
     if (!publicTeam) notFound();
-    const [skills, members, images] = await Promise.all([listPublicTeamSkills(id), listPublicTeamMembers(id), getPublicImageUrls({ teams: [id] })]);
-    return <PublicTeamProfile team={publicTeam} skills={skills} members={members} logoUrl={images.get(imageKey({ teamId: id }, "logo"))} />;
+    const [skills, members, images, rating] = await Promise.all([listPublicTeamSkills(id), listPublicTeamMembers(id), getPublicImageUrls({ teams: [id] }), getTeamRating(id)]);
+    return <PublicTeamProfile team={publicTeam} skills={skills} members={members} rating={rating} logoUrl={images.get(imageKey({ teamId: id }, "logo"))} />;
   }
   const { team, members, invitations } = detail;
   const isLeader = team.leader_id === viewer.id;
-  const [profile, catalog, ownImages] = await Promise.all([getTeamProfile(id, viewer.id), isLeader ? listSkillCatalog() : null, isLeader ? getOwnImages(id) : null]);
+  const [profile, catalog, ownImages, rating] = await Promise.all([getTeamProfile(id, viewer.id), isLeader ? listSkillCatalog() : null, isLeader ? getOwnImages(id) : null, getTeamRating(id)]);
 
   return (
     <div className="grid gap-8">
@@ -92,6 +93,8 @@ async function Team({
           ← Minhas equipes
         </Link>
       </header>
+
+      <TeamReputation rating={rating} />
 
       <section className="grid gap-4" aria-labelledby="integrantes">
         <h3 id="integrantes" className="text-xl font-semibold">

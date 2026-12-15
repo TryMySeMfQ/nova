@@ -148,11 +148,13 @@ describe("TeamProfileForm", () => {
   });
 });
 
+const NO_RATING = { average: null, total: 0 };
+
 describe("PublicTeamProfile", () => {
   const team = { id: TEAM, name: "Equipe Alfa", description: DESCRIPTION, specialties: ["Front-end"], availability: "busy" as const, work_mode: "remote" as const, location: "Salvador", created_at: "2026-12-01T00:00:00Z", member_count: 3, completed_projects: 1 };
 
   it("shows the published facts, the counters and the technologies as self-declared", () => {
-    render(<PublicTeamProfile team={team} skills={[{ id: "1", slug: "react", name: "React", category: "Front-end" }]} members={[]} />);
+    render(<PublicTeamProfile team={team} skills={[{ id: "1", slug: "react", name: "React", category: "Front-end" }]} members={[]} rating={NO_RATING} />);
     expect(screen.getByRole("heading", { name: "Equipe Alfa" })).toBeInTheDocument();
     expect(screen.getByText("integrantes")).toBeInTheDocument();
     expect(screen.getByText("projeto concluído na Nova")).toBeInTheDocument();
@@ -171,11 +173,41 @@ describe("PublicTeamProfile", () => {
           { profile_id: "a", display_name: "Ana Pública", profile_public: true },
           { profile_id: "b", display_name: "Beto Privado", profile_public: false },
         ]}
+        rating={NO_RATING}
       />,
     );
     expect(screen.getByRole("link", { name: /Ana Pública/ })).toHaveAttribute("href", "/desenvolvedores/a");
     expect(screen.getByText("Beto Privado")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Beto Privado/ })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Tecnologias" })).toBeNull();
+  });
+});
+
+describe("TeamReputation on the public profile (issue #13, D-110)", () => {
+  const team = { id: TEAM, name: "Equipe Alfa", description: DESCRIPTION, specialties: null, availability: null, work_mode: null, location: null, created_at: "2026-12-01T00:00:00Z", member_count: 2, completed_projects: 2 };
+
+  it("shows the average, the stars and the count when there are ratings", () => {
+    render(<PublicTeamProfile team={team} skills={[]} members={[]} rating={{ average: 4.5, total: 6 }} />);
+    expect(screen.getByRole("heading", { name: "Reputação da equipe" })).toBeInTheDocument();
+    expect(screen.getByText("4,5 de 5")).toBeInTheDocument();
+    expect(screen.getByText(/6 avaliações/)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /estrelas?/i })).toBeInTheDocument();
+  });
+
+  it("uses the singular for one rating", () => {
+    render(<PublicTeamProfile team={team} skills={[]} members={[]} rating={{ average: 5, total: 1 }} />);
+    expect(screen.getByText(/1 avaliação(?!s)/)).toBeInTheDocument();
+  });
+
+  it("says 'Sem avaliações ainda' for a new team, never a zero grade", () => {
+    render(<PublicTeamProfile team={team} skills={[]} members={[]} rating={NO_RATING} />);
+    expect(screen.getByText("Sem avaliações ainda.")).toBeInTheDocument();
+    expect(screen.queryByText(/de 5/)).toBeNull();
+    expect(screen.queryByRole("img", { name: /estrelas?/i })).toBeNull();
+  });
+
+  it("explains that it is separate from each person's reputation", () => {
+    render(<PublicTeamProfile team={team} skills={[]} members={[]} rating={NO_RATING} />);
+    expect(screen.getByText(/separada da reputação de cada pessoa/)).toBeInTheDocument();
   });
 });

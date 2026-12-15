@@ -177,6 +177,23 @@ export async function getPublicTeam(id: string): Promise<PublicTeam | null> {
   return ((data ?? []) as PublicTeam[])[0] ?? null;
 }
 
+export type TeamRating = { average: number | null; total: number };
+
+/**
+ * The collective reputation of a team (issue #13, D-110): the average of the ratings contractors gave to the
+ * developers hired on the team's completed contracts. Derived in the database from published, not hidden
+ * reviews; only the aggregate is returned. `{ average: null, total: 0 }` means "no ratings yet" (also when the
+ * team is private to the viewer or the read failed), never a zero grade.
+ */
+export async function getTeamRating(id: string): Promise<TeamRating> {
+  if (!uuidSchema.safeParse(id).success) return { average: null, total: 0 };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("team_rating", { p_team: id });
+  const row = Array.isArray(data) ? data[0] : data;
+  if (error || !row || !row.total) return { average: null, total: 0 };
+  return { average: Number(row.average), total: Number(row.total) };
+}
+
 export async function listPublicTeamSkills(id: string): Promise<Skill[]> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("public_team_skills", { p_team: id });
