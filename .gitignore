@@ -31,3 +31,10 @@ next-env.d.ts
 
 # Claude Code local settings
 .claude/settings.local.json
+
+.vercel
+.env*
+
+# Pitch video: gravações, áudio e sessões de login, não versionados
+docs/pitch-video/output/
+docs/pitch-video/auth/

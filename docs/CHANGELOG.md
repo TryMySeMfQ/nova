@@ -1,5 +1,41 @@
 # Changelog
 
+## 2026-12-15 — Estado real das migrations no `nova-dev` (verificado direto no banco)
+- `rate_limits` e `profile_images` estavam marcadas como "não aplicada" no CHANGELOG, mas já estavam aplicadas (confirmado na lista de Migrations do painel).
+- `staff_measures` e `tasks` **já estão aplicadas de verdade** no `nova-dev` (tabela, colunas e funções conferidas por consulta direta: `to_regclass`, `pg_proc`), mas **fora do histórico do CLI** — não aparecem em `supabase_migrations.schema_migrations` nem na lista de Migrations do painel, mesmo problema já visto em `profile_skills`. Tentar reaplicar `staff_measures.sql` deu `ERROR: 42710 type "staff_measure_type" already exists`, o que denunciou o estado real antes de qualquer `DROP`.
+- **Pendência:** rodar, de uma máquina com acesso à rede do Supabase (`npx supabase` não alcança o projeto remoto desta sandbox):
+  ```
+  npx supabase migration repair --status applied 20261218100000
+  npx supabase migration repair --status applied 20261219100000
+  ```
+- Conclusão prática: o quadro de tarefas **já funciona contra o `nova-dev` real**; a dúvida anterior (registrada na conversa) sobre "sem a migration aplicada, a seção não funciona de verdade" estava desatualizada.
+
+## 2026-12-15 — Workspace da contratação: requisitos de entregas e arquivos (issue #21)
+- Sem código. `docs/specs/workspace-entregas-arquivos.md`: requisitos (histórias de usuário, critérios de aceite, permissões) para "entregas" e "arquivos" do workspace de contratação, a parte de #21 que falta além de tarefas (já feito, D-106).
+- Nada aprovado: Q33 a Q40 (`docs/requirements/BUSINESS-RULES.md`, apêndice) ficam em aberto — modelo de entrega (ligada a tarefa ou solta), tipos e tamanho de arquivo aceitos, versionamento de reenvio, quem envia/exclui arquivo avulso, fluxo de denúncia e cota. A ADR de Storage do workspace (equivalente ao ADR 0009 de imagem) vem depois de responder o que bloqueia o primeiro recorte.
+- Doc drift corrigido: `novadev-areas.md` item 5 da seção 3 ainda citava `/contratacoes/[id]` como rota do quadro de tarefas; atualizado para `/contratacoes/[id]/tarefas` (rota moveu em `ad8fc2a`).
+
+## 2026-12-15 — Workspace da contratação: rota própria para o quadro de tarefas
+- O quadro de tarefas sai de dentro de `/contratacoes/[id]` e ganha rota própria, `/contratacoes/[id]/tarefas`, com `ContractWorkspaceNav` (`src/features/contracts/components/workspace-nav.tsx`): "Tarefas" é o único atalho ativo; "Chat", "Arquivos" e "Calendário" ficam com o mesmo selo "Em breve" já usado em `/equipes`, como pontos de entrada futuros do workspace (issue #12).
+- `/contratacoes/[id]` passa a mostrar só um resumo do workspace (a navegação acima, com a contagem de tarefas abertas ao lado de "Tarefas"); o quadro completo mora só na rota nova.
+- Motivo: página de resumo da contratação estava ficando longa ao misturar "ficha do contrato" com "ferramenta de trabalho diário"; a rota própria também abre espaço para chat/arquivos/calendário crescerem como abas do mesmo workspace, em vez de empilhar tudo numa seção só.
+- Verificado no navegador (rota temporária com dados de exemplo, removida depois): o link de "Tarefas" no resumo leva à rota nova com a contagem certa; a navegação do workspace aparece em ambas as páginas.
+- Suíte: 938 vitest, lint, typecheck e build passam.
+
+## 2026-12-15 — Quadro de tarefas: visual à mão (exceção pontual a D-99)
+- Decisão D-107: só esta tela usa um visual tipo Excalidraw (bordas sketchy, fonte manuscrita "Patrick Hand", arrastar e soltar), a pedido explícito do responsável do produto em conversa. Resto do app inalterado; não é uma nova direção de design.
+- Dependências novas: `roughjs` (desenha o traço à mão em SVG) e `@dnd-kit/core`/`@dnd-kit/utilities` (arrastar e soltar). Justificativa: pedido explícito, sem equivalente leve já no projeto.
+- `src/features/tasks/components/sketchy/`: `RoughBox` (retângulo à mão sized por `ResizeObserver`), `SketchyTaskForm`, `SketchyActionButton`, `SketchyTaskBoard` (substitui o `TaskBoard`/`TaskForm` "limpos" criados antes nesta mesma entrega, removidos por ficarem sem uso). Cartão arrastável por uma alça (`GripVertical`) com `@dnd-kit`; os botões "Mover para X" continuam, como caminho acessível por teclado (arrastar é só atalho por ponteiro, sem substituir o teclado).
+- Verificado no navegador (rota temporária com dados de exemplo, removida depois): arrastar entre colunas persiste a mudança, os botões de mover funcionam, o formulário de edição abre com os campos preenchidos.
+- Suíte: 938 vitest, lint, typecheck e build passam.
+
+## 2026-12-15 — Workspace: quadro de tarefas (issue #12, fatia 1)
+- Decisão D-106 aprovada: uma tarefa pertence a um contrato já ativo (individual ou de equipe), nunca tem contratação/candidatura própria. Quem gerencia o contrato — contratante, ou do lado do desenvolvedor o profissional individual ou a liderança da equipe, mesma regra de D-37/D-48 — cria a tarefa e atribui direto a um participante já contratado; o responsável (ou quem gerencia) move a tarefa pelo quadro, só quem gerencia edita ou exclui. Fecha o item 5 da seção 3 de `docs/specs/novadev-areas.md`.
+- Migration `20261219100000_tasks.sql` (**não aplicada**): tipo `task_status` (`todo`/`doing`/`done`), tabela `tasks`, sem escrita direta pela API (toda mudança passa por função `SECURITY DEFINER`: `create_task`, `update_task`, `set_task_status`, `delete_task`, mais o helper `is_contract_manager`, que reaproveita `is_contract_developer_side` já existente). RLS: cliente e participantes do contrato leem; ninguém mais.
+- App: `src/features/tasks/` (schemas, queries, actions, `TaskForm`, `TaskBoard`) e nova seção "Quadro de tarefas" em `/contratacoes/[id]`, com formulário de nova tarefa, edição, exclusão e botões para mover entre colunas; some a edição/exclusão/criação (só leitura) quando o contrato não está mais ativo.
+- **Fora desta entrega** (como a própria issue #12 avisa, maior que cabe de uma vez): chat de equipe (D-91 já decide, falta implementar), arquivos/Storage (precisa ADR própria, igual ADR 0009 mas bucket novo) e Guardian no workspace (D-104 já deixa isso para quando o workspace existir, agora existe em parte — ainda não entra nesta fatia). Calendário e relatórios também ficam para depois.
+- Testes: `tests/db/tasks.db.test.ts` (16, RLS e permissões via PGlite) e `tests/unit/tasks-logic.test.ts` (9, schema e mensagens de erro). Suíte: 938 vitest, lint, typecheck e build passam. **Sem a migration aplicada ao `nova-dev`, a seção não funciona de verdade; E2E e navegador não foram executados por isso.**
+
 ## 2026-12-15 — Recomendações de equipes (issue #14)
 - Decisão D-105 aprovada (`docs/product/DECISIONS.md`, `docs/specs/novadev-areas.md`): estende o Match (D-101) às equipes nos dois sentidos — "Encontrar equipes" (empresa, 3.7) e dashboard "Minhas equipes" (5.1) — usando só o campo `tecnologias` curado do perfil público da equipe (D-86), nunca a tag bruta de integrante que não autorizou aparecer. Resolve as 2 decisões pendentes da issue #14.
 - **Não é código.**

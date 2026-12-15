@@ -103,7 +103,8 @@ Regras herdadas (rascunho 0.1):
 - Pós-lançamento imediato (F-06). Canais (em aplicação e/ou e-mail): Q21.
 
 ## Tarefas e progresso
-- Pós-lançamento posterior (F-05).
+- Tarefas: implementadas (D-106, issue #12). Pertencem a um contrato já ativo, sem candidatura própria; quem gerencia o contrato cria e atribui a um participante já contratado.
+- Entregas e arquivos do workspace (issue #21): requisitos em rascunho, nada decidido ainda — ver `docs/specs/workspace-entregas-arquivos.md` e Q33 a Q40.
 
 ## Pagamentos
 - Fora do lançamento (D-08). Nenhum dado de cartão é armazenado.
@@ -151,7 +152,16 @@ Nada abaixo está decidido. As recomendações **não são decisões**. Estas qu
 | Q30 | **Resolvida (D-39)** — Destino das propostas pendentes quando as vagas esgotam | Passam a `rejected` automaticamente | Contratos (Fase 3) |
 | Q31 | **Resolvida (D-40)** — Quem cancela contratação ativa e com qual consequência | Qualquer parte, com motivo obrigatório, auditado | Contratos (Fase 3) |
 | Q32 | **Resolvida (D-41)** — Vaga liberada por cancelamento reabre o projeto? | Não nesta fase | Contratos (Fase 3) |
+| Q33 | Entrega (issue #21) é sempre ligada a uma tarefa, ou pode existir solta no contrato? | Ligada a uma tarefa; contrato sem tarefas não tem entrega | Workspace — entregas |
+| Q34 | Quais tipos de arquivo o workspace aceita (entrega e arquivo avulso) | PDF, imagens (regras do ADR 0009) e `.zip`; nunca executável nem SVG | Workspace — arquivos |
+| Q35 | Tamanho máximo por arquivo no workspace | 10 MB | Workspace — arquivos |
+| Q36 | Reenvio de entrega após "ajuste solicitado": substitui o arquivo ou mantém histórico de versões? | Mantém histórico | Workspace — entregas |
+| Q37 | Participante que não gerencia o contrato pode enviar arquivo avulso ao workspace? | Sim | Workspace — arquivos |
+| Q38 | Arquivo impróprio do workspace entra no fluxo de denúncia (ADR 0005)? Quem modera? | Sim, mesmo fluxo já existente | Workspace — arquivos |
+| Q39 | Quem exclui um arquivo do workspace: só quem gerencia o contrato, ou também quem enviou? | Quem enviou exclui o próprio arquivo avulso; gestor exclui qualquer um | Workspace — arquivos |
+| Q40 | Cota de arquivos por contrato no workspace | A definir junto da ADR de Storage | Workspace — arquivos |
 
 Q4, Q5 e Q28 a Q32 foram aprovadas em 2026-12-01 (D-36 a D-41); ver `docs/specs/contracting.md`.
+Q33 a Q40 (issue #21) estão em `docs/specs/workspace-entregas-arquivos.md`, sem decisão ainda.
 
 Pendências técnicas (não de produto), em `docs/architecture/ARCHITECTURE.md`: e-mail transacional, SMS, hospedagem, observabilidade, armazenamento de rate limit e cache.

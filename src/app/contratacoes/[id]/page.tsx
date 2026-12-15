@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { cancelContractAction, confirmCompletionAction } from "@/features/contracts/actions";
 import { CancelContractForm } from "@/features/contracts/components/cancel-contract-form";
 import { ContractStatusBadge } from "@/features/contracts/components/contract-status-badge";
+import { ContractWorkspaceNav } from "@/features/contracts/components/workspace-nav";
 import { getContract } from "@/features/contracts/server/queries";
 import { requireViewer } from "@/features/identity/server/viewer";
 import { formatRange } from "@/features/projects/money";
@@ -18,6 +19,7 @@ import { submitReviewAction } from "@/features/reviews/actions";
 import { ContractReviews, type Reviewee } from "@/features/reviews/components/contract-reviews";
 import { isReviewWindowOpen } from "@/features/reviews/schemas";
 import { listContractReviews } from "@/features/reviews/server/queries";
+import { listContractTasks } from "@/features/tasks/server/queries";
 
 export const metadata: Metadata = { title: "Contratação", robots: { index: false } };
 
@@ -50,6 +52,9 @@ async function Contract({ params }: { params: PageProps<"/contratacoes/[id]">["p
     ? developers.map((d) => ({ id: d.id, name: d.display_name }))
     : [{ id: contract.client_id, name: contract.client?.display_name ?? "o contratante" }];
   const reviews = contract.status === "completed" ? await listContractReviews(contract.id) : [];
+  const tasks = await listContractTasks(contract.id);
+  const openTasks = tasks.filter((t) => t.status !== "done").length;
+  const taskSummary = tasks.length > 0 ? `${openTasks} aberta${openTasks === 1 ? "" : "s"}` : undefined;
 
   return (
     <div className="grid gap-8">
@@ -125,6 +130,13 @@ async function Contract({ params }: { params: PageProps<"/contratacoes/[id]">["p
         <p className="text-sm text-muted-foreground">
           A Nova não processa pagamentos nem garante o acordo financeiro, que é feito diretamente entre as partes.
         </p>
+      </section>
+
+      <section className="grid gap-4" aria-labelledby="workspace">
+        <h2 id="workspace" className="text-xl font-semibold">
+          Workspace
+        </h2>
+        <ContractWorkspaceNav contractId={contract.id} taskSummary={taskSummary} />
       </section>
 
       {contract.status === "active" ? (
