@@ -29,6 +29,50 @@ export const REPORT_STATUS_LABEL = {
   dismissed: "Arquivada",
 } as const;
 
+/**
+ * Intermediate statuses of an OPEN report (issue #16, D-111). Informational: they never close the report and
+ * do not replace the D-51 decision. `null` means "not triaged yet" and is shown as "Pendente".
+ */
+export const REPORT_TRIAGES = ["in_review", "awaiting_info", "forwarded"] as const;
+export type ReportTriage = (typeof REPORT_TRIAGES)[number];
+
+export const REPORT_TRIAGE_LABEL: Record<ReportTriage, string> = {
+  in_review: "Em análise",
+  awaiting_info: "Aguardando informações",
+  forwarded: "Encaminhada",
+};
+
+/** The value the staff form sends: one of the three, or `null` to go back to "Pendente". */
+export const triageSchema = z.enum(REPORT_TRIAGES).nullable();
+
+/**
+ * Reasons that make an open report urgent (D-111). Derived from the reason, never stored and never set by hand,
+ * so it cannot drift: today only "Golpe ou fraude".
+ */
+export const URGENT_REASONS: readonly ReportReason[] = ["fraud"];
+
+type ReportLike = { status: "open" | "resolved" | "dismissed"; reason: ReportReason; triage?: ReportTriage | null };
+
+/** An OPEN report whose reason is urgent. A decided report is never urgent. */
+export function isUrgentReport(report: Pick<ReportLike, "status" | "reason">): boolean {
+  return report.status === "open" && URGENT_REASONS.includes(report.reason);
+}
+
+/** What the staff sees as the status: the triage while it is open and triaged, otherwise the D-51 status. */
+export function reportStatusLabel(report: Pick<ReportLike, "status" | "triage">): string {
+  if (report.status === "open" && report.triage) return REPORT_TRIAGE_LABEL[report.triage];
+  return REPORT_STATUS_LABEL[report.status];
+}
+
+/** Queue order: urgent first, then the oldest first (the order the queue already had). */
+export function compareForQueue(
+  a: Pick<ReportLike, "status" | "reason"> & { created_at: string },
+  b: Pick<ReportLike, "status" | "reason"> & { created_at: string },
+): number {
+  const urgency = Number(isUrgentReport(b)) - Number(isUrgentReport(a));
+  return urgency !== 0 ? urgency : a.created_at.localeCompare(b.created_at);
+}
+
 export const reportSchema = z.object({
   reason: z.enum(REPORT_REASONS, { error: "Escolha o motivo." }),
   details: z

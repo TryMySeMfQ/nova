@@ -6,6 +6,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { requireStaff } from "@/features/identity/server/viewer";
 import { listOpenReports } from "@/features/reports/server/queries";
+import { ReportStatusBadges } from "@/features/reports/components/report-status";
 import { REPORT_REASON_LABEL, REPORT_TARGET_LABEL } from "@/features/reports/schemas";
 
 export const metadata: Metadata = { title: "Denúncias", robots: { index: false } };
@@ -14,7 +15,7 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "sh
 
 export default function ReportsPage() {
   return (
-    <PageShell title="Denúncias" description="Denúncias abertas, da mais antiga para a mais recente." width="full">
+    <PageShell title="Denúncias" description="Denúncias abertas: as urgentes primeiro, depois da mais antiga para a mais recente." width="full">
       <Suspense fallback={<FormSkeleton fields={3} />}>
         <Reports />
       </Suspense>
@@ -45,6 +46,7 @@ async function Reports() {
                 <p className="font-medium">
                   {REPORT_TARGET_LABEL[report.target_type]} · {REPORT_REASON_LABEL[report.reason]}
                 </p>
+                <ReportStatusBadges status={report.status} reason={report.reason} triage={report.triage} />
                 <p className="text-sm text-muted-foreground">
                   Por {report.reporter?.display_name ?? "conta removida"} em {dateFormat.format(new Date(report.created_at))}
                 </p>

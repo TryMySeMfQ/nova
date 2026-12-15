@@ -7,7 +7,7 @@ import { getViewer } from "@/features/identity/server/viewer";
 import type { ActionState } from "@/features/identity/types";
 import { messageForDbError } from "@/features/projects/errors";
 import { uuidSchema } from "@/features/projects/schemas";
-import { REPORT_TARGETS, reportSchema, resolveSchema } from "./schemas";
+import { REPORT_TARGETS, reportSchema, resolveSchema, triageSchema } from "./schemas";
 
 const NOT_ALLOWED: ActionState = { status: "error", message: "Você não tem permissão para esta ação." };
 
@@ -71,4 +71,22 @@ export async function resolveReportAction(
   if (error) return { status: "error", message: messageForDbError(error), values: raw };
   revalidatePath("/", "layout");
   return { status: "success", message: "Denúncia encerrada e registrada na auditoria." };
+}
+
+/**
+ * Sets the intermediate status of an OPEN report (issue #16, D-111), or `null` to go back to "Pendente". It is
+ * informational: it never closes the report. The database re-checks the 2FA staff session and audits the change.
+ */
+export async function setReportTriageAction(reportId: string, triage: string | null): Promise<ActionState> {
+  const viewer = await getViewer();
+  if (!viewer || !viewer.staffRole || viewer.aal !== "aal2" || !uuidSchema.safeParse(reportId).success) {
+    return NOT_ALLOWED;
+  }
+  const parsed = triageSchema.safeParse(triage);
+  if (!parsed.success) return { status: "error", message: "Escolha uma situação válida." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_report_triage", { p_id: reportId, p_triage: parsed.data });
+  if (error) return { status: "error", message: messageForDbError(error) };
+  revalidatePath("/", "layout");
+  return { status: "success", message: "Situação da denúncia atualizada." };
 }
