@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15 — Quadro de tarefas: visual à mão (exceção pontual a D-99)
+- Decisão D-107: só esta tela usa um visual tipo Excalidraw (bordas sketchy, fonte manuscrita "Patrick Hand", arrastar e soltar), a pedido explícito do responsável do produto em conversa. Resto do app inalterado; não é uma nova direção de design.
+- Dependências novas: `roughjs` (desenha o traço à mão em SVG) e `@dnd-kit/core`/`@dnd-kit/utilities` (arrastar e soltar). Justificativa: pedido explícito, sem equivalente leve já no projeto.
+- `src/features/tasks/components/sketchy/`: `RoughBox` (retângulo à mão sized por `ResizeObserver`), `SketchyTaskForm`, `SketchyActionButton`, `SketchyTaskBoard` (substitui o `TaskBoard`/`TaskForm` "limpos" criados antes nesta mesma entrega, removidos por ficarem sem uso). Cartão arrastável por uma alça (`GripVertical`) com `@dnd-kit`; os botões "Mover para X" continuam, como caminho acessível por teclado (arrastar é só atalho por ponteiro, sem substituir o teclado).
+- Verificado no navegador (rota temporária com dados de exemplo, removida depois): arrastar entre colunas persiste a mudança, os botões de mover funcionam, o formulário de edição abre com os campos preenchidos.
+- Suíte: 938 vitest, lint, typecheck e build passam.
+
 ## 2026-12-15 — Workspace: quadro de tarefas (issue #12, fatia 1)
 - Decisão D-106 aprovada: uma tarefa pertence a um contrato já ativo (individual ou de equipe), nunca tem contratação/candidatura própria. Quem gerencia o contrato — contratante, ou do lado do desenvolvedor o profissional individual ou a liderança da equipe, mesma regra de D-37/D-48 — cria a tarefa e atribui direto a um participante já contratado; o responsável (ou quem gerencia) move a tarefa pelo quadro, só quem gerencia edita ou exclui. Fecha o item 5 da seção 3 de `docs/specs/novadev-areas.md`.
 - Migration `20261219100000_tasks.sql` (**não aplicada**): tipo `task_status` (`todo`/`doing`/`done`), tabela `tasks`, sem escrita direta pela API (toda mudança passa por função `SECURITY DEFINER`: `create_task`, `update_task`, `set_task_status`, `delete_task`, mais o helper `is_contract_manager`, que reaproveita `is_contract_developer_side` já existente). RLS: cliente e participantes do contrato leem; ninguém mais.

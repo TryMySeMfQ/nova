@@ -19,8 +19,7 @@ import { ContractReviews, type Reviewee } from "@/features/reviews/components/co
 import { isReviewWindowOpen } from "@/features/reviews/schemas";
 import { listContractReviews } from "@/features/reviews/server/queries";
 import { createTaskAction, deleteTaskAction, setTaskStatusAction, updateTaskAction } from "@/features/tasks/actions";
-import { TaskBoard } from "@/features/tasks/components/task-board";
-import type { TaskStatus } from "@/features/tasks/schemas";
+import { SketchyTaskBoard } from "@/features/tasks/components/sketchy/sketchy-task-board";
 import { listContractTasks } from "@/features/tasks/server/queries";
 
 export const metadata: Metadata = { title: "Contratação", robots: { index: false } };
@@ -133,14 +132,14 @@ async function Contract({ params }: { params: PageProps<"/contratacoes/[id]">["p
         </p>
       </section>
 
-      <TaskBoard
+      <SketchyTaskBoard
         tasks={tasks}
         participants={taskParticipants}
         readOnly={contract.status !== "active"}
         createAction={createTaskAction.bind(null, contract.id)}
-        updateAction={(taskId) => updateTaskAction.bind(null, contract.id, taskId)}
-        moveAction={(taskId, status: TaskStatus) => setTaskStatusAction.bind(null, contract.id, taskId, status)}
-        deleteAction={(taskId) => deleteTaskAction.bind(null, contract.id, taskId)}
+        updateAction={updateTaskAction.bind(null, contract.id)}
+        moveAction={setTaskStatusAction.bind(null, contract.id)}
+        deleteAction={deleteTaskAction.bind(null, contract.id)}
       />
 
       {contract.status === "active" ? (
