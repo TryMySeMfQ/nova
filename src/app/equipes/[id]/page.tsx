@@ -232,6 +232,20 @@ async function Team({
         </>
       ) : null}
 
+      <section className="flex flex-wrap items-center justify-between gap-3 panel p-4" aria-labelledby="financeiro">
+        <div className="grid gap-1">
+          <h3 id="financeiro" className="flex items-center gap-2 text-lg font-semibold">
+            Financeiro <Badge variant="outline">Exemplo</Badge>
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            Veja uma ilustração de como valores e divisão poderão aparecer. Não é real e a Nova não processa pagamentos.
+          </p>
+        </div>
+        <Link href={`/equipes/${team.id}/financeiro`} className="text-sm font-medium underline-offset-4 hover:underline">
+          Ver página de exemplo →
+        </Link>
+      </section>
+
       <p className="panel p-4 text-sm text-muted-foreground">
         A liderança envia as propostas em nome da equipe e confirma a conclusão ou cancela contratações. Todos os integrantes
         da equipe no momento da aceitação aparecem na contratação.

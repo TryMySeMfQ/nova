@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15 — Equipes: página de exemplo do financeiro (issue #11, D-95)
+- Nova página `/equipes/[id]/financeiro`, **só para integrantes da equipe** (RLS: quem não é integrante recebe 404; financeiro nunca é público, D-86). Mostra, tudo rotulado "Exemplo": valor contratado por projeto, valor previsto por integrante, divisão acordada, pendências e histórico de pagamento (seção 2.9 da spec de Equipes).
+- Respeita D-95: **sem migration, sem dado no banco, sem server action e sem nenhum botão, link ou campo** que simule pagar ou receber. Os nomes (Integrante A/B/C) e os valores são inventados e fixos no componente `team-finance-example.tsx`, que não recebe props. O aviso no topo diz que é ilustração e que a Nova não processa pagamentos (D-08).
+- `/equipes/[id]` ganha um cartão "Financeiro (Exemplo)" com o link para a página.
+- Testes: `tests/unit/team-finance-example.test.tsx` (6 casos: rótulo "Exemplo" no aviso e em cada seção, nada acionável, só nomes inventados, divisão soma 100% e o valor contratado, tabelas com legenda e cabeçalhos). Sem E2E novo.
+- Fora desta entrega (e deste roadmap): o financeiro real, que precisa de ADR própria, provedor e parecer jurídico.
+
 ## 2026-12-15 — Filtros de Explorar projetos: implementação (issue #20, D-108)
 - Migration `20261220100000_project_filters.sql`: projeto ganha `deadline` e `difficulty` (colunas opcionais), e tabela `project_skills` (igual padrão de `profile_skills`, máx. 10 tags, RLS espelha a visibilidade de `projects`). Nova função `search_published_projects` reúne todos os filtros (texto, remuneração, tecnologia — todas as tags precisam bater —, nível, prazo, só favoritos) com paginação e contagem total, no mesmo molde de `search_developers_filtered`/`search_public_teams`. `favorites` ganha `kind='project'` (developer favorita; função `set_favorite` e `list_my_favorites` atualizadas).
 - `create_project`/`update_project` recriadas com os dois campos novos: **achado durante os testes** que um simples `create or replace function` com parâmetros adicionados (mesmo com default) cria uma sobrecarga ambígua em vez de substituir a função — a correção foi `drop function` explícito seguido de `create function` com os grants refeitos. `update_project` também precisou reincorporar o check `project_has_contract` (D-42) que uma migration posterior havia adicionado à versão anterior da função — perdido ao recriar do zero a partir da versão original.
