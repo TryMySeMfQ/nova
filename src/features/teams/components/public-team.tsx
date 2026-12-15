@@ -3,12 +3,13 @@ import Link from "next/link";
 import { Avatar } from "@/components/layout/avatar";
 import { AVAILABILITY_LABELS, WORK_MODE_LABELS } from "@/features/identity/constants";
 import type { Skill } from "@/features/skills/server/queries";
-import type { PublicTeam, PublicTeamMember } from "../server/queries";
+import type { PublicTeam, PublicTeamMember, TeamRating } from "../server/queries";
+import { TeamReputation } from "./team-reputation";
 
-type Props = { team: PublicTeam; skills: Skill[]; members: PublicTeamMember[]; logoUrl?: string | null };
+type Props = { team: PublicTeam; skills: Skill[]; members: PublicTeamMember[]; rating: TeamRating; logoUrl?: string | null };
 
 /** What a team published. Everything is declared by the leadership; Nova does not verify it. */
-export function PublicTeamProfile({ team, skills, members, logoUrl }: Props) {
+export function PublicTeamProfile({ team, skills, members, rating, logoUrl }: Props) {
   const facts = [
     ["Disponibilidade", team.availability ? AVAILABILITY_LABELS[team.availability] : null],
     ["Modalidade de atendimento", team.work_mode ? WORK_MODE_LABELS[team.work_mode] : null],
@@ -36,6 +37,8 @@ export function PublicTeamProfile({ team, skills, members, logoUrl }: Props) {
           <dt className="text-sm text-muted-foreground">{team.completed_projects === 1 ? "projeto concluído na Nova" : "projetos concluídos na Nova"}</dt>
         </div>
       </dl>
+
+      <TeamReputation rating={rating} />
 
       <section aria-labelledby="sobre" className="grid gap-2">
         <h3 id="sobre" className="text-lg font-medium">
