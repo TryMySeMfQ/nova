@@ -4,12 +4,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/layout/form-skeleton";
 import { PageShell } from "@/components/layout/page-shell";
-import { Badge } from "@/components/ui/badge";
 import { requireStaff } from "@/features/identity/server/viewer";
 import { formatRange } from "@/features/projects/money";
 import { listReviewQueue } from "@/features/projects/server/queries";
-import { countReportsByStatus, listRecentReports } from "@/features/reports/server/queries";
-import { REPORT_REASON_LABEL, REPORT_STATUS_LABEL, REPORT_TARGET_LABEL } from "@/features/reports/schemas";
+import { ReportStatusBadges } from "@/features/reports/components/report-status";
+import { countOpenReportsBreakdown, countReportsByStatus, listRecentReports } from "@/features/reports/server/queries";
+import { REPORT_REASON_LABEL, REPORT_TARGET_LABEL } from "@/features/reports/schemas";
 import { reviewProjectAction } from "@/features/staff/actions";
 import { ReviewForm } from "@/features/staff/components/review-form";
 
@@ -42,7 +42,12 @@ export default function ModerationPage() {
 
 async function Queue() {
   const viewer = await requireStaff("/moderacao");
-  const [queue, reportCounts, recentReports] = await Promise.all([listReviewQueue(), countReportsByStatus(), listRecentReports(5)]);
+  const [queue, reportCounts, openBreakdown, recentReports] = await Promise.all([
+    listReviewQueue(),
+    countReportsByStatus(),
+    countOpenReportsBreakdown(),
+    listRecentReports(5),
+  ]);
 
   return (
     <div className="grid gap-6">
@@ -64,6 +69,30 @@ async function Queue() {
           <dt className="text-sm text-muted-foreground">denúncias arquivadas</dt>
         </div>
       </dl>
+
+      <section className="grid gap-3" aria-labelledby="situacao-denuncias">
+        <h2 id="situacao-denuncias" className="text-lg font-semibold">
+          Denúncias abertas por situação
+        </h2>
+        <dl className="grid grid-cols-2 divide-x divide-y divide-border panel text-center sm:grid-cols-4 sm:divide-y-0">
+          <div className="grid gap-1 p-4">
+            <dd className={`font-heading text-3xl font-semibold ${openBreakdown.urgent > 0 ? "text-destructive" : ""}`}>{openBreakdown.urgent}</dd>
+            <dt className="text-sm text-muted-foreground">{openBreakdown.urgent === 1 ? "caso urgente" : "casos urgentes"}</dt>
+          </div>
+          <div className="grid gap-1 p-4">
+            <dd className="font-heading text-3xl font-semibold">{openBreakdown.inReview}</dd>
+            <dt className="text-sm text-muted-foreground">em análise</dt>
+          </div>
+          <div className="grid gap-1 p-4">
+            <dd className="font-heading text-3xl font-semibold">{openBreakdown.awaitingInfo}</dd>
+            <dt className="text-sm text-muted-foreground">aguardando informações</dt>
+          </div>
+          <div className="grid gap-1 p-4">
+            <dd className="font-heading text-3xl font-semibold">{openBreakdown.forwarded}</dd>
+            <dt className="text-sm text-muted-foreground">{openBreakdown.forwarded === 1 ? "encaminhada" : "encaminhadas"}</dt>
+          </div>
+        </dl>
+      </section>
 
       <section className="grid gap-3" aria-labelledby="acoes-rapidas">
         <h2 id="acoes-rapidas" className="text-lg font-semibold">
@@ -111,7 +140,7 @@ async function Queue() {
                       Por {report.reporter?.display_name ?? "conta removida"} em {dateFormat.format(new Date(report.created_at))}
                     </span>
                   </span>
-                  <Badge variant={report.status === "open" ? "default" : "secondary"}>{REPORT_STATUS_LABEL[report.status]}</Badge>
+                  <ReportStatusBadges status={report.status} reason={report.reason} triage={report.triage} />
                 </Link>
               </li>
             ))}

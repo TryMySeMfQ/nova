@@ -16,8 +16,9 @@ contestar em texto; tudo auditado.
   restrição ou suspensão — é só registro e exibição. Aplicar o bloqueio de verdade exige revisar cada
   fluxo do app (login, criar proposta, publicar projeto, enviar mensagem etc.) e é uma decisão própria,
   maior, por causa do risco de travar a conta errada ou no momento errado.
-- **Múltiplos status de denúncia** ("em análise", "aguardando informação", "encaminhada", "caso urgente"):
-  o modelo de denúncia continua `open` → `resolved`/`dismissed` (D-51), sem estado intermediário.
+- ~~**Múltiplos status de denúncia**~~ **(feito na issue #16, D-111):** o modelo de denúncia continua `open` →
+  `resolved`/`dismissed` (D-51); "em análise", "aguardando informações" e "encaminhada" são um campo
+  informativo separado, e "urgente" é derivado do motivo "Golpe ou fraude". Ver `teams-moderation-chat.md`, seção 3.
 - **Conflitos e Recursos** como central própria (disputas financeiras, recursos formais): a contestação
   aqui é só um campo de texto lido pela moderação, sem fluxo de decisão sobre ela.
 - **Atividade da moderação para o moderador:** `audit_log` continua só para administrador (decisão

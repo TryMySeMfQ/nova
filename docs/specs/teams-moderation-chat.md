@@ -20,6 +20,7 @@ Referências: `docs/product/DECISIONS.md` (D-03, D-04, D-11, D-14, F-01 a F-04),
 - Alvos: perfil, projeto, proposta, comentário e mensagem (D-49). Quem denuncia precisa poder ver o alvo; não se denuncia a si mesmo. Proposta só é denunciada pelo contratante dono do projeto. Uma denúncia aberta por denunciante e alvo; no máximo 20 abertas por pessoa.
 - Motivos: spam, ofensa, golpe, conteúdo impróprio, outro.
 - **Decisão da staff** (D-51), com 2FA e nota de 10+ caracteres: arquivar, resolver (sem mudar conteúdo), ocultar comentário, retirar projeto do ar (cancela e retira propostas; bloqueado se houver contratação ativa). Tudo vai para o `audit_log`.
+- **Situação da análise** (issue #16, D-111): enquanto a denúncia está aberta, a staff com 2FA pode marcá-la como "Em análise", "Aguardando informações" ou "Encaminhada" (ou voltar a "Pendente"). É **informativo**: não encerra, não avisa o denunciante, não tem prazo e não altera a decisão acima. Cada mudança vai para o `audit_log`. **Urgente** é derivado do motivo (hoje só "Golpe ou fraude") e só vale enquanto aberta; a fila lista as urgentes primeiro e o dashboard conta urgentes e cada situação.
 - **Chat** só é lido pela moderação por uma denúncia aberta sobre uma de suas mensagens, e **cada leitura é auditada** (D-53).
 - Administrador lê a auditoria (`/admin/auditoria`); moderador não.
 

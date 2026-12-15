@@ -12,6 +12,8 @@ import { listMeasuresForUser } from "@/features/measures/server/queries";
 import { ADMIN_ONLY_MEASURES, MEASURE_TYPE_LABEL, MEASURE_TYPES } from "@/features/measures/schemas";
 import { resolveReportAction } from "@/features/reports/actions";
 import { ResolveReportForm } from "@/features/reports/components/report-forms";
+import { ReportStatusBadges } from "@/features/reports/components/report-status";
+import { TriageControls } from "@/features/reports/components/triage-controls";
 import { getReport, getReportedComment, getReportedReview, readReportedConversation } from "@/features/reports/server/queries";
 import { REPORT_REASON_LABEL, REPORT_TARGET_LABEL, actionsFor } from "@/features/reports/schemas";
 
@@ -53,6 +55,12 @@ async function Report({ params }: { params: PageProps<"/moderacao/denuncias/[id]
         <div>
           <dt className="text-sm text-muted-foreground">Motivo</dt>
           <dd className="font-medium">{REPORT_REASON_LABEL[report.reason]}</dd>
+        </div>
+        <div>
+          <dt className="text-sm text-muted-foreground">Situação</dt>
+          <dd>
+            <ReportStatusBadges status={report.status} reason={report.reason} triage={report.triage} />
+          </dd>
         </div>
         <div>
           <dt className="text-sm text-muted-foreground">Denunciante</dt>
@@ -152,6 +160,8 @@ async function Report({ params }: { params: PageProps<"/moderacao/denuncias/[id]
           <ApplyMeasureForm action={applyMeasureAction.bind(null, report.target_id, report.id)} measures={availableMeasures} />
         </section>
       ) : null}
+
+      {isOpen ? <TriageControls reportId={report.id} current={report.triage} /> : null}
 
       {isOpen ? (
         <ResolveReportForm action={resolveReportAction.bind(null, report.id)} actions={actionsFor(report.target_type)} />

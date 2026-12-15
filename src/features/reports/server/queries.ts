@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "@/features/projects/schemas";
-import type { ReportReason, ReportTarget } from "../schemas";
+import { URGENT_REASONS, compareForQueue, type ReportReason, type ReportTarget, type ReportTriage } from "../schemas";
 
 export type ReportRow = {
   id: string;
@@ -10,14 +10,15 @@ export type ReportRow = {
   reason: ReportReason;
   details: string | null;
   status: "open" | "resolved" | "dismissed";
+  triage: ReportTriage | null;
   created_at: string;
   reporter: { display_name: string } | null;
 };
 
 const COLUMNS =
-  "id, target_type, target_id, reason, details, status, created_at, reporter:profiles!reporter_id(display_name)";
+  "id, target_type, target_id, reason, details, status, triage, created_at, reporter:profiles!reporter_id(display_name)";
 
-/** Open reports, oldest first. Only staff with a 2FA session get rows (RLS). */
+/** Open reports: urgent first (D-111), then oldest first. Only staff with a 2FA session get rows (RLS). */
 export async function listOpenReports(): Promise<ReportRow[]> {
   const supabase = await createClient();
   const { data } = await supabase
@@ -25,7 +26,7 @@ export async function listOpenReports(): Promise<ReportRow[]> {
     .select(COLUMNS)
     .eq("status", "open")
     .order("created_at", { ascending: true });
-  return (data ?? []) as unknown as ReportRow[];
+  return ((data ?? []) as unknown as ReportRow[]).sort(compareForQueue);
 }
 
 /** Latest reports regardless of status, for the dashboard preview. */
@@ -46,6 +47,26 @@ export async function countReportsByStatus(): Promise<ReportCounts> {
     supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "dismissed"),
   ]);
   return { open: open.count ?? 0, resolved: resolved.count ?? 0, dismissed: dismissed.count ?? 0 };
+}
+
+export type OpenReportBreakdown = { urgent: number; inReview: number; awaitingInfo: number; forwarded: number };
+
+/** Open reports by situation, for the moderation dashboard (D-111). Same RLS as the queue. */
+export async function countOpenReportsBreakdown(): Promise<OpenReportBreakdown> {
+  const supabase = await createClient();
+  const open = () => supabase.from("reports").select("id", { count: "exact", head: true }).eq("status", "open");
+  const [urgent, inReview, awaitingInfo, forwarded] = await Promise.all([
+    open().in("reason", [...URGENT_REASONS]),
+    open().eq("triage", "in_review"),
+    open().eq("triage", "awaiting_info"),
+    open().eq("triage", "forwarded"),
+  ]);
+  return {
+    urgent: urgent.count ?? 0,
+    inReview: inReview.count ?? 0,
+    awaitingInfo: awaitingInfo.count ?? 0,
+    forwarded: forwarded.count ?? 0,
+  };
 }
 
 export async function getReport(id: string): Promise<ReportRow | null> {
