@@ -46,7 +46,8 @@ export function messageForDbError(error: { message?: string; code?: string } | n
     text.includes("challenge_not_found") ||
     text.includes("badge_not_found") ||
     text.includes("user_not_found") ||
-    text.includes("measure_not_found")
+    text.includes("measure_not_found") ||
+    text.includes("task_not_found")
   ) {
     return "Não encontramos o item solicitado.";
   }
@@ -72,6 +73,7 @@ export function messageForDbError(error: { message?: string; code?: string } | n
   if (text.includes("cannot_target_self")) return "Você não pode aplicar uma medida a si mesmo.";
   if (text.includes("already_appealed")) return "Esta medida já foi contestada.";
   if (text.includes("appeal_text_required")) return "Escreva a contestação com pelo menos 10 caracteres.";
+  if (text.includes("invalid_assignee")) return "Escolha um responsável que faça parte desta contratação.";
   if (error?.code === "23514") return "Algum dado está fora dos limites permitidos.";
   return GENERIC;
 }

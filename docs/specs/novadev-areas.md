@@ -1,6 +1,6 @@
 # Especificação: áreas Empresa, Programador e Equipe (Novadev)
 
-**Status:** **D-83 a D-94 aprovadas e D-95 aprovada com ajuste (Financeiro só como exemplo) em 2026-12-10**; **D-101 a D-105 (escopo de Match, Copilot, Team Builder, Guardian e recomendações de equipes) aprovadas em 2026-12-15**; registradas em `DECISIONS.md`. Os demais pontos da seção 3 seguem abertos e bloqueiam os módulos que dependem deles. Nenhum código nem migration foi criado ainda.
+**Status:** **D-83 a D-94 aprovadas e D-95 aprovada com ajuste (Financeiro só como exemplo) em 2026-12-10**; **D-101 a D-106 (escopo de Match, Copilot, Team Builder, Guardian, recomendações de equipes e tarefas) aprovadas em 2026-12-15**; registradas em `DECISIONS.md`. Os demais pontos da seção 3 seguem abertos e bloqueiam os módulos que dependem deles. Nenhum código nem migration foi criado ainda.
 **Origem:** especificação detalhada fornecida pelo responsável do produto em 2026-12-10 (áreas Empresa, Programador e Equipe, fases 1 a 11).
 **Precedência (aprovada na conversa):** onde esta especificação contradiz uma decisão D-xx anterior, ela **substitui** a decisão. A substituição só é registrada em `DECISIONS.md` (como "substituída por D-xx") depois que as decisões propostas na seção 4 forem aprovadas. Itens com implicação jurídica (pagamentos, LGPD, verificação) exigem especificação e revisão própria antes do código.
 **Área da Equipe:** aprovada como **visão dentro da conta `developer`** (D-02 e D-03 mantidas). Não existe conta de equipe.
@@ -21,7 +21,7 @@ Legenda: **Concluída** (implementada e testada), **Parcial**, **Ausente**. Nenh
 | 3.5 Candidaturas | Parcial | Analisar, pré-selecionar, rejeitar, aceitar e chat existem. Faltam comparar, filtros, valor e prazo na proposta, "solicitar nova proposta". |
 | 3.6 Encontrar programadores | Parcial | `/desenvolvedores` com filtro por tags (só logados). Faltam filtros (experiência, localização, disponibilidade, avaliação), favoritos, convite para projeto. |
 | 3.7 Encontrar equipes | Ausente | Equipes não são públicas. |
-| 3.8 Workspace | Ausente | Sem Kanban, tarefas, arquivos, calendário, entregas, relatórios. |
+| 3.8 Workspace | Parcial | Quadro de tarefas em `/contratacoes/[id]` (D-106). Sem arquivos, calendário, entregas, relatórios. |
 | 3.9 Mensagens | Parcial | Chat 1:1 por proposta. Sem grupo, arquivos, notificações, conversa livre. |
 | 3.10 Financeiro | Ausente | Só faixa em R$ informativa (D-08). |
 | 3.11 Avaliações | Parcial | Nota única de 1 a 5 e comentário. Sem os 6 critérios. |
@@ -54,7 +54,7 @@ Legenda: **Concluída** (implementada e testada), **Parcial**, **Ausente**. Nenh
 | 5.3 Membros | Parcial | Convidar, sair, remover. Faltam funções, permissões, solicitações de entrada, disponibilidade. |
 | 5.4 Projetos da equipe | Parcial | Proposta e contratação de equipe existem. Sem as categorias da spec. |
 | 5.5 Team Builder (IA) | Ausente | |
-| 5.6 Workspace | Ausente | |
+| 5.6 Workspace | Parcial | Quadro de tarefas do contrato de equipe em `/contratacoes/[id]` (D-106). Sem chat, arquivos, calendário. |
 | 5.7 Financeiro | Ausente | |
 | 5.8 Reputação | Ausente | Avaliações são individuais. |
 | 5.9 Configurações | Ausente | |
@@ -90,7 +90,7 @@ Não invento comportamento. Precisam de resposta antes de cada módulo:
 2. **Pagamentos:** provedor, modelo (escrow ou direto), taxas, obrigações legais (D-08, D-15). Sem isso, a Fase 9 só pode ser registro de contratos e marcos **informativos**, nunca "pago".
 3. **Verificação** de empresa e de profissional: critério, quem aprova, documentos (D-13 deixa documentos para depois).
 4. **Empresa:** CNPJ obrigatório? Conta de empresa e de pessoa física coexistem no `client`?
-5. **Tarefas:** uma tarefa tem contratação própria, ou é parte da contratação do projeto?
+5. ~~**Tarefas:** uma tarefa tem contratação própria, ou é parte da contratação do projeto?~~ — **resolvido por D-106** (2026-12-15, issue #12): pertence a um contrato já ativo, sem candidatura própria; quem gerencia o contrato atribui direto a um participante já contratado. Implementado (`supabase/migrations/20261219100000_tasks.sql`, quadro em `/contratacoes/[id]`).
 6. **Comunidade:** moderação de feed, limites, grupos, eventos. Não há nada em decisões anteriores.
 7. **Divisão financeira da equipe:** quem a define e como é aceita. Depende do item 2.
 8. **Exclusão de conta e retenção (Q18)** já era pendência jurídica; a spec exige "solicitar exclusão".
@@ -125,6 +125,7 @@ Aprovadas em 2026-12-15, resposta ao item 1 da seção 3:
 | D-103 | Team Builder: sugestão de developers para a liderança convidar, mesmo motor do Match, restrito à liderança (D-79). | nenhuma |
 | D-104 | Guardian: só escopo de moderação por ora; agrupa denúncias e sinaliza prioridade; nunca lê chat sem denúncia aberta nem decide sozinho. | nenhuma (complementa D-51, D-53, D-100) |
 | D-105 | Recomendações de equipes (3.7 e 5.1, issue #14): estende o Match (D-101) às equipes nos dois sentidos, usando só o campo `tecnologias` curado do perfil público da equipe (D-86), nunca a tag bruta de integrante que não autorizou aparecer. | nenhuma (precisa D-101) |
+| D-106 | Tarefas (issue #12): pertencem a um contrato já ativo, sem candidatura própria; quem gerencia o contrato (contratante, ou do lado do desenvolvedor o individual ou a liderança) atribui direto a um participante já contratado. | item 5 da seção 3 |
 
 ## 5. Ordem recomendada (mapa por fase da spec)
 
@@ -138,7 +139,7 @@ Cada fase abaixo começa com plano, arquivos e dependências, como a especifica�
 | 4 Dashboards | Um por área | Ausente | Depois de 3 e 5, só com dados reais |
 | 5 Projetos, tarefas, propostas | Etapas, tarefas, valor/prazo | Parcial | D-88, D-92, D-93 |
 | 6 Equipes | Funções, permissões, perfil público, busca | Parcial | D-86, D-87 |
-| 7 Workspace e mensagens | Kanban, arquivos, calendário, notificações | Ausente | D-91, D-93 e Storage |
+| 7 Workspace e mensagens | Kanban, arquivos, calendário, notificações | Parcial | Quadro de tarefas feito (D-106); faltam chat de equipe (D-91, implementação), arquivos (Storage, ADR própria) e calendário |
 | 8 Novadev AI | Match, Copilot, Team Builder, Guardian | Parcial | Escopo definido (D-101 a D-104); detalhar spec própria de cada módulo antes do código |
 | 9 Financeiro | Contratos, marcos, pagamentos | Ausente | **Adiada** (D-95): só exemplo rotulado, sem implementação |
 | 10 Portfólio, reputação, comunidade | | Parcial | Portfólio primeiro (Storage); comunidade depende do item 6 |

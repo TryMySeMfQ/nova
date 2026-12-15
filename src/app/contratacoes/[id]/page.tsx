@@ -18,6 +18,10 @@ import { submitReviewAction } from "@/features/reviews/actions";
 import { ContractReviews, type Reviewee } from "@/features/reviews/components/contract-reviews";
 import { isReviewWindowOpen } from "@/features/reviews/schemas";
 import { listContractReviews } from "@/features/reviews/server/queries";
+import { createTaskAction, deleteTaskAction, setTaskStatusAction, updateTaskAction } from "@/features/tasks/actions";
+import { TaskBoard } from "@/features/tasks/components/task-board";
+import type { TaskStatus } from "@/features/tasks/schemas";
+import { listContractTasks } from "@/features/tasks/server/queries";
 
 export const metadata: Metadata = { title: "Contratação", robots: { index: false } };
 
@@ -50,6 +54,8 @@ async function Contract({ params }: { params: PageProps<"/contratacoes/[id]">["p
     ? developers.map((d) => ({ id: d.id, name: d.display_name }))
     : [{ id: contract.client_id, name: contract.client?.display_name ?? "o contratante" }];
   const reviews = contract.status === "completed" ? await listContractReviews(contract.id) : [];
+  const tasks = await listContractTasks(contract.id);
+  const taskParticipants = developers.map((d) => ({ id: d.id, name: d.display_name }));
 
   return (
     <div className="grid gap-8">
@@ -126,6 +132,16 @@ async function Contract({ params }: { params: PageProps<"/contratacoes/[id]">["p
           A Nova não processa pagamentos nem garante o acordo financeiro, que é feito diretamente entre as partes.
         </p>
       </section>
+
+      <TaskBoard
+        tasks={tasks}
+        participants={taskParticipants}
+        readOnly={contract.status !== "active"}
+        createAction={createTaskAction.bind(null, contract.id)}
+        updateAction={(taskId) => updateTaskAction.bind(null, contract.id, taskId)}
+        moveAction={(taskId, status: TaskStatus) => setTaskStatusAction.bind(null, contract.id, taskId, status)}
+        deleteAction={(taskId) => deleteTaskAction.bind(null, contract.id, taskId)}
+      />
 
       {contract.status === "active" ? (
         <section className="grid gap-4" aria-labelledby="conclusao">

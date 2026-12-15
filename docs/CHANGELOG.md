@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-15 — Workspace: quadro de tarefas (issue #12, fatia 1)
+- Decisão D-106 aprovada: uma tarefa pertence a um contrato já ativo (individual ou de equipe), nunca tem contratação/candidatura própria. Quem gerencia o contrato — contratante, ou do lado do desenvolvedor o profissional individual ou a liderança da equipe, mesma regra de D-37/D-48 — cria a tarefa e atribui direto a um participante já contratado; o responsável (ou quem gerencia) move a tarefa pelo quadro, só quem gerencia edita ou exclui. Fecha o item 5 da seção 3 de `docs/specs/novadev-areas.md`.
+- Migration `20261219100000_tasks.sql` (**não aplicada**): tipo `task_status` (`todo`/`doing`/`done`), tabela `tasks`, sem escrita direta pela API (toda mudança passa por função `SECURITY DEFINER`: `create_task`, `update_task`, `set_task_status`, `delete_task`, mais o helper `is_contract_manager`, que reaproveita `is_contract_developer_side` já existente). RLS: cliente e participantes do contrato leem; ninguém mais.
+- App: `src/features/tasks/` (schemas, queries, actions, `TaskForm`, `TaskBoard`) e nova seção "Quadro de tarefas" em `/contratacoes/[id]`, com formulário de nova tarefa, edição, exclusão e botões para mover entre colunas; some a edição/exclusão/criação (só leitura) quando o contrato não está mais ativo.
+- **Fora desta entrega** (como a própria issue #12 avisa, maior que cabe de uma vez): chat de equipe (D-91 já decide, falta implementar), arquivos/Storage (precisa ADR própria, igual ADR 0009 mas bucket novo) e Guardian no workspace (D-104 já deixa isso para quando o workspace existir, agora existe em parte — ainda não entra nesta fatia). Calendário e relatórios também ficam para depois.
+- Testes: `tests/db/tasks.db.test.ts` (16, RLS e permissões via PGlite) e `tests/unit/tasks-logic.test.ts` (9, schema e mensagens de erro). Suíte: 938 vitest, lint, typecheck e build passam. **Sem a migration aplicada ao `nova-dev`, a seção não funciona de verdade; E2E e navegador não foram executados por isso.**
+
 ## 2026-12-15 — Recomendações de equipes (issue #14)
 - Decisão D-105 aprovada (`docs/product/DECISIONS.md`, `docs/specs/novadev-areas.md`): estende o Match (D-101) às equipes nos dois sentidos — "Encontrar equipes" (empresa, 3.7) e dashboard "Minhas equipes" (5.1) — usando só o campo `tecnologias` curado do perfil público da equipe (D-86), nunca a tag bruta de integrante que não autorizou aparecer. Resolve as 2 decisões pendentes da issue #14.
 - **Não é código.**
