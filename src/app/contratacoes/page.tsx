@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { FormSkeleton } from "@/components/layout/form-skeleton";
+import { InteractionList, InteractionRow } from "@/components/layout/interaction-list";
 import { PageShell } from "@/components/layout/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,7 +48,7 @@ async function Contracts() {
   }
 
   return (
-    <ul className="grid gap-4">
+    <InteractionList>
       {contracts.map((contract) => {
         const terms = contract.terms_snapshot;
         const counterpart =
@@ -56,30 +57,31 @@ async function Contracts() {
             : contract.client?.display_name;
         const mineConfirmed = viewer.role === "client" ? contract.client_confirmed_at : contract.developer_confirmed_at;
         return (
-          <li key={contract.id} className="grid gap-2 panel p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-medium">
-                <Link href={`/contratacoes/${contract.id}`} className="underline-offset-4 hover:underline">
-                  {terms.project_title}
-                </Link>
-              </h2>
-              <ContractStatusBadge status={contract.status} />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {viewer.role === "client" ? "Desenvolvedor" : "Contratante"}: {counterpart || "não informado"} · Desde{" "}
-              {dateFormat.format(new Date(contract.created_at))} ·{" "}
-              {formatRange(terms.remuneration_min_cents, terms.remuneration_max_cents)}
-            </p>
-            {contract.status === "active" ? (
-              <div>
-                <Badge variant="outline" className={mineConfirmed ? "border-success text-success" : "border-input text-muted-foreground"}>
+          <InteractionRow
+            key={contract.id}
+            title={terms.project_title}
+            titleHref={`/contratacoes/${contract.id}`}
+            badge={<ContractStatusBadge status={contract.status} />}
+            meta={
+              <>
+                {viewer.role === "client" ? "Desenvolvedor" : "Contratante"}: {counterpart || "não informado"} · Desde{" "}
+                {dateFormat.format(new Date(contract.created_at))} ·{" "}
+                {formatRange(terms.remuneration_min_cents, terms.remuneration_max_cents)}
+              </>
+            }
+            note={
+              contract.status === "active" ? (
+                <Badge
+                  variant="outline"
+                  className={mineConfirmed ? "border-success text-success" : "border-input text-muted-foreground"}
+                >
                   {mineConfirmed ? "Você já confirmou a conclusão" : "Aguardando sua confirmação de conclusão"}
                 </Badge>
-              </div>
-            ) : null}
-          </li>
+              ) : null
+            }
+          />
         );
       })}
-    </ul>
+    </InteractionList>
   );
 }
