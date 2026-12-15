@@ -12,9 +12,13 @@ import { getViewer } from "@/features/identity/server/viewer";
 import { listSkillCatalog } from "@/features/skills/server/queries";
 import { SkillPicker } from "@/features/skills/components/skill-picker";
 import {
+  acceptLeadershipTransferAction,
   cancelInvitationAction,
+  cancelLeadershipTransferAction,
+  declineLeadershipTransferAction,
   inviteToTeamAction,
   removeMemberAction,
+  requestLeadershipTransferAction,
   setMyTeamVisibilityAction,
   setTeamSkillsAction,
   updateTeamProfileAction,
@@ -25,7 +29,14 @@ import { PublicTeamProfile } from "@/features/teams/components/public-team";
 import { TeamProfileForm } from "@/features/teams/components/team-profile-form";
 import { TeamCandidates } from "@/features/teams/components/team-candidates";
 import { InviteForm } from "@/features/teams/components/team-forms";
-import { getPublicTeam, getTeam, getTeamProfile, listPublicTeamMembers, listPublicTeamSkills } from "@/features/teams/server/queries";
+import {
+  getPendingLeadershipTransfer,
+  getPublicTeam,
+  getTeam,
+  getTeamProfile,
+  listPublicTeamMembers,
+  listPublicTeamSkills,
+} from "@/features/teams/server/queries";
 
 export const metadata: Metadata = { title: "Equipe", robots: { index: false } };
 
@@ -62,7 +73,13 @@ async function Team({
   }
   const { team, members, invitations } = detail;
   const isLeader = team.leader_id === viewer.id;
-  const [profile, catalog, ownImages] = await Promise.all([getTeamProfile(id, viewer.id), isLeader ? listSkillCatalog() : null, isLeader ? getOwnImages(id) : null]);
+  const [profile, catalog, ownImages, transfer] = await Promise.all([
+    getTeamProfile(id, viewer.id),
+    isLeader ? listSkillCatalog() : null,
+    isLeader ? getOwnImages(id) : null,
+    getPendingLeadershipTransfer(id),
+  ]);
+  const transferToMe = transfer?.to_id === viewer.id;
 
   return (
     <div className="grid gap-8">
@@ -93,6 +110,33 @@ async function Team({
         </Link>
       </header>
 
+      {transfer && transferToMe ? (
+        <section className="grid gap-4 panel border-primary/40 p-5" aria-labelledby="pedido-lideranca">
+          <h3 id="pedido-lideranca" className="text-lg font-semibold">
+            Você foi indicado para liderar a equipe
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            Ao aceitar, você passa a enviar as propostas em nome da equipe e a confirmar a conclusão ou cancelar
+            contratações. A liderança atual continua na equipe como integrante. O pedido vale até{" "}
+            {dateFormat.format(new Date(transfer.expires_at))}.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <ConfirmActionForm
+              action={acceptLeadershipTransferAction.bind(null, transfer.id)}
+              label="Aceitar liderança"
+              pendingLabel="Aceitando…"
+              variant="default"
+              confirmMessage="Assumir a liderança desta equipe?"
+            />
+            <ConfirmActionForm
+              action={declineLeadershipTransferAction.bind(null, transfer.id)}
+              label="Recusar"
+              pendingLabel="Recusando…"
+            />
+          </div>
+        </section>
+      ) : null}
+
       <section className="grid gap-4" aria-labelledby="integrantes">
         <h3 id="integrantes" className="text-xl font-semibold">
           Integrantes
@@ -115,12 +159,23 @@ async function Team({
                 </span>
               </span>
               {member.developer_id !== team.leader_id && (isLeader || member.developer_id === viewer.id) ? (
-                <ConfirmActionForm
-                  action={removeMemberAction.bind(null, team.id, member.developer_id)}
-                  label={member.developer_id === viewer.id ? "Sair da equipe" : "Remover"}
-                  pendingLabel="Saindo…"
-                  confirmMessage={member.developer_id === viewer.id ? "Sair desta equipe?" : "Remover este integrante da equipe?"}
-                />
+                <div className="flex flex-wrap items-start gap-2">
+                  {isLeader ? (
+                    <ConfirmActionForm
+                      action={requestLeadershipTransferAction.bind(null, team.id, member.developer_id)}
+                      label="Passar a liderança"
+                      pendingLabel="Enviando…"
+                      confirmMessage={`Pedir para ${member.profile?.display_name ?? "esta pessoa"} assumir a liderança? A troca só vale quando ela aceitar.`}
+                      ariaLabel={`Passar a liderança para ${member.profile?.display_name ?? "este integrante"}`}
+                    />
+                  ) : null}
+                  <ConfirmActionForm
+                    action={removeMemberAction.bind(null, team.id, member.developer_id)}
+                    label={member.developer_id === viewer.id ? "Sair da equipe" : "Remover"}
+                    pendingLabel="Saindo…"
+                    confirmMessage={member.developer_id === viewer.id ? "Sair desta equipe?" : "Remover este integrante da equipe?"}
+                  />
+                </div>
               ) : null}
             </li>
           ))}
@@ -129,6 +184,25 @@ async function Team({
 
       {isLeader ? (
         <>
+          {transfer ? (
+            <section className="grid gap-3 panel p-5" aria-labelledby="transferencia">
+              <h3 id="transferencia" className="text-lg font-semibold">
+                Transferência de liderança em andamento
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Aguardando {transfer.target?.display_name ?? "a pessoa indicada"} aceitar, até{" "}
+                {dateFormat.format(new Date(transfer.expires_at))}. Até lá, a liderança continua com você.
+              </p>
+              <div className="max-w-xs">
+                <ConfirmActionForm
+                  action={cancelLeadershipTransferAction.bind(null, transfer.id)}
+                  label="Cancelar pedido"
+                  pendingLabel="Cancelando…"
+                />
+              </div>
+            </section>
+          ) : null}
+
           <section className="grid gap-4" aria-labelledby="convidar">
             <h3 id="convidar" className="text-xl font-semibold">
               Convidar

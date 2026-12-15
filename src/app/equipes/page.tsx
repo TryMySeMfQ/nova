@@ -10,9 +10,15 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AVAILABILITY_LABELS } from "@/features/identity/constants";
 import { requireDeveloper } from "@/features/identity/server/viewer";
-import { acceptInvitationAction, createTeamAction, declineInvitationAction } from "@/features/teams/actions";
+import {
+  acceptInvitationAction,
+  acceptLeadershipTransferAction,
+  createTeamAction,
+  declineInvitationAction,
+  declineLeadershipTransferAction,
+} from "@/features/teams/actions";
 import { CreateTeamForm } from "@/features/teams/components/team-forms";
-import { listMyActiveTeamProjects, listMyInvitations, listMyTeams } from "@/features/teams/server/queries";
+import { listMyActiveTeamProjects, listMyInvitations, listMyLeadershipTransfers, listMyTeams } from "@/features/teams/server/queries";
 
 const WORKSPACE_SHORTCUTS = [
   { icon: KanbanSquare, label: "Quadro de tarefas" },
@@ -37,7 +43,11 @@ export default function TeamsPage() {
 
 async function Teams() {
   const viewer = await requireDeveloper("/equipes");
-  const [teams, invitations] = await Promise.all([listMyTeams(), listMyInvitations(viewer.id)]);
+  const [teams, invitations, transfers] = await Promise.all([
+    listMyTeams(),
+    listMyInvitations(viewer.id),
+    listMyLeadershipTransfers(viewer.id),
+  ]);
   const activeProjects = await listMyActiveTeamProjects(teams.map((team) => team.id));
   const teamNameOf = new Map(teams.map((team) => [team.id, team.name]));
   const totalMembers = teams.reduce((sum, team) => sum + team.member_count, 0);
@@ -92,6 +102,48 @@ async function Teams() {
                   />
                   <ConfirmActionForm
                     action={declineInvitationAction.bind(null, invitation.id)}
+                    label="Recusar"
+                    pendingLabel="Recusando…"
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {transfers.length > 0 ? (
+        <section className="grid gap-4" aria-labelledby="pedidos-lideranca">
+          <h2 id="pedidos-lideranca" className="flex items-center gap-2 text-xl font-semibold">
+            Pedidos de liderança
+            <Badge>{transfers.length}</Badge>
+          </h2>
+          <ul className="grid gap-4">
+            {transfers.map((transfer) => (
+              <li key={transfer.id} className="grid gap-4 panel border-primary/40 p-5">
+                <div className="flex items-center gap-4">
+                  <Avatar name={transfer.team?.name ?? "Equipe"} className="size-12 text-lg" />
+                  <div className="grid gap-0.5">
+                    <p>
+                      <strong>{transfer.from?.display_name ?? "A liderança"}</strong> quer passar a liderança da equipe{" "}
+                      <strong>{transfer.team?.name ?? "—"}</strong> para você.
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      Válido até {dateFormat.format(new Date(transfer.expires_at))}. Ao aceitar, você envia as propostas da
+                      equipe e confirma ou cancela as contratações.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <ConfirmActionForm
+                    action={acceptLeadershipTransferAction.bind(null, transfer.id)}
+                    label="Aceitar liderança"
+                    pendingLabel="Aceitando…"
+                    variant="default"
+                    confirmMessage="Assumir a liderança desta equipe?"
+                  />
+                  <ConfirmActionForm
+                    action={declineLeadershipTransferAction.bind(null, transfer.id)}
                     label="Recusar"
                     pendingLabel="Recusando…"
                   />

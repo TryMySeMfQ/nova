@@ -88,6 +88,44 @@ export async function listMyInvitations(developerId: string): Promise<MyInvitati
   return (data ?? []) as unknown as MyInvitation[];
 }
 
+export type MyLeadershipTransfer = {
+  id: string;
+  expires_at: string;
+  team: { id: string; name: string } | null;
+  from: { display_name: string } | null;
+};
+
+/**
+ * Requests (D-109) asking the signed-in developer to take over a team. A separate query: if the table is
+ * not migrated yet the page still works, just without the section.
+ */
+export async function listMyLeadershipTransfers(developerId: string): Promise<MyLeadershipTransfer[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("team_leadership_transfers")
+    .select("id, expires_at, team:teams!team_id(id, name), from:profiles!from_id(display_name)")
+    .eq("to_id", developerId)
+    .eq("status", "pending")
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false });
+  return (data ?? []) as unknown as MyLeadershipTransfer[];
+}
+
+export type PendingLeadershipTransfer = { id: string; expires_at: string; to_id: string; target: { display_name: string } | null };
+
+/** The open request of a team (visible to the leader that made it, and to the person it asks). */
+export async function getPendingLeadershipTransfer(teamId: string): Promise<PendingLeadershipTransfer | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("team_leadership_transfers")
+    .select("id, expires_at, to_id, target:profiles!to_id(display_name)")
+    .eq("team_id", teamId)
+    .eq("status", "pending")
+    .gt("expires_at", new Date().toISOString())
+    .maybeSingle();
+  return (data ?? null) as unknown as PendingLeadershipTransfer | null;
+}
+
 export type TeamDetail = {
   team: TeamSummary;
   members: { developer_id: string; joined_at: string; profile: { display_name: string } | null }[];
