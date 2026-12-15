@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { EXPERIENCE_LEVELS } from "@/features/identity/constants";
 import { parseBrlToCents } from "./money";
 
 const money = (label: string) =>
@@ -46,6 +47,15 @@ export const projectSchema = z
       .int("Use um número inteiro.")
       .min(1, "O projeto precisa de pelo menos 1 vaga.")
       .max(10, "O máximo é 10 vagas."),
+    // D-108: both optional. An empty value clears the field.
+    deadline: z
+      .string()
+      .trim()
+      .refine((value) => value === "" || /^\d{4}-\d{2}-\d{2}$/.test(value), "Informe uma data válida.")
+      .transform((value) => (value === "" ? null : value)),
+    difficulty: z
+      .enum(["", ...EXPERIENCE_LEVELS])
+      .transform((value) => (value === "" ? null : value)),
   })
   .refine((data) => data.max >= data.min, {
     path: ["max"],

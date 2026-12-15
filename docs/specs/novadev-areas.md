@@ -1,6 +1,6 @@
 # Especificação: áreas Empresa, Programador e Equipe (Novadev)
 
-**Status:** **D-83 a D-94 aprovadas e D-95 aprovada com ajuste (Financeiro só como exemplo) em 2026-12-10**; **D-101 a D-106 (escopo de Match, Copilot, Team Builder, Guardian, recomendações de equipes e tarefas) aprovadas em 2026-12-15**; registradas em `DECISIONS.md`. Os demais pontos da seção 3 seguem abertos e bloqueiam os módulos que dependem deles. Nenhum código nem migration foi criado ainda.
+**Status:** **D-83 a D-94 aprovadas e D-95 aprovada com ajuste (Financeiro só como exemplo) em 2026-12-10**; **D-101 a D-106 (escopo de Match, Copilot, Team Builder, Guardian, recomendações de equipes e tarefas) aprovadas em 2026-12-15**; **D-108 (filtros de Explorar projetos, issue #20) aprovada em 2026-12-15**; registradas em `DECISIONS.md`. Os demais pontos da seção 3 seguem abertos e bloqueiam os módulos que dependem deles.
 **Origem:** especificação detalhada fornecida pelo responsável do produto em 2026-12-10 (áreas Empresa, Programador e Equipe, fases 1 a 11).
 **Precedência (aprovada na conversa):** onde esta especificação contradiz uma decisão D-xx anterior, ela **substitui** a decisão. A substituição só é registrada em `DECISIONS.md` (como "substituída por D-xx") depois que as decisões propostas na seção 4 forem aprovadas. Itens com implicação jurídica (pagamentos, LGPD, verificação) exigem especificação e revisão própria antes do código.
 **Área da Equipe:** aprovada como **visão dentro da conta `developer`** (D-02 e D-03 mantidas). Não existe conta de equipe.
@@ -34,7 +34,7 @@ Legenda: **Concluída** (implementada e testada), **Parcial**, **Ausente**. Nenh
 | 4.2 Perfil profissional | Parcial | Bio, GitHub, avatar, privacidade. Faltam título, especialidade, experiência, localização, idiomas, disponibilidade, preferências, LinkedIn, site, verificação. |
 | 4.3 Habilidades | Parcial | Tags do catálogo (máx. 15), sem nível, sem experiência, sem projetos e certificações ligados. |
 | 4.4 Portfólio | Ausente | Só "projetos concluídos na Nova". Exige Storage para imagem. |
-| 4.5 Explorar projetos | Parcial | Busca e filtro por remuneração. Faltam filtros de tecnologia, prazo, dificuldade, favoritos, perguntas. |
+| 4.5 Explorar projetos | Parcial | Busca, remuneração, tecnologia, prazo, nível desejado e favoritos (D-108). Perguntas é coberta pelos comentários existentes (D-50), sem filtro próprio. |
 | 4.6 Explorar tarefas | Ausente | Não existe entidade tarefa. |
 | 4.7 Minhas candidaturas | Parcial | `/minhas-propostas`. Faltam as categorias da spec e responder solicitações. |
 | 4.8 Meus trabalhos | Parcial | `/contratacoes`. Sem tarefas, entregas, workspace. |
@@ -126,6 +126,7 @@ Aprovadas em 2026-12-15, resposta ao item 1 da seção 3:
 | D-104 | Guardian: só escopo de moderação por ora; agrupa denúncias e sinaliza prioridade; nunca lê chat sem denúncia aberta nem decide sozinho. | nenhuma (complementa D-51, D-53, D-100) |
 | D-105 | Recomendações de equipes (3.7 e 5.1, issue #14): estende o Match (D-101) às equipes nos dois sentidos, usando só o campo `tecnologias` curado do perfil público da equipe (D-86), nunca a tag bruta de integrante que não autorizou aparecer. | nenhuma (precisa D-101) |
 | D-106 | Tarefas (issue #12): pertencem a um contrato já ativo, sem candidatura própria; quem gerencia o contrato (contratante, ou do lado do desenvolvedor o individual ou a liderança) atribui direto a um participante já contratado. | item 5 da seção 3 |
+| D-108 | Filtros de Explorar projetos (issue #20): projeto ganha tags de tecnologia (máx. 10), prazo e nível desejado (reaproveita os 4 níveis de D-89/D-74), antecipando só esses três campos de D-92. "Perguntas" é coberta pelos comentários já existentes (D-50), sem campo novo. Favoritar passa a aceitar projeto (developer favorita). | antecipa parte de D-92 |
 
 ## 5. Ordem recomendada (mapa por fase da spec)
 

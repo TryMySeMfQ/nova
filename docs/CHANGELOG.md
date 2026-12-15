@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-15 — Filtros de Explorar projetos: implementação (issue #20, D-108)
+- Migration `20261220100000_project_filters.sql`: projeto ganha `deadline` e `difficulty` (colunas opcionais), e tabela `project_skills` (igual padrão de `profile_skills`, máx. 10 tags, RLS espelha a visibilidade de `projects`). Nova função `search_published_projects` reúne todos os filtros (texto, remuneração, tecnologia — todas as tags precisam bater —, nível, prazo, só favoritos) com paginação e contagem total, no mesmo molde de `search_developers_filtered`/`search_public_teams`. `favorites` ganha `kind='project'` (developer favorita; função `set_favorite` e `list_my_favorites` atualizadas).
+- `create_project`/`update_project` recriadas com os dois campos novos: **achado durante os testes** que um simples `create or replace function` com parâmetros adicionados (mesmo com default) cria uma sobrecarga ambígua em vez de substituir a função — a correção foi `drop function` explícito seguido de `create function` com os grants refeitos. `update_project` também precisou reincorporar o check `project_has_contract` (D-42) que uma migration posterior havia adicionado à versão anterior da função — perdido ao recriar do zero a partir da versão original.
+- `/projetos`: filtro por tecnologia (reaproveita `DeveloperFilter`, já usado em `/desenvolvedores` e `/equipes/explorar`), nível desejado, prazo e "só favoritos" (só aparece para quem está logado como developer). Cartão de projeto mostra as tags e, quando logado como developer, o botão de favoritar.
+- `/meus-projetos/[id]/editar` ganha o campo de tecnologias do projeto via `SkillPicker` (generalizado com um prop `max`, antes fixo em 15 para o perfil) chamando a nova action `setProjectSkillsAction`; `/projetos/[id]` e `/meus-projetos/[id]` mostram prazo, nível e tags quando preenchidos.
+- `/favoritos` deixa de ser só para empresas (`requireClient` → `requireViewer`): agora também lista projetos favoritados por developers.
+- Verificado: `npm run lint`, `npm run typecheck`, `npm run test` (973 testes, incluindo um novo arquivo `tests/db/project-filters.db.test.ts`) e `npm run build` passam.
+- Migration **não aplicada** ao `nova-dev` (convenção do projeto: fica para o responsável do produto aplicar).
+
+## 2026-12-15 — Filtros de Explorar projetos: decisão (issue #20)
+- Não é código. Decisão D-108: projeto ganha tags de tecnologia (catálogo `skills`, máx. 10), prazo e nível desejado (reaproveita os 4 níveis de D-89/D-74: iniciante/júnior/pleno/sênior), antecipando só esses três campos de D-92. Favoritar passa a aceitar projeto (developer favorita; empresa continua favoritando developer/equipe).
+- A issue também listava filtro por "perguntas", sem decidir se era campo novo: resolvido como coberto pelos comentários já existentes em projeto (D-50), sem campo nem filtro próprio.
+- "Dificuldade" da issue não tinha nenhum campo correspondente em D-92 nem em outro doc; perguntado ao responsável do produto antes de implementar (ao invés de inventar um vocabulário novo) — decidiu reaproveitar o nível de experiência já usado em D-74/D-89.
+
 ## 2026-12-15 — Estado real das migrations no `nova-dev` (verificado direto no banco)
 - `rate_limits` e `profile_images` estavam marcadas como "não aplicada" no CHANGELOG, mas já estavam aplicadas (confirmado na lista de Migrations do painel).
 - `staff_measures` e `tasks` **já estão aplicadas de verdade** no `nova-dev` (tabela, colunas e funções conferidas por consulta direta: `to_regclass`, `pg_proc`), mas **fora do histórico do CLI** — não aparecem em `supabase_migrations.schema_migrations` nem na lista de Migrations do painel, mesmo problema já visto em `profile_skills`. Tentar reaplicar `staff_measures.sql` deu `ERROR: 42710 type "staff_measure_type" already exists`, o que denunciou o estado real antes de qualquer `DROP`.

@@ -26,16 +26,18 @@ type SkillPickerProps = {
   hint?: string;
   heading?: string;
   submitLabel?: string;
+  /** Most tags selectable. Defaults to the profile limit (D-76); a project passes its own (D-108). */
+  max?: number;
 };
 
 const PROFILE_HINT = `Escolha até ${MAX_PROFILE_SKILLS} tecnologias com as quais você trabalha. São informadas por você e a Nova não as verifica. Elas aparecem no seu perfil público e ajudam equipes a encontrar você.`;
 
-export function SkillPicker({ catalog, initialIds, action = setProfileSkillsAction, hint = PROFILE_HINT, heading = "Habilidades", submitLabel = "Salvar habilidades" }: SkillPickerProps) {
+export function SkillPicker({ catalog, initialIds, action = setProfileSkillsAction, hint = PROFILE_HINT, heading = "Habilidades", submitLabel = "Salvar habilidades", max = MAX_PROFILE_SKILLS }: SkillPickerProps) {
   const [state, formAction, pending] = useActionState(action, idleState);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(initialIds));
   const [query, setQuery] = useState("");
   const errors = state.fieldErrors ?? {};
-  const limitReached = selected.size >= MAX_PROFILE_SKILLS;
+  const limitReached = selected.size >= max;
 
   const groups = useMemo(() => {
     const term = normalize(query);
@@ -92,7 +94,7 @@ export function SkillPicker({ catalog, initialIds, action = setProfileSkillsActi
           aria-describedby="skills-count"
         />
         <p id="skills-count" role="status" className="text-sm text-muted-foreground">
-          {selected.size} de {MAX_PROFILE_SKILLS} selecionadas
+          {selected.size} de {max} selecionadas
           {limitReached ? ". Limite atingido: desmarque uma para escolher outra." : ""}
         </p>
       </div>

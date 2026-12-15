@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { FormMessage } from "@/components/form/form-message";
+import { SelectField, toOptions } from "@/components/form/select-field";
 import { TextField } from "@/components/form/text-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { EXPERIENCE_LABELS, EXPERIENCE_LEVELS, type ExperienceLevel } from "@/features/identity/constants";
 import { idleState, type ActionState } from "@/features/identity/types";
 
 export type ProjectFormValues = {
@@ -17,9 +19,21 @@ export type ProjectFormValues = {
   paymentNote: string;
   slots: string;
   modality: "individual" | "team";
+  deadline: string;
+  difficulty: ExperienceLevel | "";
 };
 
-const EMPTY: ProjectFormValues = { title: "", description: "", min: "", max: "", paymentNote: "", slots: "1", modality: "individual" };
+const EMPTY: ProjectFormValues = {
+  title: "",
+  description: "",
+  min: "",
+  max: "",
+  paymentNote: "",
+  slots: "1",
+  modality: "individual",
+  deadline: "",
+  difficulty: "",
+};
 
 type ProjectFormProps = {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
@@ -149,6 +163,25 @@ export function ProjectForm({ action, initial = EMPTY, submitLabel, cancelHref, 
         hint="De 1 a 10 pessoas. Receber mais propostas do que vagas é normal."
         error={errors.slots?.[0]}
       />
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          id="deadline"
+          name="deadline"
+          type="date"
+          label="Prazo (opcional)"
+          defaultValue={values.deadline}
+          error={errors.deadline?.[0]}
+        />
+        <SelectField
+          id="difficulty"
+          label="Nível desejado (opcional)"
+          emptyLabel="Qualquer"
+          options={toOptions(EXPERIENCE_LEVELS, EXPERIENCE_LABELS)}
+          defaultValue={values.difficulty}
+          error={errors.difficulty?.[0]}
+        />
+      </div>
 
       <div className="flex flex-wrap gap-3">
         <Button type="submit" disabled={pending} aria-busy={pending}>

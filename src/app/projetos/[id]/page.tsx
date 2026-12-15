@@ -8,7 +8,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getViewer } from "@/features/identity/server/viewer";
+import { EXPERIENCE_LABELS } from "@/features/identity/constants";
 import { BodyForm } from "@/components/form/body-form";
+import { Badge } from "@/components/ui/badge";
 import { postCommentAction, deleteCommentAction } from "@/features/comments/actions";
 import { listComments } from "@/features/comments/server/queries";
 import { createReportAction } from "@/features/reports/actions";
@@ -21,6 +23,7 @@ import { ProjectStatusBadge, ProposalStatusBadge } from "@/features/projects/com
 import { ProposalForm } from "@/features/projects/components/proposal-form";
 import { formatRange } from "@/features/projects/money";
 import { getMyProposalFor, getProject } from "@/features/projects/server/queries";
+import { listProjectSkills } from "@/features/skills/server/queries";
 
 export const metadata: Metadata = { title: "Projeto" };
 
@@ -54,6 +57,8 @@ async function ProjectDetail({ params }: { params: PageProps<"/projetos/[id]">["
   // with a proposal on it also sees it afterwards (RLS only returns those rows).
   const afterPublishing = ["in_progress", "completed", "closed", "cancelled"].includes(project.status);
   if (project.status !== "published" && !isOwner && !(viewer?.role === "developer" && afterPublishing)) notFound();
+
+  const skills = await listProjectSkills(project.id);
 
   return (
     <PageShell title={project.title} width="wide">
@@ -89,7 +94,29 @@ async function ProjectDetail({ params }: { params: PageProps<"/projetos/[id]">["
             <dd>{project.payment_note}</dd>
           </div>
         ) : null}
+        {project.difficulty ? (
+          <div className="grid gap-1">
+            <dt className="text-sm text-muted-foreground">Nível desejado</dt>
+            <dd>{EXPERIENCE_LABELS[project.difficulty]}</dd>
+          </div>
+        ) : null}
+        {project.deadline ? (
+          <div className="grid gap-1">
+            <dt className="text-sm text-muted-foreground">Prazo</dt>
+            <dd>{dateFormat.format(new Date(`${project.deadline}T00:00:00`))}</dd>
+          </div>
+        ) : null}
       </dl>
+
+      {skills && skills.length > 0 ? (
+        <ul aria-label="Tecnologias" className="flex flex-wrap gap-1.5">
+          {skills.map((skill) => (
+            <li key={skill.slug}>
+              <Badge variant="secondary">{skill.name}</Badge>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <section aria-labelledby="descricao" className="grid gap-2">
         <h2 id="descricao" className="text-lg font-medium">

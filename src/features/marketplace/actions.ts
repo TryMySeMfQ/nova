@@ -9,22 +9,30 @@ import { createClient } from "@/lib/supabase/server";
 
 const FAILED: ActionState = { status: "error", message: "Não foi possível salvar agora. Tente novamente." };
 
-/** Bookmarks (or removes) a public developer or team. Companies only; the database checks it again. */
-export async function setFavoriteAction(kind: "developer" | "team", targetId: string, value: boolean): Promise<ActionState> {
+/**
+ * Bookmarks (or removes) a public developer/team (companies) or a published project
+ * (developers, D-108). The database checks the role and the target again.
+ */
+export async function setFavoriteAction(kind: "developer" | "team" | "project", targetId: string, value: boolean): Promise<ActionState> {
   const viewer = await getViewer();
-  if (!viewer || viewer.role !== "client") return { status: "error", message: "Só empresas podem favoritar." };
-  if ((kind !== "developer" && kind !== "team") || !uuidSchema.safeParse(targetId).success) return FAILED;
+  if (!viewer) return { status: "error", message: "Sua sessão expirou. Entre novamente." };
+  if ((kind !== "developer" && kind !== "team" && kind !== "project") || !uuidSchema.safeParse(targetId).success) return FAILED;
+  if (kind === "project" ? viewer.role !== "developer" : viewer.role !== "client") {
+    return { status: "error", message: kind === "project" ? "Só desenvolvedores podem favoritar projetos." : "Só empresas podem favoritar." };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_favorite", { p_kind: kind, p_target: targetId, p_value: value });
   if (error) {
     if (error.message.includes("too_many_favorites")) return { status: "error", message: "Você chegou ao limite de 200 favoritos. Remova algum para adicionar outro." };
-    if (error.message.includes("target_not_found")) return { status: "error", message: "Este perfil não está mais público." };
+    if (error.message.includes("target_not_found")) return { status: "error", message: kind === "project" ? "Este projeto não está mais publicado." : "Este perfil não está mais público." };
+    if (error.message.includes("forbidden")) return { status: "error", message: "Você não tem permissão para esta ação." };
     return FAILED;
   }
   revalidatePath("/favoritos");
   revalidatePath("/desenvolvedores");
   revalidatePath("/equipes/explorar");
+  revalidatePath("/projetos");
   return { status: "success", message: value ? "Adicionado aos favoritos." : "Removido dos favoritos." };
 }
 

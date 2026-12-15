@@ -45,6 +45,8 @@ const goodProject = {
   max: "3000,00",
   paymentNote: "",
   slots: "1",
+  deadline: "",
+  difficulty: "",
 };
 
 describe("projectSchema", () => {
@@ -70,6 +72,18 @@ describe("projectSchema", () => {
     expect(projectSchema.safeParse({ ...goodProject, title: "abc" }).success).toBe(false);
     expect(projectSchema.safeParse({ ...goodProject, description: "curta" }).success).toBe(false);
     expect(projectSchema.safeParse({ ...goodProject, paymentNote: "x".repeat(301) }).success).toBe(false);
+  });
+  it("deadline and difficulty are optional (D-108): empty clears the field", () => {
+    const parsed = projectSchema.parse(goodProject);
+    expect(parsed).toMatchObject({ deadline: null, difficulty: null });
+  });
+  it("accepts a valid deadline and difficulty", () => {
+    const parsed = projectSchema.parse({ ...goodProject, deadline: "2027-01-10", difficulty: "mid" });
+    expect(parsed).toMatchObject({ deadline: "2027-01-10", difficulty: "mid" });
+  });
+  it("rejects a malformed deadline or an unknown difficulty", () => {
+    expect(projectSchema.safeParse({ ...goodProject, deadline: "10/01/2027" }).success).toBe(false);
+    expect(projectSchema.safeParse({ ...goodProject, difficulty: "expert" }).success).toBe(false);
   });
 });
 
@@ -113,6 +127,10 @@ describe("messageForDbError", () => {
     [{ message: "project_not_open" }, /não está recebendo/],
     [{ message: "already_proposed" }, /já tem uma proposta/],
     [{ message: "cannot_review_own_project" }, /seu próprio projeto/],
+    [{ message: "too_many_project_skills" }, /máximo 10 tecnologias/],
+    [{ message: "invalid_difficulty" }, /nível válido/],
+    [{ message: "too_many_filters" }, /máximo 5 tecnologias/],
+    [{ message: "unauthenticated" }, /Entre para/],
     [{ code: "23514", message: "check violation" }, /limites permitidos/],
   ])("translates %j", (error, expected) => {
     expect(messageForDbError(error)).toMatch(expected);

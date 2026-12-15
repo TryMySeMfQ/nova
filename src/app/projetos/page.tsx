@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageShell } from "@/components/layout/page-shell";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getViewer } from "@/features/identity/server/viewer";
+import { FavoriteButton } from "@/features/marketplace/components/favorite-button";
+import { favoriteKeys } from "@/features/marketplace/server/queries";
 import { ProjectCard } from "@/features/projects/components/project-card";
+import { ProjectFilterFields } from "@/features/projects/components/project-filter-fields";
+import { hasProjectFilters, parseProjectFilters, projectsHref } from "@/features/projects/filters";
 import { parseBrlToCents } from "@/features/projects/money";
 import { listPublishedProjects, PAGE_SIZE } from "@/features/projects/server/queries";
+import { DeveloperFilter } from "@/features/skills/components/developer-filter";
+import { MAX_FILTER_TAGS, parsePage, parseTagFilter } from "@/features/skills/filter";
+import { listSkillCatalog } from "@/features/skills/server/queries";
 
 export const metadata: Metadata = { title: "Projetos" };
 
@@ -46,37 +54,83 @@ async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
   const q = first(params.q)?.trim().slice(0, 100) || undefined;
   const minText = first(params.min)?.trim() || undefined;
   const minCents = minText ? (parseBrlToCents(minText) ?? undefined) : undefined;
-  const page = Math.max(1, Math.floor(Number(first(params.page))) || 1);
+  const page = parsePage(params.page);
+  const filters = parseProjectFilters(params);
 
-  const { items, total } = await listPublishedProjects({ q, minCents, page });
+  const viewer = await getViewer();
+  const isDeveloper = viewer?.role === "developer";
+  // The checkbox only ever renders for a developer, so a stray value from an old link is ignored.
+  const favoritesOnly = filters.favoritesOnly && isDeveloper;
+
+  const catalog = await listSkillCatalog();
+  if (!catalog || catalog.length === 0) {
+    return (
+      <Alert variant="destructive" role="alert">
+        <AlertDescription>Não foi possível carregar a lista agora. Tente novamente em instantes.</AlertDescription>
+      </Alert>
+    );
+  }
+  const { slugs, unknown, truncated } = parseTagFilter(params.tag, catalog);
+
+  const filterForm = (
+    <DeveloperFilter
+      catalog={catalog}
+      selected={slugs}
+      action="/projetos"
+      subject="os projetos"
+      ariaLabel="Filtrar projetos por tecnologia"
+      collapsible
+      extra={<ProjectFilterFields filters={filters} q={q} minText={minText} showFavorites={isDeveloper} />}
+      filtered={Boolean(q) || Boolean(minText) || hasProjectFilters(filters)}
+    />
+  );
+
+  const result = await listPublishedProjects({
+    q,
+    minCents,
+    page,
+    skillSlugs: slugs,
+    difficulty: filters.difficulty,
+    deadlineBefore: filters.deadlineBefore,
+    favoritesOnly,
+  });
+  if (!result) {
+    return (
+      <div className="grid gap-6">
+        {filterForm}
+        <Alert variant="destructive" role="alert">
+          <AlertDescription>Não foi possível buscar projetos agora. Tente novamente em instantes.</AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  const { items, total } = result;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const linkFor = (target: number) => projectsHref(slugs, filters, { q, minText }, target);
+  if (items.length === 0 && page > 1) redirect(linkFor(1));
 
-  const linkFor = (target: number) => {
-    const search = new URLSearchParams();
-    if (q) search.set("q", q);
-    if (minText) search.set("min", minText);
-    if (target > 1) search.set("page", String(target));
-    const query = search.toString();
-    return `/projetos${query ? `?${query}` : ""}`;
-  };
+  const favorites = isDeveloper ? await favoriteKeys() : new Set<string>();
+  const filtered = Boolean(q) || Boolean(minText) || slugs.length > 0 || hasProjectFilters(filters);
 
   return (
     <div className="grid gap-6">
-      <form method="get" role="search" aria-label="Filtrar projetos" className="grid gap-4 panel p-4 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
-        <div className="grid gap-2">
-          <Label htmlFor="q">Buscar</Label>
-          <Input id="q" name="q" type="search" defaultValue={q} placeholder="Ex.: aplicativo, site, loja" maxLength={100} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="min">Paga pelo menos (R$)</Label>
-          <Input id="min" name="min" inputMode="decimal" defaultValue={minText} placeholder="1000" />
-        </div>
-        <Button type="submit">Filtrar</Button>
-      </form>
+      {filterForm}
 
       {minText && minCents === undefined ? (
         <p role="status" className="text-sm text-destructive">
           O valor informado não é válido, então o filtro de remuneração foi ignorado.
+        </p>
+      ) : null}
+      {unknown > 0 ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          {unknown === 1 ? "Uma tecnologia do link não existe" : `${unknown} tecnologias do link não existem`} e{" "}
+          {unknown === 1 ? "foi ignorada" : "foram ignoradas"}.
+        </p>
+      ) : null}
+      {truncated ? (
+        <p role="status" className="text-sm text-muted-foreground">
+          Usamos só as {MAX_FILTER_TAGS} primeiras tecnologias escolhidas.
         </p>
       ) : null}
 
@@ -86,11 +140,11 @@ async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
 
       {items.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center">
-          <p className="font-medium">Ainda não há projetos por aqui</p>
+          <p className="font-medium">{filtered ? "Nenhum projeto corresponde a esses filtros" : "Ainda não há projetos por aqui"}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {q || minText ? "Tente outra busca ou limpe os filtros." : "Quando um contratante publicar e a moderação aprovar, o projeto aparece nesta lista."}
+            {filtered ? "Tente escolher menos filtros ou limpe todos." : "Quando um contratante publicar e a moderação aprovar, o projeto aparece nesta lista."}
           </p>
-          {q || minText ? (
+          {filtered ? (
             <Button asChild variant="outline" className="mt-4">
               <Link href="/projetos">Limpar filtros</Link>
             </Button>
@@ -100,7 +154,15 @@ async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
         <ul className="divide-y divide-border border-y border-border">
           {items.map((project) => (
             <li key={project.id}>
-              <ProjectCard project={project} />
+              <ProjectCard
+                project={project}
+                skills={project.skills}
+                footer={
+                  isDeveloper ? (
+                    <FavoriteButton kind="project" id={project.id} name={project.title} favorite={favorites.has(`project:${project.id}`)} />
+                  ) : undefined
+                }
+              />
             </li>
           ))}
         </ul>

@@ -1,4 +1,6 @@
 import "server-only";
+import type { ExperienceLevel } from "@/features/identity/constants";
+import type { Skill } from "@/features/skills/server/queries";
 import { createClient } from "@/lib/supabase/server";
 import { uuidSchema } from "../schemas";
 import type { ProjectStatus, ProposalStatus } from "../status";
@@ -19,31 +21,44 @@ export type ProjectRow = {
   submitted_at: string | null;
   published_at: string | null;
   created_at: string;
+  deadline: string | null;
+  difficulty: ExperienceLevel | null;
 };
 
 const COLUMNS =
-  "id, owner_id, title, description, remuneration_min_cents, remuneration_max_cents, payment_note, slots, modality, status, submitted_at, published_at, created_at";
+  "id, owner_id, title, description, remuneration_min_cents, remuneration_max_cents, payment_note, slots, modality, status, submitted_at, published_at, created_at, deadline, difficulty";
 
-export type ListFilters = { q?: string; minCents?: number; page: number };
+export type ListFilters = {
+  q?: string;
+  minCents?: number;
+  skillSlugs?: string[];
+  difficulty?: ExperienceLevel | null;
+  deadlineBefore?: string | null;
+  favoritesOnly?: boolean;
+  page: number;
+};
 
-/** Published projects. RLS already limits visitors to these. */
-export async function listPublishedProjects(filters: ListFilters) {
+export type PublishedProjectRow = ProjectRow & { skills: Skill[] };
+
+/**
+ * Published projects, with every filter of D-108 (issue #20). `null` means the search could
+ * not run (a database error), distinct from a real empty result.
+ */
+export async function listPublishedProjects(filters: ListFilters): Promise<{ items: PublishedProjectRow[]; total: number } | null> {
   const supabase = await createClient();
-  const from = (filters.page - 1) * PAGE_SIZE;
-  let query = supabase
-    .from("projects")
-    .select(COLUMNS, { count: "exact" })
-    .eq("status", "published")
-    .order("published_at", { ascending: false })
-    .range(from, from + PAGE_SIZE - 1);
-
-  if (filters.q) query = query.textSearch("search", filters.q, { config: "portuguese", type: "websearch" });
-  // Projects that can pay at least this much.
-  if (filters.minCents) query = query.gte("remuneration_max_cents", filters.minCents);
-
-  const { data, count, error } = await query;
-  if (error) throw new Error("Could not list projects");
-  return { items: (data ?? []) as ProjectRow[], total: count ?? 0 };
+  const { data, error } = await supabase.rpc("search_published_projects", {
+    p_q: filters.q ?? null,
+    p_min_cents: filters.minCents ?? null,
+    p_skill_slugs: filters.skillSlugs ?? [],
+    p_difficulty: filters.difficulty ?? null,
+    p_deadline_before: filters.deadlineBefore ?? null,
+    p_favorites_only: filters.favoritesOnly ?? false,
+    p_limit: PAGE_SIZE,
+    p_offset: (filters.page - 1) * PAGE_SIZE,
+  });
+  if (error || !Array.isArray(data)) return null;
+  const rows = data as (PublishedProjectRow & { total_count: number | string })[];
+  return { items: rows, total: rows.length > 0 ? Number(rows[0].total_count) : 0 };
 }
 
 /** Published projects of one owner (RLS already limits this to published ones for others). */
