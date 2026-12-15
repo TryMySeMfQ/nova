@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-15 — Workspace da contratação: requisitos de entregas e arquivos (issue #21)
+- Sem código. `docs/specs/workspace-entregas-arquivos.md`: requisitos (histórias de usuário, critérios de aceite, permissões) para "entregas" e "arquivos" do workspace de contratação, a parte de #21 que falta além de tarefas (já feito, D-106).
+- Nada aprovado: Q33 a Q40 (`docs/requirements/BUSINESS-RULES.md`, apêndice) ficam em aberto — modelo de entrega (ligada a tarefa ou solta), tipos e tamanho de arquivo aceitos, versionamento de reenvio, quem envia/exclui arquivo avulso, fluxo de denúncia e cota. A ADR de Storage do workspace (equivalente ao ADR 0009 de imagem) vem depois de responder o que bloqueia o primeiro recorte.
+- Doc drift corrigido: `novadev-areas.md` item 5 da seção 3 ainda citava `/contratacoes/[id]` como rota do quadro de tarefas; atualizado para `/contratacoes/[id]/tarefas` (rota moveu em `ad8fc2a`).
+
 ## 2026-12-15 — Workspace da contratação: rota própria para o quadro de tarefas
 - O quadro de tarefas sai de dentro de `/contratacoes/[id]` e ganha rota própria, `/contratacoes/[id]/tarefas`, com `ContractWorkspaceNav` (`src/features/contracts/components/workspace-nav.tsx`): "Tarefas" é o único atalho ativo; "Chat", "Arquivos" e "Calendário" ficam com o mesmo selo "Em breve" já usado em `/equipes`, como pontos de entrada futuros do workspace (issue #12).
 - `/contratacoes/[id]` passa a mostrar só um resumo do workspace (a navegação acima, com a contagem de tarefas abertas ao lado de "Tarefas"); o quadro completo mora só na rota nova.

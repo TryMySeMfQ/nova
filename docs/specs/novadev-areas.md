@@ -90,11 +90,11 @@ Não invento comportamento. Precisam de resposta antes de cada módulo:
 2. **Pagamentos:** provedor, modelo (escrow ou direto), taxas, obrigações legais (D-08, D-15). Sem isso, a Fase 9 só pode ser registro de contratos e marcos **informativos**, nunca "pago".
 3. **Verificação** de empresa e de profissional: critério, quem aprova, documentos (D-13 deixa documentos para depois).
 4. **Empresa:** CNPJ obrigatório? Conta de empresa e de pessoa física coexistem no `client`?
-5. ~~**Tarefas:** uma tarefa tem contratação própria, ou é parte da contratação do projeto?~~ — **resolvido por D-106** (2026-12-15, issue #12): pertence a um contrato já ativo, sem candidatura própria; quem gerencia o contrato atribui direto a um participante já contratado. Implementado (`supabase/migrations/20261219100000_tasks.sql`, quadro em `/contratacoes/[id]`).
+5. ~~**Tarefas:** uma tarefa tem contratação própria, ou é parte da contratação do projeto?~~ — **resolvido por D-106** (2026-12-15, issue #12): pertence a um contrato já ativo, sem candidatura própria; quem gerencia o contrato atribui direto a um participante já contratado. Implementado (`supabase/migrations/20261219100000_tasks.sql`, quadro em `/contratacoes/[id]/tarefas`).
 6. **Comunidade:** moderação de feed, limites, grupos, eventos. Não há nada em decisões anteriores.
 7. **Divisão financeira da equipe:** quem a define e como é aceita. Depende do item 2.
 8. **Exclusão de conta e retenção (Q18)** já era pendência jurídica; a spec exige "solicitar exclusão".
-9. **Storage:** logos, capas, portfólio e arquivos exigem Supabase Storage, políticas e limites. Decisão técnica nova (ADR).
+9. **Storage:** logos, capas, portfólio e arquivos exigem Supabase Storage, políticas e limites. Decisão técnica nova (ADR). Para arquivos e entregas do workspace de contratação (issue #21), requisitos em rascunho: `docs/specs/workspace-entregas-arquivos.md` (Q33 a Q40, nada aprovado ainda).
 
 ## 4. Decisões (aprovadas em 2026-12-10)
 
@@ -139,7 +139,7 @@ Cada fase abaixo começa com plano, arquivos e dependências, como a especifica�
 | 4 Dashboards | Um por área | Ausente | Depois de 3 e 5, só com dados reais |
 | 5 Projetos, tarefas, propostas | Etapas, tarefas, valor/prazo | Parcial | D-88, D-92, D-93 |
 | 6 Equipes | Funções, permissões, perfil público, busca | Parcial | D-86, D-87 |
-| 7 Workspace e mensagens | Kanban, arquivos, calendário, notificações | Parcial | Quadro de tarefas feito (D-106); faltam chat de equipe (D-91, implementação), arquivos (Storage, ADR própria) e calendário |
+| 7 Workspace e mensagens | Kanban, arquivos, calendário, notificações | Parcial | Quadro de tarefas feito (D-106); entregas e arquivos com requisitos em rascunho (issue #21, Q33 a Q40, `docs/specs/workspace-entregas-arquivos.md`); faltam chat de equipe (D-91, implementação) e calendário |
 | 8 Novadev AI | Match, Copilot, Team Builder, Guardian | Parcial | Escopo definido (D-101 a D-104); detalhar spec própria de cada módulo antes do código |
 | 9 Financeiro | Contratos, marcos, pagamentos | Ausente | **Adiada** (D-95): só exemplo rotulado, sem implementação |
 | 10 Portfólio, reputação, comunidade | | Parcial | Portfólio primeiro (Storage); comunidade depende do item 6 |
