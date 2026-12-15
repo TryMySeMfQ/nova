@@ -55,7 +55,7 @@ Legenda: **Concluída** (implementada e testada), **Parcial**, **Ausente**. Nenh
 | 5.4 Projetos da equipe | Parcial | Proposta e contratação de equipe existem. Sem as categorias da spec. |
 | 5.5 Team Builder (IA) | Ausente | |
 | 5.6 Workspace | Parcial | Quadro de tarefas do contrato de equipe em `/contratacoes/[id]` (D-106). Sem chat, arquivos, calendário. |
-| 5.7 Financeiro | Ausente | |
+| 5.7 Financeiro | Só exemplo | `/equipes/[id]/financeiro`: página estática rotulada "Exemplo" (D-95, issue #11), só para integrantes; sem dado no banco e sem ação. O financeiro real continua ausente. |
 | 5.8 Reputação | Ausente | Avaliações são individuais. |
 | 5.9 Configurações | Ausente | |
 
