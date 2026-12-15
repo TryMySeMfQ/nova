@@ -18,6 +18,10 @@ export function messageForDbError(error: { message?: string; code?: string } | n
   if (text.includes("avatar_locked")) return "Esta cor ou moldura ainda não foi desbloqueada.";
   if (text.includes("team_full")) return "A equipe já tem o número máximo de integrantes (10).";
   if (text.includes("cannot_remove_leader")) return "A liderança da equipe não pode ser removida.";
+  if (text.includes("invalid_target")) return "Escolha outra pessoa: só integrantes atuais da equipe podem assumir a liderança.";
+  if (text.includes("target_not_in_contracts")) {
+    return "Esta pessoa não participa de todas as contratações ativas da equipe. Escolha quem participa delas ou conclua as contratações antes.";
+  }
   if (text.includes("wrong_modality")) {
     return "Este projeto aceita outro tipo de proposta (individual ou de equipe).";
   }
@@ -38,6 +42,7 @@ export function messageForDbError(error: { message?: string; code?: string } | n
     text.includes("contract_not_found") ||
     text.includes("team_not_found") ||
     text.includes("invitation_not_found") ||
+    text.includes("transfer_not_found") ||
     text.includes("conversation_not_found") ||
     text.includes("comment_not_found") ||
     text.includes("report_not_found") ||

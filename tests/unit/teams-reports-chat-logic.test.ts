@@ -90,6 +90,9 @@ describe("messageForDbError for phases 4 to 6", () => {
     ["team_not_found", /Não encontramos/],
     ["conversation_not_found", /Não encontramos/],
     ["target_not_found", /Não encontramos/],
+    ["transfer_not_found", /Não encontramos/],
+    ["invalid_target", /integrantes atuais/],
+    ["target_not_in_contracts", /contratações ativas/],
   ])("maps %s to a safe message", (code, pattern) => {
     expect(messageForDbError({ message: code })).toMatch(pattern);
   });

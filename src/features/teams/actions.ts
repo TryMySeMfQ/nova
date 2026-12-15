@@ -120,6 +120,36 @@ export async function removeMemberAction(teamId: string, developerId: string): P
   );
 }
 
+/**
+ * Leadership transfer (issue #10, D-109). Only the current leader asks, for a current member; the
+ * person must accept. The database enforces all of it, these actions only check the shape.
+ */
+export async function requestLeadershipTransferAction(teamId: string, memberId: string): Promise<ActionState> {
+  if (!uuidSchema.safeParse(teamId).success || !uuidSchema.safeParse(memberId).success) return NOT_ALLOWED;
+  return simple(
+    (s) => s.rpc("request_team_leadership_transfer", { p_team_id: teamId, p_to: memberId }),
+    "Pedido enviado. A liderança só muda quando a pessoa aceitar. O pedido vale por 7 dias.",
+  );
+}
+export async function cancelLeadershipTransferAction(transferId: string): Promise<ActionState> {
+  if (!uuidSchema.safeParse(transferId).success) return NOT_ALLOWED;
+  return simple((s) => s.rpc("cancel_team_leadership_transfer", { p_id: transferId }), "Pedido cancelado.");
+}
+export async function acceptLeadershipTransferAction(transferId: string): Promise<ActionState> {
+  if (!uuidSchema.safeParse(transferId).success) return NOT_ALLOWED;
+  return simple(
+    (s) => s.rpc("respond_team_leadership_transfer", { p_id: transferId, p_accept: true }),
+    "Você agora lidera a equipe.",
+  );
+}
+export async function declineLeadershipTransferAction(transferId: string): Promise<ActionState> {
+  if (!uuidSchema.safeParse(transferId).success) return NOT_ALLOWED;
+  return simple(
+    (s) => s.rpc("respond_team_leadership_transfer", { p_id: transferId, p_accept: false }),
+    "Pedido recusado.",
+  );
+}
+
 export async function sendTeamProposalAction(
   projectId: string,
   _prev: ActionState,
