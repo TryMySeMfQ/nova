@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ConfirmActionForm } from "@/components/form/confirm-action-form";
 import { FormSkeleton } from "@/components/layout/form-skeleton";
+import { InteractionList, InteractionRow } from "@/components/layout/interaction-list";
 import { PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { startConversationAction } from "@/features/chat/actions";
@@ -48,56 +49,55 @@ async function MyProposals() {
   }
 
   return (
-    <ul className="divide-y divide-border border-y border-border">
+    <InteractionList>
       {proposals.map((proposal) => (
-        <li key={proposal.id} className="grid gap-3 py-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold">
-              {proposal.project ? (
-                <Link href={`/projetos/${proposal.project.id}`} className="underline-offset-4 hover:underline">
-                  {proposal.project.title}
-                </Link>
-              ) : (
-                "Projeto indisponível"
-              )}
-            </h2>
-            <ProposalStatusBadge status={proposal.status} />
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {proposal.team ? `Em nome da equipe ${proposal.team.name} · ` : null}Enviada em {dateFormat.format(new Date(proposal.created_at))}
-            {proposal.project ? ` · ${formatRange(proposal.project.remuneration_min_cents, proposal.project.remuneration_max_cents)}` : null}
-          </p>
-          <p className="whitespace-pre-line">{proposal.message}</p>
-          {proposal.status === "accepted" && contractIds.get(proposal.id) ? (
-            <Button asChild size="sm" className="justify-self-start">
-              <Link href={`/contratacoes/${contractIds.get(proposal.id)}`}>Ver contratação</Link>
-            </Button>
-          ) : null}
-          {proposal.status !== "withdrawn" && proposal.status !== "rejected" ? (
-            conversationIds.get(proposal.id) ? (
-              <Button asChild variant="outline" size="sm" className="justify-self-start">
-                <Link href={`/conversas/${conversationIds.get(proposal.id)}`}>Abrir conversa</Link>
-              </Button>
-            ) : (
-              <form action={startConversationAction.bind(null, proposal.id)}>
-                <Button type="submit" variant="outline" size="sm">
-                  Conversar com o contratante
+        <InteractionRow
+          key={proposal.id}
+          title={proposal.project ? proposal.project.title : "Projeto indisponível"}
+          titleHref={proposal.project ? `/projetos/${proposal.project.id}` : undefined}
+          badge={<ProposalStatusBadge status={proposal.status} />}
+          meta={
+            <>
+              {proposal.team ? `Em nome da equipe ${proposal.team.name} · ` : null}Enviada em{" "}
+              {dateFormat.format(new Date(proposal.created_at))}
+              {proposal.project
+                ? ` · ${formatRange(proposal.project.remuneration_min_cents, proposal.project.remuneration_max_cents)}`
+                : null}
+            </>
+          }
+          body={proposal.message}
+          actions={
+            <>
+              {proposal.status === "accepted" && contractIds.get(proposal.id) ? (
+                <Button asChild size="sm">
+                  <Link href={`/contratacoes/${contractIds.get(proposal.id)}`}>Ver contratação</Link>
                 </Button>
-              </form>
-            )
-          ) : null}
-          {REVIEWABLE_PROPOSAL.includes(proposal.status) ? (
-            <div className="max-w-xs">
-              <ConfirmActionForm
-                action={withdrawProposalAction.bind(null, proposal.id)}
-                label="Retirar proposta"
-                pendingLabel="Retirando…"
-                confirmMessage="Retirar esta proposta? Você poderá enviar uma nova depois."
-              />
-            </div>
-          ) : null}
-        </li>
+              ) : null}
+              {proposal.status !== "withdrawn" && proposal.status !== "rejected" ? (
+                conversationIds.get(proposal.id) ? (
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={`/conversas/${conversationIds.get(proposal.id)}`}>Abrir conversa</Link>
+                  </Button>
+                ) : (
+                  <form action={startConversationAction.bind(null, proposal.id)}>
+                    <Button type="submit" variant="outline" size="sm">
+                      Conversar com o contratante
+                    </Button>
+                  </form>
+                )
+              ) : null}
+              {REVIEWABLE_PROPOSAL.includes(proposal.status) ? (
+                <ConfirmActionForm
+                  action={withdrawProposalAction.bind(null, proposal.id)}
+                  label="Retirar proposta"
+                  pendingLabel="Retirando…"
+                  confirmMessage="Retirar esta proposta? Você poderá enviar uma nova depois."
+                />
+              ) : null}
+            </>
+          }
+        />
       ))}
-    </ul>
+    </InteractionList>
   );
 }
