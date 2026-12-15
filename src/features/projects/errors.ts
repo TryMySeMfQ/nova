@@ -1,4 +1,4 @@
-import { MAX_PROFILE_SKILLS } from "@/features/skills/constants";
+import { MAX_PROFILE_SKILLS, MAX_PROJECT_SKILLS } from "@/features/skills/constants";
 
 const GENERIC ="Não foi possível concluir agora. Tente novamente em instantes.";
 
@@ -64,10 +64,14 @@ export function messageForDbError(error: { message?: string; code?: string } | n
   if (text.includes("challenge_starts_in_the_past")) return "O início do desafio não pode estar no passado.";
   if (text.includes("challenge_already_ended")) return "Este desafio já terminou.";
   if (text.includes("already_reversed")) return "Este evento de XP já foi estornado.";
+  if (text.includes("too_many_project_skills")) return `Você pode escolher no máximo ${MAX_PROJECT_SKILLS} tecnologias.`;
   if (text.includes("too_many_skills")) return `Você pode escolher no máximo ${MAX_PROFILE_SKILLS} habilidades.`;
   if (text.includes("invalid_skills")) {
-    return "Alguma habilidade escolhida não existe mais. Recarregue a página e tente de novo.";
+    return "Alguma habilidade ou tecnologia escolhida não existe mais. Recarregue a página e tente de novo.";
   }
+  if (text.includes("invalid_difficulty")) return "Escolha um nível válido.";
+  if (text.includes("too_many_filters")) return "Escolha no máximo 5 tecnologias para filtrar.";
+  if (text.includes("unauthenticated")) return "Entre para usar este filtro.";
   if (text.includes("justification_required")) return "A justificativa deve ter de 10 a 1000 caracteres.";
   if (text.includes("expiry_required")) return "Restrição ou suspensão temporária precisa de uma data de término.";
   if (text.includes("cannot_target_self")) return "Você não pode aplicar uma medida a si mesmo.";

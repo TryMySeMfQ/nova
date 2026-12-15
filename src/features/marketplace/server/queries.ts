@@ -67,9 +67,9 @@ export async function searchTeams(args: { slugs: string[]; filters: ProfileFilte
   return { items: rows, total: totalOf(rows) };
 }
 
-export type Favorite = { kind: "developer" | "team"; id: string; name: string; summary: string | null; availability: Availability | null; created_at: string };
+export type Favorite = { kind: "developer" | "team" | "project"; id: string; name: string; summary: string | null; availability: Availability | null; created_at: string };
 
-/** The company's bookmarks that are still public. `null` means the list could not be read. */
+/** The signed-in account's bookmarks that are still public/published. `null` means the list could not be read. */
 export async function listMyFavorites(): Promise<Favorite[] | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("list_my_favorites");
@@ -77,7 +77,7 @@ export async function listMyFavorites(): Promise<Favorite[] | null> {
   return data as Favorite[];
 }
 
-/** Keys (`developer:<id>`, `team:<id>`) already bookmarked by the signed-in company. */
+/** Keys (`developer:<id>`, `team:<id>`, `project:<id>`) already bookmarked by the signed-in account. */
 export async function favoriteKeys(): Promise<Set<string>> {
   const supabase = await createClient();
   const { data } = await supabase.from("favorites").select("kind, target_id");

@@ -5,11 +5,14 @@ import { FormSkeleton } from "@/components/layout/form-skeleton";
 import { PageShell } from "@/components/layout/page-shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { requireClient } from "@/features/identity/server/viewer";
-import { updateProjectAction } from "@/features/projects/actions";
+import { setProjectSkillsAction, updateProjectAction } from "@/features/projects/actions";
 import { ProjectForm } from "@/features/projects/components/project-form";
 import { centsToInput } from "@/features/projects/money";
 import { getOwnProjectDetail } from "@/features/projects/server/queries";
 import { EDITABLE } from "@/features/projects/status";
+import { MAX_PROJECT_SKILLS } from "@/features/skills/constants";
+import { SkillPicker } from "@/features/skills/components/skill-picker";
+import { listProjectSkills, listSkillCatalog } from "@/features/skills/server/queries";
 
 export const metadata: Metadata = { title: "Editar projeto", robots: { index: false } };
 
@@ -30,6 +33,8 @@ async function EditProject({ params }: { params: PageProps<"/meus-projetos/[id]/
   if (!detail) notFound();
   const { project } = detail;
   if (!EDITABLE.includes(project.status)) redirect(`/meus-projetos/${id}`);
+
+  const [catalog, mine] = await Promise.all([listSkillCatalog(), listProjectSkills(id)]);
 
   return (
     <div className="grid gap-6">
@@ -54,8 +59,21 @@ async function EditProject({ params }: { params: PageProps<"/meus-projetos/[id]/
           paymentNote: project.payment_note ?? "",
           slots: String(project.slots),
           modality: project.modality,
+          deadline: project.deadline ?? "",
+          difficulty: project.difficulty ?? "",
         }}
       />
+      {catalog && catalog.length > 0 && mine ? (
+        <SkillPicker
+          catalog={catalog}
+          initialIds={mine.map((skill) => skill.id)}
+          action={setProjectSkillsAction.bind(null, id)}
+          max={MAX_PROJECT_SKILLS}
+          heading="Tecnologias do projeto"
+          hint={`Escolha até ${MAX_PROJECT_SKILLS} tecnologias usadas neste projeto. Ajudam no filtro de Explorar projetos e nas sugestões do Novadev Match.`}
+          submitLabel="Salvar tecnologias"
+        />
+      ) : null}
     </div>
   );
 }

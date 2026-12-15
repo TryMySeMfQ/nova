@@ -36,3 +36,22 @@ export async function listProfileSkills(profileId: string): Promise<Skill[] | nu
     .flatMap((row) => (Array.isArray(row.skill) ? row.skill : row.skill ? [row.skill] : []))
     .toSorted(byCategoryThenName);
 }
+
+/**
+ * The technology tags of a project (D-108). RLS decides visibility: a published project's tags
+ * are public, a draft/in_review/etc. project's tags only reach the owner (or staff in review).
+ *
+ * `null` means "could not read", never confused with `[]` (no tags), for the same reason as
+ * {@link listProfileSkills}: an editor must not save over `null`.
+ */
+export async function listProjectSkills(projectId: string): Promise<Skill[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("project_skills")
+    .select("skill:skills(id, slug, name, category)")
+    .eq("project_id", projectId);
+  if (error || !data) return null;
+  return (data as unknown as { skill: Skill | Skill[] | null }[])
+    .flatMap((row) => (Array.isArray(row.skill) ? row.skill : row.skill ? [row.skill] : []))
+    .toSorted(byCategoryThenName);
+}

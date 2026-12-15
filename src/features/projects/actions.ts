@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fieldErrorsFrom } from "@/features/identity/schemas";
 import { getViewer } from "@/features/identity/server/viewer";
 import type { ActionState } from "@/features/identity/types";
+import { projectSkillsSchema } from "@/features/skills/schemas";
 import { messageForDbError } from "./errors";
 import { projectSchema, proposalSchema, uuidSchema } from "./schemas";
 
@@ -25,6 +26,8 @@ function projectFields(formData: FormData) {
     paymentNote: text(formData, "paymentNote"),
     slots: text(formData, "slots"),
     modality: text(formData, "modality"),
+    deadline: text(formData, "deadline"),
+    difficulty: text(formData, "difficulty"),
   };
 }
 
@@ -52,6 +55,8 @@ export async function createProjectAction(_prev: ActionState, formData: FormData
     p_max_cents: parsed.data.max,
     p_payment_note: parsed.data.paymentNote,
     p_slots: parsed.data.slots,
+    p_deadline: parsed.data.deadline,
+    p_difficulty: parsed.data.difficulty,
   });
   if (error || !data) return { status: "error", message: messageForDbError(error), values: raw };
   if (parsed.data.modality === "team") {
@@ -86,6 +91,8 @@ export async function updateProjectAction(
     p_max_cents: parsed.data.max,
     p_payment_note: parsed.data.paymentNote,
     p_slots: parsed.data.slots,
+    p_deadline: parsed.data.deadline,
+    p_difficulty: parsed.data.difficulty,
   });
   if (error) return { status: "error", message: messageForDbError(error), values: raw };
   if (parsed.data.modality) {
@@ -119,6 +126,30 @@ export async function closeProjectAction(projectId: string): Promise<ActionState
 }
 export async function cancelProjectAction(projectId: string): Promise<ActionState> {
   return ownerTransition(projectId, "cancel_project", "Projeto cancelado.");
+}
+
+/** Replaces the project's technology tags with exactly the chosen set (D-108). Owner only. */
+export async function setProjectSkillsAction(
+  projectId: string,
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const viewer = await getViewer();
+  if (!viewer || viewer.role !== "client" || !uuidSchema.safeParse(projectId).success) return NOT_ALLOWED;
+
+  const skillIds = formData.getAll("skillIds").filter((v): v is string => typeof v === "string");
+  const parsed = projectSkillsSchema.safeParse({ skillIds });
+  if (!parsed.success) {
+    return { status: "error", message: "Revise as tecnologias escolhidas.", fieldErrors: fieldErrorsFrom(parsed.error) };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_project_skills", { p_project_id: projectId, p_skill_ids: parsed.data.skillIds });
+  if (error) return { status: "error", message: messageForDbError(error) };
+
+  revalidatePath(`/meus-projetos/${projectId}/editar`);
+  revalidatePath("/projetos");
+  return { status: "success", message: "Tecnologias salvas." };
 }
 
 /* ------------------------------- Developer ------------------------------ */

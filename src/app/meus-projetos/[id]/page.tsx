@@ -17,6 +17,7 @@ import { cancelProjectInvitationAction } from "@/features/marketplace/actions";
 import { INVITATION_STATUS_LABELS } from "@/features/marketplace/invitations";
 import { listProjectInvitations } from "@/features/marketplace/server/queries";
 import { requireClient } from "@/features/identity/server/viewer";
+import { EXPERIENCE_LABELS } from "@/features/identity/constants";
 import { cancelProjectAction, closeProjectAction, submitProjectAction } from "@/features/projects/actions";
 import { ProjectStatusBadge, ProposalStatusBadge } from "@/features/projects/components/status-badge";
 import { formatRange } from "@/features/projects/money";
@@ -100,6 +101,18 @@ async function OwnProject({ params }: { params: PageProps<"/meus-projetos/[id]">
             <div className="grid gap-1">
               <dt className="text-sm text-muted-foreground">Sobre o pagamento</dt>
               <dd>{project.payment_note}</dd>
+            </div>
+          ) : null}
+          {project.difficulty ? (
+            <div className="grid gap-1">
+              <dt className="text-sm text-muted-foreground">Nível desejado</dt>
+              <dd>{EXPERIENCE_LABELS[project.difficulty]}</dd>
+            </div>
+          ) : null}
+          {project.deadline ? (
+            <div className="grid gap-1">
+              <dt className="text-sm text-muted-foreground">Prazo</dt>
+              <dd>{dateFormat.format(new Date(`${project.deadline}T00:00:00`))}</dd>
             </div>
           ) : null}
         </dl>

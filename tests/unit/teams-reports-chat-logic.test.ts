@@ -35,6 +35,8 @@ describe("project modality (D-46)", () => {
     max: "3000",
     paymentNote: "",
     slots: "1",
+    deadline: "",
+    difficulty: "",
   };
   it("accepts individual or team, or nothing, and rejects anything else", () => {
     expect(projectSchema.safeParse({ ...base, modality: "team" }).success).toBe(true);
